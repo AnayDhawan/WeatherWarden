@@ -1,0 +1,137 @@
+# Merge patch-level Dependabot bumps without a human (issue #128).
+#
+# Why this is two jobs rather than `gh pr merge --auto`:
+#   GitHub's auto-merge needs branch protection with required status checks,
+#   and main here is deliberately unprotected so it can be pushed to directly.
+#   So the gate is checked explicitly instead: label the PR when Dependabot
+#   opens it, and merge once CI reports success and every other check on that
+#   commit is green too.
+#
+# Minor and major bumps are untouched and still need a human.
+
+name: Dependabot auto-merge
+
+on:
+  pull_request:
+  workflow_run:
+    # Both, not just CI. They run in parallel and Lighthouse finishes later, so
+    # a CI-only trigger always found Lighthouse still in progress and bailed.
+    # Whichever finishes last fires the run that actually merges.
+    workflows: [CI, Lighthouse CI]
+    types: [completed]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  label:
+    # dependabot/fetch-metadata needs pull_request context, so the update type
+    # is resolved here and recorded as a label the merge job can read later.
+    name: Label patch bumps
+    if: github.event_name == 'pull_request' && github.event.pull_request.user.login == 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Dependabot metadata
+        id: meta
+        uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98 # v3.1.0
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Mark the PR auto-mergeable
+        # mcp-server stays manual until CI covers it with more than a type-check
+        # and its unit tests (issue #221). Dependabot branch names carry the
+        # directory, for example dependabot/npm_and_yarn/mcp-server/patch-abc.
+        if: >-
+          steps.meta.outputs.update-type == 'version-update:semver-patch' &&
+          !contains(github.event.pull_request.head.ref, '/mcp-server/')
+        run: gh pr edit "$PR_URL" --add-label auto-merge
+        env:
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  merge:
+    name: Merge on green
+    # Deliberately not gated on workflow_run.actor. That is whoever caused the
+    # run, so a maintainer re-running checks on a Dependabot PR would make it
+    # permanently ineligible to merge. Authorship is checked against the pull
+    # request itself below, which is the thing that actually matters.
+    if: >-
+      github.event_name == 'workflow_run' &&
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Merge if the PR is a labelled patch bump and every check passed
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          set -euo pipefail
+
+          number=$(gh pr list --repo "$REPO" --head "$HEAD_BRANCH" --state open \
+            --json number --jq '.[0].number // empty')
+          if [ -z "$number" ]; then
+            echo "No open PR for $HEAD_BRANCH, nothing to merge."
+            exit 0
+          fi
+
+          read -r author labels <<<"$(gh pr view "$number" --repo "$REPO" \
+            --json author,labels --jq '"\(.author.login) \([.labels[].name] | join(","))"')"
+
+          # The label is only ever applied by the job above, which runs on
+          # Dependabot PRs. Checking authorship as well means a label applied by
+          # hand to someone else's PR does not buy an unattended merge.
+          if [ "$author" != "app/dependabot" ] && [ "$author" != "dependabot[bot]" ]; then
+            echo "PR #$number was opened by $author, not Dependabot. Leaving it."
+            exit 0
+          fi
+
+          case ",$labels," in
+            *,auto-merge,*) ;;
+            *) echo "PR #$number is not labelled auto-merge, leaving it for a human."; exit 0 ;;
+          esac
+
+          # CI passing is not the same as everything passing. Lighthouse and the
+          # Vercel deployment report separately, and merging a patch bump that
+          # broke the preview build would defeat the point of the gate.
+          #
+          # Checks that have not finished yet are waited on rather than treated
+          # as failures. Vercel in particular can still be deploying when the
+          # last workflow finishes, and bailing on that would mean the merge
+          # never happens rather than happening late. This workflow's own two
+          # jobs are excluded, since one of them is this.
+          own_jobs='select(.name != "Merge on green" and .name != "Label patch bumps")'
+          deadline=$((SECONDS + 420))
+
+          while :; do
+            pending=$(gh api "repos/$REPO/commits/$HEAD_SHA/check-runs" --paginate \
+              --jq "[.check_runs[] | $own_jobs | select(.status != \"completed\") | .name] | unique | join(\", \")")
+
+            [ -z "$pending" ] && break
+
+            if [ "$SECONDS" -ge "$deadline" ]; then
+              echo "Gave up waiting on: $pending. Not merging #$number; the next run will retry."
+              exit 0
+            fi
+
+            echo "Waiting on: $pending"
+            sleep 20
+          done
+
+          failed=$(gh api "repos/$REPO/commits/$HEAD_SHA/check-runs" --paginate \
+            --jq "[.check_runs[] | $own_jobs
+                   | select(.conclusion | IN(\"success\",\"neutral\",\"skipped\") | not)
+                   | .name] | unique | join(\", \")")
+
+          if [ -n "$failed" ]; then
+            echo "Not merging #$number, these checks failed: $failed"
+            exit 0
+          fi
+
+          echo "Merging #$number."
+          gh pr merge "$number" --repo "$REPO" --squash --delete-branch

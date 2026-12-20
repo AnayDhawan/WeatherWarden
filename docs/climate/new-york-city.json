@@ -1,0 +1,73 @@
+{
+ "slug": "new-york-city",
+ "source": "Open-Meteo archive API (ERA5 reanalysis), weather data by Open-Meteo.com, CC BY 4.0",
+ "endpoint": "https://archive-api.open-meteo.com/v1/archive",
+ "period": "1991-01-01..2020-12-31",
+ "years": 30,
+ "retrieved": "2026-11-26",
+ "lat": 40.71427,
+ "lon": -74.00597,
+ "tz": "America/New_York",
+ "monthly": [
+  {
+   "month": 1,
+   "tMeanC": -0.8,
+   "precipMm": 81
+  },
+  {
+   "month": 2,
+   "tMeanC": 0,
+   "precipMm": 84
+  },
+  {
+   "month": 3,
+   "tMeanC": 4,
+   "precipMm": 105
+  },
+  {
+   "month": 4,
+   "tMeanC": 10,
+   "precipMm": 93
+  },
+  {
+   "month": 5,
+   "tMeanC": 15.6,
+   "precipMm": 84
+  },
+  {
+   "month": 6,
+   "tMeanC": 21,
+   "precipMm": 102
+  },
+  {
+   "month": 7,
+   "tMeanC": 24.1,
+   "precipMm": 102
+  },
+  {
+   "month": 8,
+   "tMeanC": 23.2,
+   "precipMm": 102
+  },
+  {
+   "month": 9,
+   "tMeanC": 19.5,
+   "precipMm": 100
+  },
+  {
+   "month": 10,
+   "tMeanC": 13.2,
+   "precipMm": 97
+  },
+  {
+   "month": 11,
+   "tMeanC": 7.3,
+   "precipMm": 78
+  },
+  {
+   "month": 12,
+   "tMeanC": 2.3,
+   "precipMm": 99
+  }
+ ]
+}

@@ -1,0 +1,7 @@
+{
+  "url": "https://uk-air.defra.gov.uk/sos-ukair/api/v1/timeseries/getData",
+  "fetchedAt": "2026-11-26T14:15:55.831Z",
+  "kind": "recorded",
+  "status": 200,
+  "contentType": "application/json;charset=UTF-8"
+}

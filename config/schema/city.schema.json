@@ -1,0 +1,201 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "weatherwarden/config/schema/city.schema.json",
+  "title": "weatherwarden city config",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "slug",
+    "name",
+    "country",
+    "country_code",
+    "wave",
+    "timezone",
+    "ward_unit",
+    "languages",
+    "theme",
+    "scene",
+    "geo",
+    "default_units",
+    "station_radius_km"
+  ],
+  "properties": {
+    "slug": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "country": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Full English name."
+    },
+    "country_code": {
+      "type": "string",
+      "pattern": "^[A-Z]{2}$",
+      "description": "ISO 3166-1 alpha-2."
+    },
+    "wave": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 4
+    },
+    "timezone": {
+      "type": "string",
+      "pattern": "^[A-Za-z_]+/[A-Za-z_]+(/[A-Za-z_]+)?$",
+      "description": "IANA zone name."
+    },
+    "ward_unit": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Official wards, boroughs, planning areas or neighborhoods. TODO until decided in W1."
+    },
+    "languages": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "theme": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "scene_seed",
+        "tint",
+        "hazard_emphasis"
+      ],
+      "properties": {
+        "scene_seed": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "tint": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "hazard_emphasis": {
+          "enum": [
+            null,
+            "smoke",
+            "WBGT",
+            "cold season"
+          ]
+        }
+      }
+    },
+    "scene": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "terrain",
+        "landmarks",
+        "wind_thresholds"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "proposed",
+            "confirmed"
+          ]
+        },
+        "terrain": {
+          "type": "string",
+          "minLength": 1
+        },
+        "landmarks": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "wind_thresholds": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": {
+            "type": "number"
+          }
+        }
+      }
+    },
+    "temperature_sources": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Optional stub. Temperature for a city is built from reliable local sources plus standard global sources, and the app shows the mean of them. Both lists are empty and the method is not final. See docs/DATA_SOURCES.md.",
+      "properties": {
+        "local": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "TODO: reliable local sources for this city."
+        },
+        "global": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "TODO: standard global sources."
+        },
+        "blend": {
+          "type": "string",
+          "minLength": 1,
+          "description": "mean for now. TODO: method not final."
+        }
+      }
+    },
+    "geo": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "lat",
+        "lon",
+        "elevation_m"
+      ],
+      "description": "City reference point. Values checked against Open-Meteo geocoding and elevation APIs (see docs/DATA_SOURCES.md Verification log).",
+      "properties": {
+        "lat": {
+          "type": "number",
+          "minimum": -90,
+          "maximum": 90
+        },
+        "lon": {
+          "type": "number",
+          "minimum": -180,
+          "maximum": 180
+        },
+        "elevation_m": {
+          "type": "number",
+          "description": "Point elevation in metres (GeoNames via Open-Meteo geocoding). Used for the lapse-rate adjustment."
+        },
+        "elevation_dem_m": {
+          "type": "number",
+          "description": "Open-Meteo elevation API (DEM) value, kept as a cross-check."
+        }
+      }
+    },
+    "default_units": {
+      "enum": [
+        "metric",
+        "us"
+      ],
+      "description": "metric = degC and km/h, us = degF and mph. The user can override in settings."
+    },
+    "station_radius_km": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "maximum": 100,
+      "description": "[PROPOSED] Radius for the station search around geo."
+    }
+  }
+}

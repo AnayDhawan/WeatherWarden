@@ -1,0 +1,38 @@
+/* /methodology: a reading page. Table of contents left (3 of 12 columns) and the reading column right (8 of 12, 65 characters), from 1024 up. */
+.ww-method { display: grid; grid-template-columns: 1fr; gap: var(--ww-space-3); }
+@media (min-width: 64rem) {
+  .ww-method { grid-template-columns: 3fr 8fr; gap: var(--ww-space-6); }
+}
+.ww-method__body { min-width: 0; max-width: 65ch; }
+.ww-method__section { scroll-margin-top: 6rem; margin: 0 0 var(--ww-space-6); }
+.ww-shell .ww-method__section h2 { margin-top: 0; }
+.ww-shell .ww-method__anchor { color: var(--ww-dim); text-decoration-color: transparent; }
+.ww-shell .ww-method__anchor:hover { text-decoration-color: var(--ww-accent); }
+.ww-methodcard { margin-top: var(--ww-space-2); }
+.ww-methodcard__list { list-style: none; margin: 0; padding: 0; }
+.ww-methodcard__list li { padding: var(--ww-space-1) 0; border-bottom: 1px solid var(--ww-border); }
+.ww-methodcard__list li:last-child { border-bottom: 0; }
+.ww-methodcard__id { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ww-space-1); margin: 0; }
+.ww-methodcard__name { font-weight: 600; }
+.ww-methodcard__code { font-size: var(--ww-fs-small); color: var(--ww-dim); overflow-wrap: anywhere; }
+.ww-honesty p { margin: 0; }
+
+/* table of contents */
+.ww-toc__head { margin: 0 0 var(--ww-space-1); font-size: var(--ww-fs-small); color: var(--ww-dim); }
+.ww-toc__list { list-style: none; margin: 0; padding: 0; }
+.ww-toc__list a { display: flex; align-items: center; min-height: 44px; padding-left: var(--ww-space-1); border-left: 2px solid transparent; text-decoration-color: transparent; }
+.ww-toc__list a:hover { text-decoration-color: var(--ww-border-strong); }
+.ww-toc__list a[aria-current="true"] { border-left-color: var(--ww-accent); }
+.ww-toc__fold { display: none; }
+@media (min-width: 64rem) {
+  .ww-toc { position: sticky; top: 6rem; align-self: start; }
+}
+@media (max-width: 63.99rem) {
+  .ww-toc__head, .ww-toc__wide { display: none; }
+  .ww-toc__fold { display: block; padding: var(--ww-space-1) var(--ww-space-2); background: var(--ww-surface); border: 1px solid var(--ww-border); border-radius: var(--ww-radius); }
+  .ww-toc__fold summary { display: flex; align-items: center; gap: var(--ww-space-1); min-height: 44px; cursor: pointer; list-style: none; }
+  .ww-toc__fold summary::-webkit-details-marker { display: none; }
+  /* the same open and closed mark as the city page's sources and status */
+  .ww-toc__fold summary::before { content: "+"; display: inline-grid; place-items: center; width: 1.5rem; height: 1.5rem; border: 1px solid var(--ww-border-strong); border-radius: var(--ww-radius-sm); }
+  .ww-toc__fold[open] summary::before { content: "-"; }
+}

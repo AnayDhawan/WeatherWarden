@@ -1,0 +1,44 @@
+name: Data correction
+description: A number on a city or ward page looks wrong
+title: "[Data]: "
+labels: ["data"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        WeatherWarden depends on reports like this. A source link is what lets us check a claim, so please include one.
+        Note: the site shows recorded sample data for now, and every page says so. A report is most useful when it points at a source or a method we use, not only at today's value.
+  - type: input
+    id: page
+    attributes:
+      label: Which page?
+      description: The city or ward page, for example /mumbai or /mumbai/A.
+    validations:
+      required: true
+  - type: input
+    id: field
+    attributes:
+      label: Which number?
+      description: For example temperature, US AQI, humidity, wind, the heat estimate, a forecast day.
+    validations:
+      required: true
+  - type: textarea
+    id: now
+    attributes:
+      label: What the page says now
+      description: The value, its data date, and whether the page marks it observed or modelled.
+    validations:
+      required: true
+  - type: textarea
+    id: should
+    attributes:
+      label: What you think it should be, and why
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Source link
+      description: A station, an official page or a dataset that supports the correction.
+    validations:
+      required: true

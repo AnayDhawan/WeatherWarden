@@ -1,0 +1,52 @@
+# Reference stations for berlin (BUILD_PLAN P2-01). One entry per station a temperature adapter may read.
+# type: airport | urban | rural | unclassified. "airport" is set only where the official name or a matching airport station record says so (aviationweather.gov lists EDDB = Berlin/Brandenburg Intl).
+# Everything else is "unclassified" until a human reviews it ([HUMAN]); no type is guessed.
+# Airport vs urban-core bias is NOT asserted here: the harness (P4) measures it per station and writes it to web/generated/accuracy.
+# elev_m is null where the official feed does not publish station height; the lapse-rate adjustment then reports "station elevation unknown".
+city: berlin
+stations:
+  - id: "00400"
+    source: dwd
+    name: "Berlin-Buch"
+    type: unclassified
+    lat: 52.631
+    lon: 13.5021
+    elev_m: 60.0
+    checked: 2026-11-26
+    from: https://opendata.dwd.de/climate_environment/CDC/observations_germany/climate/hourly/air_temperature/recent/TU_Stundenwerte_Beschreibung_Stationen.txt
+  - id: "00403"
+    source: dwd
+    name: "Berlin-Dahlem (FU)"
+    type: unclassified
+    lat: 52.4537
+    lon: 13.3017
+    elev_m: 51.0
+    checked: 2026-11-26
+    from: https://opendata.dwd.de/climate_environment/CDC/observations_germany/climate/hourly/air_temperature/recent/TU_Stundenwerte_Beschreibung_Stationen.txt
+  - id: "00420"
+    source: dwd
+    name: "Berlin-Marzahn"
+    type: unclassified
+    lat: 52.5447
+    lon: 13.5598
+    elev_m: 61.0
+    checked: 2026-11-26
+    from: https://opendata.dwd.de/climate_environment/CDC/observations_germany/climate/hourly/air_temperature/recent/TU_Stundenwerte_Beschreibung_Stationen.txt
+  - id: "00427"
+    source: dwd
+    name: "Berlin Brandenburg"
+    type: airport
+    lat: 52.3805
+    lon: 13.5304
+    elev_m: 46.0
+    checked: 2026-11-26
+    from: https://opendata.dwd.de/climate_environment/CDC/observations_germany/climate/hourly/air_temperature/recent/TU_Stundenwerte_Beschreibung_Stationen.txt
+  - id: "00433"
+    source: dwd
+    name: "Berlin-Tempelhof"
+    type: unclassified
+    lat: 52.4676
+    lon: 13.402
+    elev_m: 48.0
+    checked: 2026-11-26
+    from: https://opendata.dwd.de/climate_environment/CDC/observations_germany/climate/hourly/air_temperature/recent/TU_Stundenwerte_Beschreibung_Stationen.txt

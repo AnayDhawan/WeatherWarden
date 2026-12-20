@@ -1,0 +1,18 @@
+{
+  "id": "au-qld/categories",
+  "standard": "Queensland air quality categories (Good, Fair, Poor, Very Poor, Extremely Poor)",
+  "source": { "url": "https://www.qld.gov.au/environment/management/monitoring/air/air-monitoring/air-quality-categories", "checked": "2026-11-26" },
+  "categories": ["Good", "Fair", "Poor", "Very Poor", "Extremely Poor"],
+  "note": "'upper' holds the upper bound of Good, Fair, Poor, Very Poor; above the last is Extremely Poor. Page lists SO2 Fair upper as '0.0.75'; read as 0.075, equal to the stated guideline.",
+  "entries": [
+    { "pollutant": "o3", "averaging": "1h", "unit": "ppm", "upper": [0.067, 0.100, 0.150, 0.200] },
+    { "pollutant": "o3", "averaging": "8h", "unit": "ppm", "upper": [0.043, 0.065, 0.097, 0.130] },
+    { "pollutant": "no2", "averaging": "1h", "unit": "ppm", "upper": [0.053, 0.080, 0.120, 0.160] },
+    { "pollutant": "co", "averaging": "8h", "unit": "ppm", "upper": [6.0, 9.0, 13.5, 18.0] },
+    { "pollutant": "so2", "averaging": "1h", "unit": "ppm", "upper": [0.050, 0.075, 0.113, 0.150] },
+    { "pollutant": "pm10", "averaging": "1h", "unit": "ug/m3", "upper": [50.0, 100.0, 200.0, 600.0] },
+    { "pollutant": "pm10", "averaging": "24h", "unit": "ug/m3", "upper": [25.0, 50.0, 100.0, 300.0] },
+    { "pollutant": "pm25", "averaging": "1h", "unit": "ug/m3", "upper": [12.5, 25.0, 50.0, 150.0] },
+    { "pollutant": "pm25", "averaging": "24h", "unit": "ug/m3", "upper": [10.0, 20.0, 40.0, 120.0] }
+  ]
+}

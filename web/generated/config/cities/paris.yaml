@@ -1,0 +1,32 @@
+# weatherwarden city config. TODO fields are decided in W1. Scene fields are proposals.
+slug: paris
+name: Paris
+country: France
+country_code: FR
+wave: 3
+timezone: Europe/Paris
+ward_unit: TODO  # official wards, boroughs, planning areas or neighborhoods; decided in W1
+languages: [fr]  # [PROPOSED] content languages, not yet used
+geo:
+  lat: 48.85341  # Open-Meteo geocoding (GeoNames), checked 2026-11-26, see docs/DATA_SOURCES.md
+  lon: 2.3488
+  elevation_m: 42  # GeoNames point elevation via Open-Meteo geocoding
+  elevation_dem_m: 43  # Open-Meteo elevation API (DEM), cross-check
+default_units: metric  # metric = degC, km/h; us = degF, mph
+station_radius_km: 25  # [PROPOSED] station search radius for obs aggregation
+theme:
+  scene_seed: 8
+  tint: null
+  hazard_emphasis: null
+scene:
+  status: proposed
+  terrain: river city, rooftops, one hill
+  landmarks:
+    - Eiffel Tower
+    - Arc de Triomphe
+    - Sacre-Coeur
+  wind_thresholds: null
+temperature_sources:
+  local: []    # TODO: reliable local sources for this city
+  global: []   # TODO: standard global sources
+  blend: mean  # TODO: method not final

@@ -1,0 +1,50 @@
+{
+  "id": "us-aqi/2024-05",
+  "standard": "US EPA Air Quality Index, breakpoints in force from 2024-05-06",
+  "source": {
+    "url": "https://document.airnow.gov/technical-assistance-document-for-the-reporting-of-daily-air-quailty.pdf",
+    "document": "EPA Technical Assistance Document for the Reporting of Daily Air Quality, EPA-403/B-26-003 (May 2026), Table 6 and Equation 1",
+    "factSheet": "https://www.epa.gov/system/files/documents/2024-02/pm-naaqs-air-quality-index-fact-sheet.pdf",
+    "checked": "2026-11-26"
+  },
+  "equation": "I = (IHi - ILo) / (BPHi - BPLo) * (C - BPLo) + ILo, C truncated per pollutant first, I rounded to the nearest integer",
+  "aboveScale": "Above the top breakpoint, extend the last segment with Equation 1 using the concentration specified for AQI 500 (TAD Table 6 footnote 4).",
+  "categories": [
+    { "name": "Good", "lo": 0, "hi": 50 },
+    { "name": "Moderate", "lo": 51, "hi": 100 },
+    { "name": "Unhealthy for Sensitive Groups", "lo": 101, "hi": 150 },
+    { "name": "Unhealthy", "lo": 151, "hi": 200 },
+    { "name": "Very Unhealthy", "lo": 201, "hi": 300 },
+    { "name": "Hazardous", "lo": 301, "hi": 500 }
+  ],
+  "pollutants": {
+    "pm25": {
+      "unit": "ug/m3", "averaging": "24h (real time: NowCast)", "truncateDecimals": 1,
+      "breakpoints": [[0.0, 9.0, 0, 50], [9.1, 35.4, 51, 100], [35.5, 55.4, 101, 150], [55.5, 125.4, 151, 200], [125.5, 225.4, 201, 300], [225.5, 325.4, 301, 500]]
+    },
+    "pm10": {
+      "unit": "ug/m3", "averaging": "24h (real time: NowCast)", "truncateDecimals": 0,
+      "breakpoints": [[0, 54, 0, 50], [55, 154, 51, 100], [155, 254, 101, 150], [255, 354, 151, 200], [355, 424, 201, 300], [425, 604, 301, 500]]
+    },
+    "co": {
+      "unit": "ppm", "averaging": "8h", "truncateDecimals": 1,
+      "breakpoints": [[0.0, 4.4, 0, 50], [4.5, 9.4, 51, 100], [9.5, 12.4, 101, 150], [12.5, 15.4, 151, 200], [15.5, 30.4, 201, 300], [30.5, 50.4, 301, 500]]
+    },
+    "so2": {
+      "unit": "ppb", "averaging": "1h (24h at or above 305 ppb)", "truncateDecimals": 0,
+      "breakpoints": [[0, 35, 0, 50], [36, 75, 51, 100], [76, 185, 101, 150], [186, 304, 151, 200], [305, 604, 201, 300], [605, 1004, 301, 500]]
+    },
+    "no2": {
+      "unit": "ppb", "averaging": "1h", "truncateDecimals": 0,
+      "breakpoints": [[0, 53, 0, 50], [54, 100, 51, 100], [101, 360, 101, 150], [361, 649, 151, 200], [650, 1249, 201, 300], [1250, 2049, 301, 500]]
+    },
+    "o3_8h": {
+      "unit": "ppm", "averaging": "8h", "truncateDecimals": 3,
+      "breakpoints": [[0.000, 0.054, 0, 50], [0.055, 0.070, 51, 100], [0.071, 0.085, 101, 150], [0.086, 0.105, 151, 200], [0.106, 0.200, 201, 300]]
+    },
+    "o3_1h": {
+      "unit": "ppm", "averaging": "1h (only at or above 0.125 ppm)", "truncateDecimals": 3,
+      "breakpoints": [[0.125, 0.164, 101, 150], [0.165, 0.204, 151, 200], [0.205, 0.404, 201, 300], [0.405, 0.604, 301, 500]]
+    }
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "url": "https://api.weather.gov/stations/KLGA/observations/latest",
+  "fetchedAt": "2026-11-26T14:15:39.323Z",
+  "kind": "recorded",
+  "status": 200,
+  "contentType": "application/geo+json"
+}

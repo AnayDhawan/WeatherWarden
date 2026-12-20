@@ -1,0 +1,191 @@
+# Mumbai ward registry. Source: UCIP data/bmc_wards.geojson (Datameet Municipal Spatial Data, BMC wards).
+# id is the URL slug (UCIP wardSlug: F/S -> F-S). name is the BMC ward code as UCIP stores it.
+# gid is UCIP's ward_gid. areas come from UCIP frontend/src/lib/wardAreas.ts (well-known localities, not exhaustive).
+# archetype: TODO until assigned; allowed values are in config/schema/ward.schema.json.
+city: mumbai
+source: UCIP data/bmc_wards.geojson, frontend/src/lib/wardAreas.ts
+wards:
+  - id: "A"
+    name: "A"
+    gid: 1
+    areas:
+      - Colaba
+      - Fort
+      - Churchgate
+      - Marine Drive
+      - Cuffe Parade
+    archetype: TODO
+  - id: "B"
+    name: "B"
+    gid: 2
+    areas:
+      - Dongri
+      - Mandvi
+      - Umerkhadi
+    archetype: TODO
+  - id: "C"
+    name: "C"
+    gid: 3
+    areas:
+      - Marine Lines
+      - Kalbadevi
+      - Bhuleshwar
+      - Chira Bazar
+    archetype: TODO
+  - id: "D"
+    name: "D"
+    gid: 4
+    areas:
+      - Malabar Hill
+      - Walkeshwar
+      - Tardeo
+      - Grant Road
+      - Nana Chowk
+    archetype: TODO
+  - id: "E"
+    name: "E"
+    gid: 5
+    areas:
+      - Byculla
+      - Mazgaon
+      - Bhoiwada
+    archetype: TODO
+  - id: "F-S"
+    name: "F/S"
+    gid: 6
+    areas:
+      - Parel
+      - Lalbaug
+      - Sewri
+    archetype: TODO
+  - id: "G-S"
+    name: "G/S"
+    gid: 7
+    areas:
+      - Worli
+      - Prabhadevi
+    archetype: TODO
+  - id: "F-N"
+    name: "F/N"
+    gid: 8
+    areas:
+      - Matunga
+      - Sion
+      - Wadala
+    archetype: TODO
+  - id: "G-N"
+    name: "G/N"
+    gid: 9
+    areas:
+      - Dadar
+      - Mahim
+      - Dharavi
+    archetype: TODO
+  - id: "N"
+    name: "N"
+    gid: 10
+    areas:
+      - Ghatkopar
+      - Vikhroli
+    archetype: TODO
+  - id: "R-C"
+    name: "R/C"
+    gid: 11
+    areas:
+      - Borivali
+      - Magathane
+    archetype: TODO
+  - id: "S"
+    name: "S"
+    gid: 12
+    areas:
+      - Bhandup
+      - Powai
+      - Kanjurmarg
+    archetype: TODO
+  - id: "T"
+    name: "T"
+    gid: 13
+    areas:
+      - Mulund
+    archetype: TODO
+  - id: "K-W"
+    name: "K/W"
+    gid: 14
+    areas:
+      - Andheri West
+      - Juhu
+      - Vile Parle West
+      - Versova
+    archetype: TODO
+  - id: "R-N"
+    name: "R/N"
+    gid: 15
+    areas:
+      - Dahisar
+      - Borivali (east)
+    archetype: TODO
+  - id: "M-E"
+    name: "M/E"
+    gid: 16
+    areas:
+      - Govandi
+      - Mankhurd
+      - Deonar
+    archetype: TODO
+  - id: "M-W"
+    name: "M/W"
+    gid: 17
+    areas:
+      - Chembur
+      - Anushakti Nagar
+    archetype: TODO
+  - id: "H-E"
+    name: "H/E"
+    gid: 18
+    areas:
+      - Bandra East
+      - Khar East
+      - Santacruz East
+    archetype: TODO
+  - id: "K-E"
+    name: "K/E"
+    gid: 19
+    areas:
+      - Andheri East
+      - Marol
+      - Chakala
+      - Vile Parle East
+    archetype: TODO
+  - id: "P-S"
+    name: "P/S"
+    gid: 20
+    areas:
+      - Goregaon
+    archetype: TODO
+  - id: "P-N"
+    name: "P/N"
+    gid: 21
+    areas:
+      - Malad
+    archetype: TODO
+  - id: "R-S"
+    name: "R/S"
+    gid: 22
+    areas:
+      - Kandivali
+    archetype: TODO
+  - id: "H-W"
+    name: "H/W"
+    gid: 23
+    areas:
+      - Bandra West
+      - Khar West
+      - Santacruz West
+    archetype: TODO
+  - id: "L"
+    name: "L"
+    gid: 24
+    areas:
+      - Kurla
+    archetype: TODO

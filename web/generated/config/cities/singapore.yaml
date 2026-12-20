@@ -1,0 +1,32 @@
+# weatherwarden city config. TODO fields are decided in W1. Scene fields are proposals.
+slug: singapore
+name: Singapore
+country: Singapore
+country_code: SG
+wave: 1
+timezone: Asia/Singapore
+ward_unit: TODO  # official wards, boroughs, planning areas or neighborhoods; decided in W1
+languages: [en]  # [PROPOSED] content languages, not yet used
+geo:
+  lat: 1.28967  # Open-Meteo geocoding (GeoNames), checked 2026-11-26, see docs/DATA_SOURCES.md
+  lon: 103.85007
+  elevation_m: 23  # GeoNames point elevation via Open-Meteo geocoding
+  elevation_dem_m: 15  # Open-Meteo elevation API (DEM), cross-check
+default_units: metric  # metric = degC, km/h; us = degF, mph
+station_radius_km: 15  # [PROPOSED] station search radius for obs aggregation
+theme:
+  scene_seed: 1
+  tint: null
+  hazard_emphasis: null
+scene:
+  status: proposed
+  terrain: equatorial island city, harbour, dense green, daily showers
+  landmarks:
+    - Marina Bay Sands
+    - Gardens by the Bay supertrees
+    - Merlion
+  wind_thresholds: null
+temperature_sources:
+  local: []    # TODO: reliable local sources for this city
+  global: []   # TODO: standard global sources
+  blend: mean  # TODO: method not final

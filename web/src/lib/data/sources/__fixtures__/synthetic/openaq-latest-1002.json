@@ -1,0 +1,36 @@
+{
+  "meta": {
+    "name": "openaq-api",
+    "page": 1,
+    "limit": 100,
+    "found": 2
+  },
+  "results": [
+    {
+      "datetime": {
+        "utc": "2026-11-26T11:00:00Z",
+        "local": "2026-11-26T16:30:00+05:30"
+      },
+      "value": 71.5,
+      "coordinates": {
+        "latitude": 19.0596,
+        "longitude": 72.8295
+      },
+      "sensorsId": 503,
+      "locationsId": 1002
+    },
+    {
+      "datetime": {
+        "utc": "2026-11-26T11:00:00Z",
+        "local": "2026-11-26T16:30:00+05:30"
+      },
+      "value": 110.0,
+      "coordinates": {
+        "latitude": 19.0596,
+        "longitude": 72.8295
+      },
+      "sensorsId": 504,
+      "locationsId": 1002
+    }
+  ]
+}

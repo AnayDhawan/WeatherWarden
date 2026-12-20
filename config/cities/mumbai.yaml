@@ -1,0 +1,31 @@
+# weatherwarden city config. TODO fields are decided in W1. Scene fields are proposals.
+slug: mumbai
+name: Mumbai
+country: India
+country_code: IN
+wave: 1
+timezone: Asia/Kolkata
+ward_unit: TODO  # official wards, boroughs, planning areas or neighborhoods; decided in W1
+languages: [en, hi, mr]  # [PROPOSED] content languages, not yet used
+geo:
+  lat: 19.07283  # Open-Meteo geocoding (GeoNames), checked 2026-11-26, see docs/DATA_SOURCES.md
+  lon: 72.88261
+  elevation_m: 8  # GeoNames point elevation via Open-Meteo geocoding
+  elevation_dem_m: 8  # Open-Meteo elevation API (DEM), cross-check
+default_units: metric  # metric = degC, km/h; us = degF, mph
+station_radius_km: 25  # [PROPOSED] station search radius for obs aggregation
+theme:
+  scene_seed: 4
+  tint: null
+  hazard_emphasis: null
+scene:
+  status: proposed
+  terrain: sea-facing coast, monsoon sky
+  landmarks:
+    - Gateway of India
+    - Bandra-Worli Sea Link
+  wind_thresholds: null
+temperature_sources:
+  local: []    # TODO: reliable local sources for this city
+  global: []   # TODO: standard global sources
+  blend: mean  # TODO: method not final

@@ -1,0 +1,7 @@
+{
+  "url": "https://api.data.gov.in/resource/3b01bcb8-0b14-4abf-b6f2-c1bfd384ba69?api-key=REDACTED&format=json&limit=1000&filters[city]=Mumbai",
+  "fetchedAt": "2026-11-26T13:37:16.344Z",
+  "kind": "synthetic-from-docs",
+  "docUrl": "https://data.gov.in/resource/real-time-air-quality-index-various-locations",
+  "note": "Hand-written to the documented response shape. Numbers are made up for tests and must never be shown to users."
+}

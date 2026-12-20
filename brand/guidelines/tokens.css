@@ -1,0 +1,65 @@
+/* weatherwarden design tokens. Palette and type are locked. */
+:root {
+  --ww-teal: #0EA5B3;
+  --ww-emerald: #22C55E;
+  --ww-charcoal: #111827;
+  --ww-offwhite: #FAFAFA;
+  --ww-gradient: linear-gradient(135deg, #0EA5B3, #22C55E);
+  /* risk scale: AQI and heat badges ONLY, never branding */
+  --ww-risk-1: #22C55E;
+  --ww-risk-2: #EAB308;
+  --ww-risk-3: #F97316;
+  --ww-risk-4: #EF4444;
+  --ww-risk-5: #9333EA;
+  --ww-risk-6: #7F1D1D;
+  /* Jersey 10 sets small: fonts.css applies size-adjust 130.6% so a nominal size looks right */
+  --ww-font-display: "Jersey 10", ui-monospace, "SF Mono", Menlo, monospace;
+  --ww-font-body: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  /* spacing, 8 px rhythm (2 cells) */
+  --ww-space-1: 0.5rem;
+  --ww-space-2: 1rem;
+  --ww-space-3: 1.5rem;
+  --ww-space-4: 2rem;
+  --ww-space-5: 2.5rem;
+  --ww-space-6: 3rem;
+  --ww-space-7: 3.5rem;
+  --ww-space-8: 4rem;
+  /* one scene cell in CSS px */
+  --ww-cell: 4px;
+  /* one card style everywhere: 1 px border, 8 px radius, no shadow (owner, 2026-12-18) */
+  --ww-radius: 8px;
+  --ww-radius-sm: 4px;
+  /* body text uses two sizes only */
+  --ww-fs-body: 1rem;
+  --ww-fs-small: 0.8125rem;
+  /* Jersey 10 is for the page title only (CLAUDE.md, 2026-12-18): section headings, card titles and big numbers are JetBrains Mono */
+  --ww-font-heading: var(--ww-font-body);
+  --ww-font-num: var(--ww-font-body);
+}
+@media (max-width: 40rem) {
+  :root { --ww-cell: 6px; }
+}
+/* monogram: first w (weather) white on dark, charcoal on light; second w (warden) green */
+/* Theme colours. Explicit hex so a test can check every pair's contrast (web/src/app/_ww/tokens.test.ts).
+   surface: card fill. border: card edges (decorative). border-strong: inputs and controls (3:1 or more). dim: secondary text (4.5:1 or more).
+   The accent marks links and the active state only; the focus ring is the text colour. */
+:root, [data-theme="night"] {
+  --ww-bg: #111827; --ww-fg: #FAFAFA; --ww-accent: #22C55E; --ww-accent-2: #0EA5B3; --ww-mark-1: #FAFAFA; --ww-mark-2: #22C55E;
+  --ww-surface: #1A212F;
+  --ww-border: #323844;
+  --ww-border-strong: #6B7280;
+  --ww-dim: #9CA3AF;
+  --ww-focus: #FAFAFA;
+  --ww-shadow-hard: none;
+  --ww-scrim: color-mix(in srgb, var(--ww-bg) 90%, transparent);
+}
+[data-theme="day"] {
+  --ww-bg: #FAFAFA; --ww-fg: #111827; --ww-accent: #0EA5B3; --ww-accent-2: #22C55E; --ww-mark-1: #111827; --ww-mark-2: #0EA5B3;
+  --ww-surface: #FFFFFF;
+  --ww-border: #E5E7EB;
+  --ww-border-strong: #6B7280;
+  --ww-dim: #4B5563;
+  --ww-focus: #111827;
+  --ww-shadow-hard: none;
+  --ww-scrim: color-mix(in srgb, var(--ww-bg) 90%, transparent);
+}

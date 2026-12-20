@@ -1,0 +1,850 @@
+{
+  "generated_from": "data/cells_hvi.geojson",
+  "n_cells": 541,
+  "n_wards": 24,
+  "indicators": [
+    "LST_C",
+    "NDVI",
+    "pop_density_km2",
+    "hospital_dist_m",
+    "impervious_pct"
+  ],
+  "units": {
+    "LST_C": "degrees Celsius (land surface, not air)",
+    "NDVI": "vegetation index, unitless, not a canopy percentage",
+    "pop_density_km2": "people per square kilometre",
+    "slum_pct": "percent (0-100), proxy from mapped slum-cluster boundaries",
+    "hospital_dist_m": "metres",
+    "impervious_pct": "percent (0-100)"
+  },
+  "city": {
+    "hvi_mean": 46.39767635576464,
+    "LST_C": 32.385121230872734,
+    "NDVI": 0.37352965156203743,
+    "pop_density_km2": 47270.44594587748,
+    "hospital_dist_m": 1146.7075119353933,
+    "impervious_pct": 38.70748974869874
+  },
+  "wards": [
+    {
+      "ward_id": "C",
+      "ward_gid": 3,
+      "hvi": 82.60513606188601,
+      "rank": 1,
+      "n_cells": 2,
+      "percentile": 100.0,
+      "LST_C": 35.7596856718841,
+      "LST_C_delta_city": 3.3745644410113655,
+      "NDVI": 0.15545689662677303,
+      "NDVI_delta_city": -0.2180727549352644,
+      "pop_density_km2": 73423.99214111963,
+      "pop_density_km2_delta_city": 26153.546195242146,
+      "hospital_dist_m": 478.3171949361125,
+      "hospital_dist_m_delta_city": -668.3903169992808,
+      "impervious_pct": 89.24073960818261,
+      "impervious_pct_delta_city": 50.53324985948387,
+      "top_driver": "impervious_pct",
+      "top_driver_contrib": 0.355597956954536,
+      "neighbours": [
+        "A",
+        "B",
+        "D",
+        "E"
+      ],
+      "coolest_neighbour": {
+        "ward_id": "D",
+        "hvi": 55.78815210471284
+      },
+      "hottest_neighbour": {
+        "ward_id": "B",
+        "hvi": 70.54321695420163
+      }
+    },
+    {
+      "ward_id": "L",
+      "ward_gid": 24,
+      "hvi": 72.02536663238902,
+      "rank": 2,
+      "n_cells": 16,
+      "percentile": 95.7,
+      "LST_C": 35.524532211012236,
+      "LST_C_delta_city": 3.139410980139502,
+      "NDVI": 0.27143129162748836,
+      "NDVI_delta_city": -0.10209835993454908,
+      "pop_density_km2": 77707.81290439307,
+      "pop_density_km2_delta_city": 30437.366958515588,
+      "hospital_dist_m": 392.47793055501495,
+      "hospital_dist_m_delta_city": -754.2295813803784,
+      "impervious_pct": 69.43868120435998,
+      "impervious_pct_delta_city": 30.73119145566124,
+      "top_driver": "LST_C",
+      "top_driver_contrib": 0.2528680718625579,
+      "neighbours": [
+        "F/N",
+        "G/N",
+        "H/E",
+        "K/E",
+        "M/W",
+        "N",
+        "S"
+      ],
+      "coolest_neighbour": {
+        "ward_id": "N",
+        "hvi": 41.799128307175835
+      },
+      "hottest_neighbour": {
+        "ward_id": "G/N",
+        "hvi": 71.22180473597962
+      }
+    },
+    {
+      "ward_id": "G/N",
+      "ward_gid": 9,
+      "hvi": 71.22180473597962,
+      "rank": 3,
+      "n_cells": 9,
+      "percentile": 91.3,
+      "LST_C": 34.1130298227323,
+      "LST_C_delta_city": 1.727908591859567,
+      "NDVI": 0.22966698137235994,
+      "NDVI_delta_city": -0.1438626701896775,
+      "pop_density_km2": 80165.64559657106,
+      "pop_density_km2_delta_city": 32895.19965069358,
+      "hospital_dist_m": 255.29948982815307,
+      "hospital_dist_m_delta_city": -891.4080221072402,
+      "impervious_pct": 76.2693638132733,
+      "impervious_pct_delta_city": 37.56187406457456,
+      "top_driver": "impervious_pct",
+      "top_driver_contrib": 0.26431954631628574,
+      "neighbours": [
+        "F/N",
+        "F/S",
+        "G/S",
+        "H/E",
+        "H/W",
+        "L"
+      ],
+      "coolest_neighbour": {
+        "ward_id": "F/N",
+        "hvi": 58.43698528896003
+      },
+      "hottest_neighbour": {
+        "ward_id": "L",
+        "hvi": 72.02536663238902
+      }
+    },
+    {
+      "ward_id": "B",
+      "ward_gid": 2,
+      "hvi": 70.54321695420163,
+      "rank": 4,
+      "n_cells": 4,
+      "percentile": 87.0,
+      "LST_C": 34.599921138919825,
+      "LST_C_delta_city": 2.214799908047091,
+      "NDVI": 0.15579350811084836,
+      "NDVI_delta_city": -0.21773614345118908,
+      "pop_density_km2": 60525.75799134257,
+      "pop_density_km2_delta_city": 13255.312045465093,
+      "hospital_dist_m": 672.1569362241123,
+      "hospital_dist_m_delta_city": -474.550575711281,
+      "impervious_pct": 65.386043626441,
+      "impervious_pct_delta_city": 26.678553877742253,
+      "top_driver": "NDVI",
+      "top_driver_contrib": 0.25793105767530106,
+      "neighbours": [
+        "A",
+        "C",
+        "E"
+      ],
+      "coolest_neighbour": {
+        "ward_id": "A",
+        "hvi": 57.54923826174824
+      },
+      "hottest_neighbour": {
+        "ward_id": "C",
+        "hvi": 82.60513606188601
+      }
+    },
+    {
+      "ward_id": "E",
+      "ward_gid": 5,
+      "hvi": 69.53920412925642,
+      "rank": 5,
+      "n_cells": 7,
+      "percentile": 82.6,
+      "LST_C": 34.76724888813292,
+      "LST_C_delta_city": 2.3821276572601846,
+      "NDVI": 0.230490267382045,
+      "NDVI_delta_city": -0.14303938417999243,
+      "pop_density_km2": 62188.663502298776,
+      "pop_density_km2_delta_city": 14918.217556421296,
+      "hospital_dist_m": 308.7577709396818,
+      "hospital_dist_m_delta_city": -837.9497409957115,
+      "impervious_pct": 78.93051887118824,
+      "impervious_pct_delta_city": 40.2230291224895,
+      "top_driver": "impervious_pct",
+      "top_driver_contrib": 0.28304585630753176,
+      "neighbours": [
+        "B",
+        "C",
+        "D",
+        "F/S",
+        "G/S"
+      ],
+      "coolest_neighbour": {
+        "ward_id": "D",
+        "hvi": 55.78815210471284
+      },
+      "hottest_neighbour": {
+        "ward_id": "C",
+        "hvi": 82.60513606188601
+      }
+    },
+    {
+      "ward_id": "F/S",
+      "ward_gid": 6,
+      "hvi": 68.87791198655104,
+      "rank": 6,
+      "n_cells": 12,
+      "percentile": 78.3,
+      "LST_C": 34.72079841099312,
+      "LST_C_delta_city": 2.335677180120385,
+      "NDVI": 0.2833306989219752,
+      "NDVI_delta_city": -0.09019895264006222,
+      "pop_density_km2": 77248.2242807925,
+      "pop_density_km2_delta_city": 29977.778334915027,
+      "hospital_dist_m": 672.8366561986421,
+      "hospital_dist_m_delta_city": -473.8708557367512,
+      "impervious_pct": 62.860914160328754,
+      "impervious_pct_delta_city": 24.153424411630013,
+      "top_driver": "pop_density_km2",
+      "top_driver_contrib": 0.20603391365769877,
+      "neighbours": [
+        "E",
+        "F/N",
+        "G/N",
+        "G/S"
+      ],
+      "coolest_neighbour": {
+        "ward_id": "F/N",
+        "hvi": 58.43698528896003
+      },
+      "hottest_neighbour": {
+        "ward_id": "G/N",
+        "hvi": 71.22180473597962
+      }
+    },
+    {
+      "ward_id": "H/E",
+      "ward_gid": 18,
+      "hvi": 66.86616070123785,
+      "rank": 7,
+      "n_cells": 13,
+      "percentile": 73.9,
+      "LST_C": 34.33060452092664,
+      "LST_C_delta_city": 1.9454832900539074,
+      "NDVI": 0.27299701174902125,
+      "NDVI_delta_city": -0.10053263981301619,
+      "pop_density_km2": 80978.18753166034,
+      "pop_density_km2_delta_city": 33707.74158578286,
+      "hospital_dist_m": 532.2904951875023,
+      "hospital_dist_m_delta_city": -614.417016747891,
+      "impervious_pct": 57.58285427017399,
+      "impervious_pct_delta_city": 18.875364521475248,
+      "top_driver": "pop_density_km2",
+      "top_driver_contrib": 0.23166953340876711,
+      "neighbours": [
+        "G/N",
+        "H/W",
+        "K/E",
+        "K/W",
+        "L"
+      ],
+      "coolest_neighbour": {
+        "ward_id": "K/W",
+        "hvi": 50.93498365035478
+      },
+      "hottest_neighbour": {
+        "ward_id": "L",
+        "hvi": 72.02536663238902
+      }
+    },
+    {
+      "ward_id": "K/E",
+      "ward_gid": 19,
+      "hvi": 65.74840462473652,
+      "rank": 8,
+      "n_cells": 24,
+      "percentile": 69.6,
+      "LST_C": 34.76059739520865,
+      "LST_C_delta_city": 2.3754761643359146,
+      "NDVI": 0.2931500026781965,
+      "NDVI_delta_city": -0.08037964888384092,
+      "pop_density_km2": 64936.92138839993,
+      "pop_density_km2_delta_city": 17666.475442522453,
+      "hospital_dist_m": 526.1387878604941,
+      "hospital_dist_m_delta_city": -620.5687240748993,
+      "impervious_pct": 67.65740536656763,
+      "impervious_pct_delta_city": 28.94991561786889,
+      "top_driver": "impervious_pct",
+      "top_driver_contrib": 0.20371796542565637,
+      "neighbours": [
+        "H/E",
+        "H/W",
+        "K/W",
+        "L",
+        "P/S",
+        "S"
+      ],
+      "coolest_neighbour": {
+        "ward_id": "P/S",
+        "hvi": 40.66590450153512
+      },
+      "hottest_neighbour": {
+        "ward_id": "L",
+        "hvi": 72.02536663238902
+      }
+    },
+    {
+      "ward_id": "M/W",
+      "ward_gid": 17,
+      "hvi": 63.43142485840672,
+      "rank": 9,
+      "n_cells": 18,
+      "percentile": 65.2,
+      "LST_C": 33.53365286667117,
+      "LST_C_delta_city": 1.1485316357984345,
+      "NDVI": 0.3133688022519612,
+      "NDVI_delta_city": -0.06016084931007626,
+      "pop_density_km2": 68316.17086540438,
+      "pop_density_km2_delta_city": 21045.724919526896,
+      "hospital_dist_m": 1540.7364626108783,
+      "hospital_dist_m_delta_city": 394.028950675485,
+      "impervious_pct": 49.95791739999752,
+      "impervious_pct_delta_city": 11.250427651298779,
+      "top_driver": "pop_density_km2",
+      "top_driver_contrib": 0.1446449107231941,
+      "neighbours": [
+        "F/N",
+        "L",
+        "M/E",
+        "N"
+      ],
+      "coolest_neighbour": {
+        "ward_id": "N",
+        "hvi": 41.799128307175835
+      },
+      "hottest_neighbour": {
+        "ward_id": "L",
+        "hvi": 72.02536663238902
+      }
+    },
+    {
+      "ward_id": "H/W",
+      "ward_gid": 23,
+      "hvi": 63.23547551936961,
+      "rank": 10,
+      "n_cells": 14,
+      "percentile": 60.9,
+      "LST_C": 33.382005923003135,
+      "LST_C_delta_city": 0.9968846921304007,
+      "NDVI": 0.24482433409205975,
+      "NDVI_delta_city": -0.12870531746997768,
+      "pop_density_km2": 62062.55159017322,
+      "pop_density_km2_delta_city": 14792.105644295742,
+      "hospital_dist_m": 430.49761100632924,
+      "hospital_dist_m_delta_city": -716.2099009290641,
+      "impervious_pct": 70.83884238825267,
+      "impervious_pct_delta_city": 32.13135263955393,
+      "top_driver": "impervious_pct",
+      "top_driver_contrib": 0.22610545303503296,
+      "neighbours": [
+        "G/N",
+        "H/E",
+        "K/E",
+        "K/W"
+      ],
+      "coolest_neighbour": {
+        "ward_id": "K/W",
+        "hvi": 50.93498365035478
+      },
+      "hottest_neighbour": {
+        "ward_id": "G/N",
+        "hvi": 71.22180473597962
+      }
+    },
+    {
+      "ward_id": "G/S",
+      "ward_gid": 7,
+      "hvi": 61.17155448907442,
+      "rank": 11,
+      "n_cells": 15,
+      "percentile": 56.5,
+      "LST_C": 33.32065334055732,
+      "LST_C_delta_city": 0.935532109684587,
+      "NDVI": 0.20696512512408766,
+      "NDVI_delta_city": -0.16656452643794978,
+      "pop_density_km2": 57806.599029038734,
+      "pop_density_km2_delta_city": 10536.153083161254,
+      "hospital_dist_m": 572.4136343058047,
+      "hospital_dist_m_delta_city": -574.2938776295886,
+      "impervious_pct": 58.32660260047144,
+      "impervious_pct_delta_city": 19.619112851772698,
+      "top_driver": "NDVI",
+      "top_driver_contrib": 0.19731296694412637,
+      "neighbours": [
+        "D",
+        "E",
+        "F/S",
+        "G/N"
+      ],
+      "coolest_neighbour": {
+        "ward_id": "D",
+        "hvi": 55.78815210471284
+      },
+      "hottest_neighbour": {
+        "ward_id": "G/N",
+        "hvi": 71.22180473597962
+      }
+    },
+    {
+      "ward_id": "F/N",
+      "ward_gid": 8,
+      "hvi": 58.43698528896003,
+      "rank": 12,
+      "n_cells": 13,
+      "percentile": 52.2,
+      "LST_C": 33.89935409469624,
+      "LST_C_delta_city": 1.5142328638235085,
+      "NDVI": 0.30882696312307495,
+      "NDVI_delta_city": -0.06470268843896249,
+      "pop_density_km2": 59565.57164150029,
+      "pop_density_km2_delta_city": 12295.12569562281,
+      "hospital_dist_m": 650.9855217148277,
+      "hospital_dist_m_delta_city": -495.72199022056566,
+      "impervious_pct": 55.056207574305226,
+      "impervious_pct_delta_city": 16.348717825606485,
+      "top_driver": "LST_C",
+      "top_driver_contrib": 0.12196591878166746,
+      "neighbours": [
+        "F/S",
+        "G/N",
+        "L",
+        "M/W"
+      ],
+      "coolest_neighbour": {
+        "ward_id": "M/W",
+        "hvi": 63.43142485840672
+      },
+      "hottest_neighbour": {
+        "ward_id": "L",
+        "hvi": 72.02536663238902
+      }
+    },
+    {
+      "ward_id": "A",
+      "ward_gid": 1,
+      "hvi": 57.54923826174824,
+      "rank": 13,
+      "n_cells": 20,
+      "percentile": 47.8,
+      "LST_C": 31.99646978934163,
+      "LST_C_delta_city": -0.38865144153110265,
+      "NDVI": 0.1869773589180068,
+      "NDVI_delta_city": -0.18655229264403064,
+      "pop_density_km2": 49630.168174383965,
+      "pop_density_km2_delta_city": 2359.7222285064854,
+      "hospital_dist_m": 684.6834853732088,
+      "hospital_dist_m_delta_city": -462.02402656218453,
+      "impervious_pct": 61.92151832868401,
+      "impervious_pct_delta_city": 23.214028579985268,
+      "top_driver": "NDVI",
+      "top_driver_contrib": 0.22099055026302444,
+      "neighbours": [
+        "B",
+        "C"
+      ],
+      "coolest_neighbour": {
+        "ward_id": "B",
+        "hvi": 70.54321695420163
+      },
+      "hottest_neighbour": {
+        "ward_id": "C",
+        "hvi": 82.60513606188601
+      }
+    },
+    {
+      "ward_id": "D",
+      "ward_gid": 4,
+      "hvi": 55.78815210471284,
+      "rank": 14,
+      "n_cells": 12,
+      "percentile": 43.5,
+      "LST_C": 32.350538119475736,
+      "LST_C_delta_city": -0.03458311139699788,
+      "NDVI": 0.19538074908220474,
+      "NDVI_delta_city": -0.1781489024798327,
+      "pop_density_km2": 54433.273326407325,
+      "pop_density_km2_delta_city": 7162.827380529845,
+      "hospital_dist_m": 333.657990296092,
+      "hospital_dist_m_delta_city": -813.0495216393012,
+      "impervious_pct": 55.97214278005122,
+      "impervious_pct_delta_city": 17.26465303135248,
+      "top_driver": "NDVI",
+      "top_driver_contrib": 0.21103586254442022,
+      "neighbours": [
+        "C",
+        "E",
+        "G/S"
+      ],
+      "coolest_neighbour": {
+        "ward_id": "G/S",
+        "hvi": 61.17155448907442
+      },
+      "hottest_neighbour": {
+        "ward_id": "C",
+        "hvi": 82.60513606188601
+      }
+    },
+    {
+      "ward_id": "K/W",
+      "ward_gid": 14,
+      "hvi": 50.93498365035478,
+      "rank": 15,
+      "n_cells": 32,
+      "percentile": 39.1,
+      "LST_C": 32.633558643734304,
+      "LST_C_delta_city": 0.24843741286156984,
+      "NDVI": 0.293261282677952,
+      "NDVI_delta_city": -0.08026836888408545,
+      "pop_density_km2": 49492.4754256683,
+      "pop_density_km2_delta_city": 2222.029479790821,
+      "hospital_dist_m": 661.1240059639862,
+      "hospital_dist_m_delta_city": -485.58350597140713,
+      "impervious_pct": 48.316883897184304,
+      "impervious_pct_delta_city": 9.609394148485563,
+      "top_driver": "NDVI",
+      "top_driver_contrib": 0.09508621286288482,
+      "neighbours": [
+        "H/E",
+        "H/W",
+        "K/E",
+        "P/N",
+        "P/S"
+      ],
+      "coolest_neighbour": {
+        "ward_id": "P/N",
+        "hvi": 38.147191947836006
+      },
+      "hottest_neighbour": {
+        "ward_id": "H/E",
+        "hvi": 66.86616070123785
+      }
+    },
+    {
+      "ward_id": "R/S",
+      "ward_gid": 22,
+      "hvi": 46.14827782811945,
+      "rank": 16,
+      "n_cells": 17,
+      "percentile": 34.8,
+      "LST_C": 32.7035751794378,
+      "LST_C_delta_city": 0.3184539485650646,
+      "NDVI": 0.4106620085488531,
+      "NDVI_delta_city": 0.03713235698681566,
+      "pop_density_km2": 54259.24294487823,
+      "pop_density_km2_delta_city": 6988.796999000748,
+      "hospital_dist_m": 573.010125592514,
+      "hospital_dist_m_delta_city": -573.6973863428793,
+      "impervious_pct": 46.62955053390481,
+      "impervious_pct_delta_city": 7.922060785206071,
+      "top_driver": "impervious_pct",
+      "top_driver_contrib": 0.055746832786774114,
+      "neighbours": [
+        "P/N",
+        "R/C",
+        "T"
+      ],
+      "coolest_neighbour": {
+        "ward_id": "T",
+        "hvi": 27.67146884517128
+      },
+      "hottest_neighbour": {
+        "ward_id": "P/N",
+        "hvi": 38.147191947836006
+      }
+    },
+    {
+      "ward_id": "M/E",
+      "ward_gid": 16,
+      "hvi": 45.296778880350246,
+      "rank": 17,
+      "n_cells": 42,
+      "percentile": 30.4,
+      "LST_C": 32.779448826580335,
+      "LST_C_delta_city": 0.3943275957076011,
+      "NDVI": 0.4014951131169679,
+      "NDVI_delta_city": 0.02796546155493046,
+      "pop_density_km2": 44170.47860308372,
+      "pop_density_km2_delta_city": -3099.9673427937596,
+      "hospital_dist_m": 1597.6158099639915,
+      "hospital_dist_m_delta_city": 450.9082980285982,
+      "impervious_pct": 27.508359400287276,
+      "impervious_pct_delta_city": -11.199130348411465,
+      "top_driver": "hospital_dist_m",
+      "top_driver_contrib": 0.07234348074185735,
+      "neighbours": [
+        "M/W",
+        "N"
+      ],
+      "coolest_neighbour": {
+        "ward_id": "N",
+        "hvi": 41.799128307175835
+      },
+      "hottest_neighbour": {
+        "ward_id": "M/W",
+        "hvi": 63.43142485840672
+      }
+    },
+    {
+      "ward_id": "S",
+      "ward_gid": 12,
+      "hvi": 41.94688234318385,
+      "rank": 18,
+      "n_cells": 30,
+      "percentile": 26.1,
+      "LST_C": 32.53355514089615,
+      "LST_C_delta_city": 0.14843391002341377,
+      "NDVI": 0.41221581557714077,
+      "NDVI_delta_city": 0.03868616401510333,
+      "pop_density_km2": 50620.9522670544,
+      "pop_density_km2_delta_city": 3350.506321176923,
+      "hospital_dist_m": 745.910525678834,
+      "hospital_dist_m_delta_city": -400.7969862565593,
+      "impervious_pct": 32.64732919909964,
+      "impervious_pct_delta_city": -6.060160549599104,
+      "top_driver": "pop_density_km2",
+      "top_driver_contrib": 0.023027654763959945,
+      "neighbours": [
+        "K/E",
+        "L",
+        "N",
+        "P/S",
+        "T"
+      ],
+      "coolest_neighbour": {
+        "ward_id": "T",
+        "hvi": 27.67146884517128
+      },
+      "hottest_neighbour": {
+        "ward_id": "L",
+        "hvi": 72.02536663238902
+      }
+    },
+    {
+      "ward_id": "N",
+      "ward_gid": 10,
+      "hvi": 41.799128307175835,
+      "rank": 19,
+      "n_cells": 29,
+      "percentile": 21.7,
+      "LST_C": 32.48281003205531,
+      "LST_C_delta_city": 0.09768880118257783,
+      "NDVI": 0.4487548537757084,
+      "NDVI_delta_city": 0.07522520221367096,
+      "pop_density_km2": 51179.919571187165,
+      "pop_density_km2_delta_city": 3909.4736253096853,
+      "hospital_dist_m": 1111.6221599019777,
+      "hospital_dist_m_delta_city": -35.085352033415575,
+      "impervious_pct": 29.939454417911282,
+      "impervious_pct_delta_city": -8.768035330787459,
+      "top_driver": "pop_density_km2",
+      "top_driver_contrib": 0.02686937445347516,
+      "neighbours": [
+        "L",
+        "M/E",
+        "M/W",
+        "S"
+      ],
+      "coolest_neighbour": {
+        "ward_id": "S",
+        "hvi": 41.94688234318385
+      },
+      "hottest_neighbour": {
+        "ward_id": "L",
+        "hvi": 72.02536663238902
+      }
+    },
+    {
+      "ward_id": "P/S",
+      "ward_gid": 20,
+      "hvi": 40.66590450153512,
+      "rank": 20,
+      "n_cells": 24,
+      "percentile": 17.4,
+      "LST_C": 32.584445031564385,
+      "LST_C_delta_city": 0.19932380069165134,
+      "NDVI": 0.438711195443372,
+      "NDVI_delta_city": 0.06518154388133457,
+      "pop_density_km2": 47566.96235106618,
+      "pop_density_km2_delta_city": 296.5164051886968,
+      "hospital_dist_m": 738.8902665787527,
+      "hospital_dist_m_delta_city": -407.81724535664057,
+      "impervious_pct": 34.850254746211974,
+      "impervious_pct_delta_city": -3.8572350024867674,
+      "top_driver": "LST_C",
+      "top_driver_contrib": 0.016054803106720163,
+      "neighbours": [
+        "K/E",
+        "K/W",
+        "P/N",
+        "S",
+        "T"
+      ],
+      "coolest_neighbour": {
+        "ward_id": "T",
+        "hvi": 27.67146884517128
+      },
+      "hottest_neighbour": {
+        "ward_id": "K/E",
+        "hvi": 65.74840462473652
+      }
+    },
+    {
+      "ward_id": "P/N",
+      "ward_gid": 21,
+      "hvi": 38.147191947836006,
+      "rank": 21,
+      "n_cells": 53,
+      "percentile": 13.0,
+      "LST_C": 32.07484963338244,
+      "LST_C_delta_city": -0.3102715974902921,
+      "NDVI": 0.4064370846427606,
+      "NDVI_delta_city": 0.03290743308072319,
+      "pop_density_km2": 28443.258737777927,
+      "pop_density_km2_delta_city": -18827.187208099553,
+      "hospital_dist_m": 1648.4652945027922,
+      "hospital_dist_m_delta_city": 501.75778256739886,
+      "impervious_pct": 23.717275249217423,
+      "impervious_pct_delta_city": -14.990214499481318,
+      "top_driver": "hospital_dist_m",
+      "top_driver_contrib": 0.08050174423256999,
+      "neighbours": [
+        "K/W",
+        "P/S",
+        "R/C",
+        "R/S",
+        "T"
+      ],
+      "coolest_neighbour": {
+        "ward_id": "T",
+        "hvi": 27.67146884517128
+      },
+      "hottest_neighbour": {
+        "ward_id": "K/W",
+        "hvi": 50.93498365035478
+      }
+    },
+    {
+      "ward_id": "R/N",
+      "ward_gid": 15,
+      "hvi": 30.361476663411743,
+      "rank": 22,
+      "n_cells": 19,
+      "percentile": 8.7,
+      "LST_C": 31.074015999644978,
+      "LST_C_delta_city": -1.3111052312277565,
+      "NDVI": 0.5010486133442842,
+      "NDVI_delta_city": 0.12751896178224675,
+      "pop_density_km2": 44425.281727557835,
+      "pop_density_km2_delta_city": -2845.1642183196454,
+      "hospital_dist_m": 725.5025839599955,
+      "hospital_dist_m_delta_city": -421.2049279753978,
+      "impervious_pct": 27.252108097774975,
+      "impervious_pct_delta_city": -11.455381650923766,
+      "top_driver": "pop_density_km2",
+      "top_driver_contrib": -0.0195544950779924,
+      "neighbours": [
+        "R/C"
+      ],
+      "coolest_neighbour": {
+        "ward_id": "R/C",
+        "hvi": 27.721305527822256
+      },
+      "hottest_neighbour": {
+        "ward_id": "R/C",
+        "hvi": 27.721305527822256
+      }
+    },
+    {
+      "ward_id": "R/C",
+      "ward_gid": 11,
+      "hvi": 27.721305527822256,
+      "rank": 23,
+      "n_cells": 61,
+      "percentile": 4.3,
+      "LST_C": 30.205814805760564,
+      "LST_C_delta_city": -2.17930642511217,
+      "NDVI": 0.5140578627526048,
+      "NDVI_delta_city": 0.14052821119056735,
+      "pop_density_km2": 21887.589539888984,
+      "pop_density_km2_delta_city": -25382.856405988496,
+      "hospital_dist_m": 2327.7704855772013,
+      "hospital_dist_m_delta_city": 1181.062973641808,
+      "impervious_pct": 14.931313339246474,
+      "impervious_pct_delta_city": -23.77617640945227,
+      "top_driver": "hospital_dist_m",
+      "top_driver_contrib": 0.18948909758843657,
+      "neighbours": [
+        "P/N",
+        "R/N",
+        "R/S",
+        "T"
+      ],
+      "coolest_neighbour": {
+        "ward_id": "T",
+        "hvi": 27.67146884517128
+      },
+      "hottest_neighbour": {
+        "ward_id": "R/S",
+        "hvi": 46.14827782811945
+      }
+    },
+    {
+      "ward_id": "T",
+      "ward_gid": 13,
+      "hvi": 27.67146884517128,
+      "rank": 24,
+      "n_cells": 55,
+      "percentile": 0.0,
+      "LST_C": 29.907704849812188,
+      "LST_C_delta_city": -2.4774163810605465,
+      "NDVI": 0.46017460701246,
+      "NDVI_delta_city": 0.08664495545042256,
+      "pop_density_km2": 30322.288611272706,
+      "pop_density_km2_delta_city": -16948.157334604773,
+      "hospital_dist_m": 1752.0902666362817,
+      "hospital_dist_m_delta_city": 605.3827547008884,
+      "impervious_pct": 13.972580072719373,
+      "impervious_pct_delta_city": -24.734909675979367,
+      "top_driver": "hospital_dist_m",
+      "top_driver_contrib": 0.09712727809098469,
+      "neighbours": [
+        "P/N",
+        "P/S",
+        "R/C",
+        "R/S",
+        "S"
+      ],
+      "coolest_neighbour": {
+        "ward_id": "R/C",
+        "hvi": 27.721305527822256
+      },
+      "hottest_neighbour": {
+        "ward_id": "R/S",
+        "hvi": 46.14827782811945
+      }
+    }
+  ]
+}

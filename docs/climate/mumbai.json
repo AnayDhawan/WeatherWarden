@@ -1,0 +1,73 @@
+{
+ "slug": "mumbai",
+ "source": "Open-Meteo archive API (ERA5 reanalysis), weather data by Open-Meteo.com, CC BY 4.0",
+ "endpoint": "https://archive-api.open-meteo.com/v1/archive",
+ "period": "1991-01-01..2020-12-31",
+ "years": 30,
+ "retrieved": "2026-11-26",
+ "lat": 19.07283,
+ "lon": 72.88261,
+ "tz": "Asia/Kolkata",
+ "monthly": [
+  {
+   "month": 1,
+   "tMeanC": 23.8,
+   "precipMm": 1
+  },
+  {
+   "month": 2,
+   "tMeanC": 24.6,
+   "precipMm": 1
+  },
+  {
+   "month": 3,
+   "tMeanC": 26.7,
+   "precipMm": 1
+  },
+  {
+   "month": 4,
+   "tMeanC": 28.1,
+   "precipMm": 0
+  },
+  {
+   "month": 5,
+   "tMeanC": 29.2,
+   "precipMm": 15
+  },
+  {
+   "month": 6,
+   "tMeanC": 28,
+   "precipMm": 436
+  },
+  {
+   "month": 7,
+   "tMeanC": 26.5,
+   "precipMm": 642
+  },
+  {
+   "month": 8,
+   "tMeanC": 26.2,
+   "precipMm": 453
+  },
+  {
+   "month": 9,
+   "tMeanC": 26.6,
+   "precipMm": 284
+  },
+  {
+   "month": 10,
+   "tMeanC": 27.6,
+   "precipMm": 66
+  },
+  {
+   "month": 11,
+   "tMeanC": 27,
+   "precipMm": 8
+  },
+  {
+   "month": 12,
+   "tMeanC": 25,
+   "precipMm": 7
+  }
+ ]
+}

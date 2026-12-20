@@ -1,0 +1,7 @@
+{
+  "url": "https://api-open.data.gov.sg/v2/real-time/api/pm25?date=2026-11-26",
+  "fetchedAt": "2026-11-26T14:15:51.971Z",
+  "kind": "recorded",
+  "status": 200,
+  "contentType": "application/json; charset=utf-8"
+}

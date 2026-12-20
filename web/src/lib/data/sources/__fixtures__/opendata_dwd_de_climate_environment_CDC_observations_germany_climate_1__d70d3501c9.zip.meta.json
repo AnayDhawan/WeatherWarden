@@ -1,0 +1,7 @@
+{
+  "url": "https://opendata.dwd.de/climate_environment/CDC/observations_germany/climate/10_minutes/air_temperature/now/10minutenwerte_TU_00400_now.zip",
+  "fetchedAt": "2026-11-26T14:15:38.963Z",
+  "kind": "recorded",
+  "status": 200,
+  "contentType": "application/zip"
+}

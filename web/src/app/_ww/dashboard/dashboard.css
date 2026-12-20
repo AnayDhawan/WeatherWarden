@@ -1,0 +1,15 @@
+/* /dashboard: the empty state and the tile grid (3 columns at 1280, 2 at 768, 1 at 390). */
+.ww-dashempty { margin: var(--ww-space-2) 0 var(--ww-space-4); }
+.ww-dashempty__actions { display: flex; flex-wrap: wrap; gap: var(--ww-space-1); margin: var(--ww-space-2) 0 var(--ww-space-1); }
+.ww-dashgrid { display: grid; grid-template-columns: 1fr; gap: var(--ww-space-2); margin-top: var(--ww-space-2); }
+@media (min-width: 48rem) {
+  .ww-dashgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 64rem) {
+  .ww-dashgrid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+.ww-dashtile { min-width: 0; }
+.ww-dashtile .ww-panel__body { display: flex; flex-direction: column; gap: var(--ww-space-1); }
+/* the whole scene, 16:9, at the tile's width */
+.ww-dashtile__scene { position: relative; aspect-ratio: 16 / 9; overflow: hidden; border-radius: var(--ww-radius-sm); background: var(--ww-charcoal); }
+.ww-dashtile .ww-stat__num { font-size: 2.5rem; }

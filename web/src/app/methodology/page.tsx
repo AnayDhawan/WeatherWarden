@@ -1,0 +1,68 @@
+import Breadcrumb from "../_ww/kit/Breadcrumb";
+import CopySlot from "../_ww/kit/CopySlot";
+import PageHeader from "../_ww/kit/PageHeader";
+import PixelPanel from "../_ww/kit/PixelPanel";
+import StateBadge from "../_ww/kit/StateBadge";
+import { LIMITS, SECTIONS } from "../_ww/methodology/sections";
+import Toc from "../_ww/methodology/Toc";
+import "../_ww/methodology/methodology.css";
+
+export const metadata = {
+  title: "Methodology | WeatherWarden",
+};
+
+/** How the numbers are made: one section per topic, a placeholder body and a method card each, then the limits. No method text is written here. */
+export default function MethodologyPage() {
+  const toc = [...SECTIONS.map((s) => ({ id: s.id, title: s.title })), { id: LIMITS.id, title: LIMITS.title }];
+  return (
+    <>
+      <PageHeader title="Methodology" breadcrumb={<Breadcrumb items={[{ label: "home", href: "/" }, { label: "methodology" }]} />} lede={<CopySlot id="methodology.lede" />} />
+      <div className="ww-method">
+        <Toc items={toc} />
+        <div className="ww-method__body">
+          {SECTIONS.map((s) => (
+            <section key={s.id} id={s.id} className="ww-method__section" aria-labelledby={`${s.id}-h`}>
+              <h2 id={`${s.id}-h`}>
+                {s.title}{" "}
+                <a className="ww-method__anchor" href={`#${s.id}`} aria-label={`link to ${s.title}`}>
+                  #
+                </a>
+              </h2>
+              <CopySlot id={`methodology.${s.id}`} />
+              <PixelPanel title="method" className="ww-methodcard">
+                <ul className="ww-methodcard__list" data-testid={`methods-${s.id}`}>
+                  {s.methods.map((m) => (
+                    <li key={m.id}>
+                      <p className="ww-methodcard__id">
+                        <span className="ww-methodcard__name">{m.name}</span> <code className="ww-methodcard__code">{m.id}</code> <StateBadge state={m.state} />
+                      </p>
+                      <p className="ww-cardnote">{m.what}</p>
+                      {m.note ? (
+                        <p className="ww-cardnote">
+                          method note, not on the site yet: <code>{m.note}</code>
+                        </p>
+                      ) : (
+                        <CopySlot id={`methodology.note-${s.id}`} className="ww-cardnote" />
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </PixelPanel>
+            </section>
+          ))}
+          <section id={LIMITS.id} className="ww-method__section" aria-labelledby={`${LIMITS.id}-h`}>
+            <h2 id={`${LIMITS.id}-h`}>
+              {LIMITS.title}{" "}
+              <a className="ww-method__anchor" href={`#${LIMITS.id}`} aria-label={`link to ${LIMITS.title}`}>
+                #
+              </a>
+            </h2>
+            <PixelPanel title="limits" className="ww-honesty">
+              <CopySlot id="methodology.limits" />
+            </PixelPanel>
+          </section>
+        </div>
+      </div>
+    </>
+  );
+}

@@ -1,0 +1,41 @@
+# Dev setup
+
+Every command here was run in this repo before it was written down (Windows 11, Git Bash and PowerShell).
+
+## Requirements
+
+- Node 24 (`.nvmrc` says 24; the commands below ran on Node v24.18.0 with npm 11.7.0).
+- Run everything from `web/`.
+- No environment variable is required. `web/.env.example` lists the optional names, no values.
+
+## Commands
+
+```
+cd web
+npm ci                  # install from the lockfile
+npm run dev             # dev server, http://localhost:3000 by default
+npm run lint            # ESLint
+npx tsc --noEmit        # type check
+npm test                # Vitest: 24 files, 237 tests
+npm run sync            # copy brand/ and config/ into web/
+npm run sync:check      # exit 1 if a copy differs from its source
+npm run build           # production build, 56 static pages
+npm run start           # serve the build, http://localhost:3000 by default
+```
+
+From the repo root: `bash scripts/check-rebrand.sh` fails if an old name or old font appears outside `scripts/rebrand-allowlist.txt`.
+
+## Vercel
+
+- Root Directory: `web`.
+- Framework: Next.js (`web/vercel.json` sets it).
+- Nothing in `web/` reads `../`: the build passes from a copy of `web/` placed outside the repo.
+
+## Two facts
+
+- Never edit `web/generated/` or the copies in `web/public/` (icons, manifest, og image, fonts, scenery, `brand/` SVGs) or `web/tokens.css` by hand. Change `brand/` or `config/`, then run `npm run sync`.
+- The earlier project's parked pages are not part of the public repo. They are not built, linted or tested. Restoring them needs `posthog-js`, `@supabase/supabase-js`, `leaflet`, `react-leaflet`, `@types/leaflet`, `three`, `@react-three/fiber`, `@types/three` and `@paper-design/shaders-react` installed again.
+
+## Environment variables
+
+None is required. Optional: `WEATHERWARDEN_CONFIG_DIR`, `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`, and `BASE_URL`, `WARDS`, `PW_CHANNEL` for `npm run check:print` only.

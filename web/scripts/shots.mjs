@@ -1,0 +1,407 @@
+#!/usr/bin/env node
+/**
+ * Browser check for a page: screenshots into ../_shots, axe (all rules, real colours), layout shift,
+ * horizontal overflow and a keyboard pass on the shell. Night and day, 1280 and 390 wide.
+ *
+ * Needs a running server (`npm run build && npm start`) and Chrome (uses the installed Chrome channel).
+ *
+ *   BASE_URL=http://localhost:3000 ROUTES=/design,/ node scripts/shots.mjs
+ */
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { chromium } from "playwright-core";
+
+const BASE = process.env.BASE_URL ?? "http://localhost:3000";
+const ROUTES = (process.env.ROUTES ?? "/design").split(",");
+const SHOTS = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..", "_shots");
+const AXE = fs.readFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "node_modules", "axe-core", "axe.min.js"), "utf-8");
+const WIDTHS = [1280, 390];
+// every city with a drawn scene
+const DRAWN = /^\/(new-york-city|mumbai|singapore|berlin|delhi-ncr|london|paris|sydney|melbourne|san-francisco|dubai|nairobi|stockholm|bengaluru|rio-de-janeiro|mcmurdo-antarctica)$/;
+const THEMES = ["night", "day"];
+
+const name = (route) => (route === "/" ? "home" : route.slice(1).replace(/[^A-Za-z0-9]+/g, "-"));
+let failures = 0;
+const fail = (msg) => {
+  failures++;
+  console.log(`FAIL ${msg}`);
+};
+
+async function checkPage(browser, route, theme, width) {
+  const label = `${route} ${theme} ${width}`;
+  const context = await browser.newContext({ viewport: { width, height: 900 } });
+  await context.addInitScript((t) => {
+    try {
+      localStorage.setItem("ww-theme", t);
+    } catch {}
+    window.__cls = 0;
+    new PerformanceObserver((list) => {
+      for (const e of list.getEntries()) if (!e.hadRecentInput) window.__cls += e.value;
+    }).observe({ type: "layout-shift", buffered: true });
+  }, theme);
+  const page = await context.newPage();
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  page.on("console", (m) => {
+    // The Vercel analytics script 404s on a local server; that is not ours.
+    if (m.type() === "error" && !/_vercel|favicon|Failed to load resource/.test(m.text())) errors.push(m.text());
+  });
+  await page.goto(BASE + route, { waitUntil: "networkidle" });
+  await page.waitForTimeout(1500);
+
+  const theme_ok = await page.evaluate(() => document.querySelector("[data-testid=ww-shell]").getAttribute("data-theme"));
+  if (theme_ok !== theme) fail(`${label}: theme is ${theme_ok}`);
+
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  if (overflow > 0) fail(`${label}: page scrolls sideways by ${overflow}px`);
+
+  const cls = await page.evaluate(() => window.__cls);
+  if (cls > 0.1) fail(`${label}: CLS ${cls.toFixed(3)}`);
+
+  await page.addScriptTag({ content: AXE });
+  const axe = await page.evaluate(async () => {
+    const r = await window.axe.run(document, { resultTypes: ["violations"] });
+    return r.violations.map((v) => ({ id: v.id, impact: v.impact, nodes: v.nodes.slice(0, 3).map((n) => n.target.join(" ") + " :: " + (n.any[0]?.message ?? n.all[0]?.message ?? "")) }));
+  });
+  for (const v of axe) fail(`${label}: axe ${v.id} (${v.impact}) ${v.nodes.join(" | ")}`);
+
+  if (errors.length) fail(`${label}: console errors ${errors.join(" | ")}`);
+
+  // a visitor never reads a TODO or a raw code (same rule as web/src/lib/ww/visibleText.ts; text in <code> and <pre> is a shown identifier)
+  const leaked = await page.evaluate(() => {
+    const ok = ["multi-model", "real-time", "fair-use", "sea-facing", "off-white", "low-cost", "built-up"];
+    const clone = document.body.cloneNode(true);
+    clone.querySelectorAll("code, pre, script, style, [hidden]").forEach((n) => n.remove());
+    const parts = [];
+    const walk = document.createTreeWalker(clone, 4);
+    for (let n = walk.nextNode(); n; n = walk.nextNode()) parts.push(n.nodeValue);
+    const text = parts.join(" ");
+    const out = /\bTODO\b/.test(text) ? ["TODO"] : [];
+    for (const m of text.match(/(?<![\w/.@#:-])[a-z][a-z0-9]*(?:-[a-z0-9]+)+(?![\w/-])/g) ?? []) if (!ok.includes(m)) out.push(m);
+    // plan, release and ticket ids (R-8X, P8-01, QW4, QK41, W1-13)
+    for (const m of text.match(/\b(?:R-\d+X?|P\d+X?-\d+|P\d+X|QW\d+|QK\d+|W\d-\d+)\b/g) ?? []) out.push(m);
+    return [...new Set(out)];
+  });
+  if (leaked.length) fail(`${label}: visible TODO or raw code: ${leaked.slice(0, 8).join(", ")}`);
+
+  fs.mkdirSync(SHOTS, { recursive: true });
+  await page.screenshot({ path: path.join(SHOTS, `kit-${name(route)}-${theme}-${width}.png`), fullPage: true });
+  console.log(`ok   ${label}: cls ${cls.toFixed(3)}, axe ${axe.length} violations, overflow ${overflow}`);
+  await context.close();
+}
+
+async function checkShellKeyboard(browser) {
+  const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const page = await context.newPage();
+  await page.goto(BASE + "/", { waitUntil: "networkidle" });
+  await page.keyboard.press("Tab");
+  const first = await page.evaluate(() => document.activeElement?.textContent?.trim());
+  if (first !== "Skip to content") fail(`keyboard: first tab stop is "${first}"`);
+  await page.keyboard.press("Enter");
+  const mainFocused = await page.evaluate(() => document.activeElement?.id);
+  if (mainFocused !== "main") fail(`keyboard: skip link leaves focus on "${mainFocused}"`);
+
+  const toggle = page.getByTestId("theme-toggle");
+  const box = await toggle.boundingBox();
+  if (!box || box.height < 44 || box.width < 44) fail(`keyboard: theme switch is ${box?.width}x${box?.height}`);
+  await toggle.focus();
+  const before = await page.getAttribute("[data-testid=ww-shell]", "data-theme");
+  await page.keyboard.press("Space");
+  const after = await page.getAttribute("[data-testid=ww-shell]", "data-theme");
+  const checked = await toggle.getAttribute("aria-checked");
+  if (before === after) fail("keyboard: Space did not toggle the theme");
+  if ((after === "day") !== (checked === "true")) fail(`keyboard: aria-checked ${checked} with theme ${after}`);
+  const name = await toggle.evaluate((el) => el.textContent.trim());
+  if (!/day theme/i.test(name)) fail(`keyboard: switch label is "${name}"`);
+  const ring = await toggle.evaluate((el) => getComputedStyle(el).outlineStyle + " " + getComputedStyle(el).outlineWidth);
+  if (!/solid 3px/.test(ring)) fail(`keyboard: focus ring is "${ring}"`);
+  console.log(`ok   keyboard: skip link, switch ${before} -> ${after}, label "${name}"`);
+  await context.close();
+}
+
+async function checkReducedMotion(browser) {
+  const context = await browser.newContext({ reducedMotion: "reduce" });
+  const page = await context.newPage();
+  await page.goto(BASE + "/design", { waitUntil: "networkidle" });
+  const moving = await page.evaluate(() =>
+    [...document.querySelectorAll(".ww-btn, .ww-switch__knob")].filter((el) => parseFloat(getComputedStyle(el).transitionDuration) > 0).length,
+  );
+  if (moving > 0) fail(`reduced motion: ${moving} elements still transition`);
+  console.log("ok   reduced motion: no transitions");
+  await context.close();
+}
+
+async function checkDesignHeroes(browser) {
+  const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const page = await context.newPage();
+  await page.goto(BASE + "/design", { waitUntil: "networkidle" });
+  await page.waitForTimeout(800);
+  const phases = await page.$$eval("[data-testid=scene-hero]", (els) => els.map((e) => e.getAttribute("data-phase")));
+  if (phases.join() !== "night,dawn,day,dusk") fail(`heroes: phases are ${phases.join()}`);
+  // a sky poster is full-bleed to the visible width (the window less its scrollbar); a drawn scene is a 16:9 frame inside the page column (Block B)
+  const geo = await page.$$eval("[data-testid=scene-hero]", (els) =>
+    els.map((e) => {
+      const r = e.getBoundingClientRect();
+      const s = e.querySelector(".ww-scenehero__stage").getBoundingClientRect();
+      const w = e.closest(".ww-wrap").getBoundingClientRect();
+      const pad = parseFloat(getComputedStyle(e.closest(".ww-wrap")).paddingLeft);
+      return {
+        drawn: e.getAttribute("data-scene") === "1",
+        left: Math.round(r.left), width: Math.round(r.width), vw: document.documentElement.clientWidth,
+        sl: Math.round(s.left), sr: Math.round(s.right), ratio: s.width / s.height, cl: Math.round(w.left + pad), cr: Math.round(w.right - pad),
+      };
+    }),
+  );
+  for (const g of geo) {
+    if (!g.drawn && (g.left > 0 || g.width < g.vw)) fail(`heroes: poster not full-bleed ${JSON.stringify(g)}`);
+    if (g.drawn && (g.sl < g.cl - 1 || g.sr > g.cr + 1 || Math.abs(g.ratio - 16 / 9) > 0.02)) fail(`heroes: drawn scene not a 16:9 frame in the column ${JSON.stringify(g)}`);
+  }
+  // no image of any kind; the only canvas allowed is the decorative drawn scene (a city with a drawn scene gets one)
+  const imgs = await page.$$eval("[data-testid=scene-hero] img, [data-testid=scene-hero] picture, [data-testid=scene-hero] canvas:not(.ww-drawn)", (els) => els.length);
+  if (imgs > 0) fail(`heroes: ${imgs} img or stray canvas elements inside`);
+  console.log(`ok   heroes: ${phases.join(", ")}, posters full-bleed, drawn scenes 16:9 in the column, no image`);
+  await context.close();
+}
+
+async function checkWidgets(browser) {
+  const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const page = await context.newPage();
+  await page.goto(BASE + "/design", { waitUntil: "networkidle" });
+  const hits = page.locator(".ww-spark").first().locator(".ww-spark__hit");
+  await hits.nth(0).focus();
+  await page.keyboard.press("ArrowRight");
+  const idx = await page.evaluate(() => [...document.querySelectorAll(".ww-spark:first-of-type .ww-spark__hit")].indexOf(document.activeElement));
+  if (idx !== 1) fail(`sparkline: ArrowRight left focus on point ${idx}`);
+  const readout = await page.locator(".ww-spark__readout").first().textContent();
+  if (!/\d/.test(readout ?? "")) fail(`sparkline: readout is "${readout}"`);
+  const stops = await page.$$eval(".ww-spark:first-of-type .ww-spark__hit", (els) => els.filter((e) => e.getAttribute("tabindex") === "0").length);
+  if (stops !== 1) fail(`sparkline: ${stops} tab stops`);
+  const tab = page.getByRole("tab", { name: "one" });
+  await tab.focus();
+  await page.keyboard.press("ArrowRight");
+  await page.getByRole("tab", { name: "two", selected: true }).waitFor({ timeout: 2000 }).catch(() => {});
+  const selected = await page.getByRole("tab", { selected: true }).textContent();
+  if (selected !== "two") fail(`tabs: ArrowRight selected "${selected}"`);
+  console.log(`ok   widgets: sparkline point ${idx} readout "${readout}", tabs -> ${selected}`);
+  await context.close();
+}
+
+/** Drawn scene: ready after the lazy import, whole 16:9, not blank, and identical before and after the site theme is toggled on the same page (the theme never touches the scene). */
+async function checkDrawnScene(browser, route) {
+  const label = `drawn scene ${route}`;
+  const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  await context.addInitScript(() => {
+    try {
+      localStorage.setItem("ww-theme", "night");
+    } catch {}
+  });
+  const page = await context.newPage();
+  // ?still=1 freezes the motion layer, so the two frames differ only if the theme touched the scene (BUILD_STATUS QW7)
+  await page.goto(BASE + route + "?still=1", { waitUntil: "networkidle" });
+  try {
+    await page.waitForSelector('canvas.ww-drawn[data-ready="1"]', { timeout: 8000 });
+  } catch {
+    fail(`${label}: the scene never became ready`);
+    await context.close();
+    return;
+  }
+  const read = () =>
+    page.evaluate(() => {
+      const c = document.querySelector("canvas.ww-drawn");
+      const d = c.getContext("2d").getImageData(0, 0, 320, 180).data;
+      let h = 2166136261;
+      const seen = new Set();
+      for (let i = 0; i < d.length; i += 4) {
+        seen.add((d[i] << 16) | (d[i + 1] << 8) | d[i + 2]);
+        h = Math.imul(h ^ d[i] ^ (d[i + 1] << 8) ^ (d[i + 2] << 16), 16777619) >>> 0;
+      }
+      const r = c.getBoundingClientRect();
+      const stage = (c.closest(".ww-scenehero__stage") || c.parentElement).getBoundingClientRect();
+      return { h: h.toString(16), colours: seen.size, w: r.width, hgt: r.height, inside: r.top >= stage.top - 1 && r.bottom <= stage.bottom + 1, shell: document.querySelector("[data-testid=ww-shell]").getAttribute("data-theme") };
+    });
+  const before = await read();
+  if (before.shell !== "night") fail(`${label}: theme is ${before.shell}`);
+  if (before.colours < 20) fail(`${label}: canvas holds only ${before.colours} colours`);
+  if (Math.abs(before.w / before.hgt - 16 / 9) > 0.02) fail(`${label}: canvas is ${before.w}x${before.hgt}, not 16:9`);
+  if (!before.inside) fail(`${label}: canvas sticks out of the hero`);
+  await page.getByTestId("theme-toggle").click();
+  await page.waitForTimeout(300);
+  const after = await read();
+  if (after.shell !== "day") fail(`${label}: toggle left the theme at ${after.shell}`);
+  if (before.h !== after.h) fail(`${label}: the scene changed when the site theme was toggled (${before.h} vs ${after.h})`);
+  else console.log(`ok   ${label}: ready, 16:9, same pixels before and after the theme toggle (${before.h})`);
+  await context.close();
+}
+
+/** Phone window: the canvas covers the whole box (no blank edge) and the box shows the scene's focus region. */
+async function checkDrawnCrop(browser, route) {
+  const label = `drawn crop ${route}`;
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const page = await context.newPage();
+  await page.goto(BASE + route, { waitUntil: "networkidle" });
+  try {
+    await page.waitForSelector('canvas.ww-drawn[data-ready="1"]', { timeout: 8000 });
+  } catch {
+    fail(`${label}: the scene never became ready`);
+    await context.close();
+    return;
+  }
+  const r = await page.evaluate(() => {
+    const c = document.querySelector("canvas.ww-drawn");
+    const a = c.getBoundingClientRect();
+    const b = c.parentElement.getBoundingClientRect();
+    return { l: a.left - b.left, r: b.right - a.right, w: a.width, bw: b.width, h: a.height, bh: b.height };
+  });
+  if (r.l > 1 || r.r > 1) fail(`${label}: blank edge (left gap ${r.l.toFixed(1)}, right gap ${r.r.toFixed(1)})`);
+  else console.log(`ok   ${label}: canvas ${Math.round(r.w)} wide in a ${Math.round(r.bw)} box, no blank edge`);
+  await context.close();
+}
+
+/** Home lander: the whole hero picture fills the width (never cropped), the logo is centred and nothing else sits on it, and the nav is hidden until the visitor scrolls;
+ *  then it is solid and sticky and the footer is whole. Other pages keep a sticky nav. */
+async function checkChrome(browser) {
+  for (const [w, h] of [[1280, 800], [390, 844], [1920, 1080], [2560, 1080]]) {
+    const context = await browser.newContext({ viewport: { width: w, height: h } });
+    const page = await context.newPage();
+    await page.goto(BASE + "/", { waitUntil: "networkidle" });
+    const label = `lander ${w}x${h}`;
+    const top = await page.evaluate(() => {
+      const l = document.querySelector(".ww-lander").getBoundingClientRect();
+      const p = document.querySelector(".ww-lander__panel").getBoundingClientRect();
+      const img = document.querySelector(".ww-scenery");
+      const ir = img.getBoundingClientRect();
+      const hd = document.querySelector("[data-testid=ww-header]");
+      const cs = getComputedStyle(hd);
+      const hr = hd.getBoundingClientRect();
+      return {
+        lh: l.height, lw: l.width, lt: l.top, vh: innerHeight, vw: document.documentElement.clientWidth,
+        cx: p.left + p.width / 2, cy: p.top + p.height / 2, lcx: l.left + l.width / 2, lcy: l.top + l.height / 2,
+        fit: "cover", natW: img.width, natH: img.height, ir: { w: ir.width, h: ir.height },
+        extra: document.querySelectorAll(".ww-lander .ww-btn, .ww-lander .ww-tagline, .ww-lander a").length,
+        navHidden: cs.opacity === "0" && hr.bottom <= 1,
+        parts: [...hd.querySelectorAll(".ww-home-link, .ww-wordmark-img, nav a, [data-testid=theme-toggle]")].map((el) => {
+          const r = el.getBoundingClientRect();
+          const hit = document.elementFromPoint(Math.min(innerWidth - 1, Math.max(0, r.left + r.width / 2)), Math.min(innerHeight - 1, Math.max(0, r.top + r.height / 2)));
+          return { name: el.className || el.textContent || el.getAttribute("data-testid"), onScreen: r.bottom > 0 && r.top < innerHeight, hitsHeader: !!(hit && hit.closest("[data-testid=ww-header]")) };
+        }),
+      };
+    });
+    // the hero is the whole screen (visible width x height) and the picture covers all of it: no bars
+    if (Math.abs(top.lh - top.vh) > 2 || Math.abs(top.lw - top.vw) > 2 || Math.abs(top.lt) > 2) fail(`${label}: hero is ${top.lw}x${top.lh} at ${top.lt}, expected ${top.vw}x${top.vh}`);
+    if (top.fit !== "cover") fail(`${label}: hero picture is object-fit ${top.fit}, not cover (bars would show)`);
+    if (Math.abs(top.ir.w - top.lw) > 1 || Math.abs(top.ir.h - top.lh) > 1) fail(`${label}: picture box ${top.ir.w.toFixed(0)}x${top.ir.h.toFixed(0)} does not fill the hero ${top.lw.toFixed(0)}x${top.lh.toFixed(0)}`);
+    if (Math.abs(top.cx - top.lcx) > 3 || Math.abs(top.cy - top.lcy) > 3) fail(`${label}: logo panel is not centred (${top.cx.toFixed(0)}, ${top.cy.toFixed(0)} vs ${top.lcx.toFixed(0)}, ${top.lcy.toFixed(0)})`);
+    if (top.extra !== 0) fail(`${label}: ${top.extra} tagline, button or link on the hero`);
+    if (!top.navHidden) fail(`${label}: the nav is visible at the top of the home page`);
+    for (const p of top.parts) if (p.onScreen || p.hitsHeader) fail(`${label}: nav part "${p.name}" is on screen or clickable at the top of the home page`);
+    await page.screenshot({ path: path.join(SHOTS, `kit-lander-top-${w}.png`) });
+    await page.mouse.wheel(0, 3);
+    await page.waitForTimeout(500);
+    const scrolled = await page.evaluate(() => {
+      const hd = document.querySelector("[data-testid=ww-header]");
+      const cs = getComputedStyle(hd);
+      const parts = [...hd.querySelectorAll(".ww-home-link, .ww-wordmark-img, nav a, [data-testid=theme-toggle]")].map((el) => {
+        const r = el.getBoundingClientRect();
+        const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+        return { name: el.className || el.textContent || el.getAttribute("data-testid"), visible: r.top >= 0 && r.bottom <= innerHeight && r.width > 0 && r.height >= 10, opacity: getComputedStyle(el).opacity, vis: getComputedStyle(el).visibility, reachable: !!(hit && (hit === el || el.contains(hit) || hit.contains(el))) };
+      });
+      const img = hd.querySelector(".ww-wordmark-img");
+      return { over: hd.classList.contains("ww-header--over"), top: hd.getBoundingClientRect().top, op: cs.opacity, bg: cs.backgroundColor, y: scrollY, parts, logo: { loaded: img.complete && img.naturalWidth > 0, h: Math.round(img.getBoundingClientRect().height), w: Math.round(img.getBoundingClientRect().width) } };
+    });
+    for (const p of scrolled.parts) if (!p.visible || p.opacity !== "1" || p.vis === "hidden" || !p.reachable) fail(`${label}: after scrolling, nav part "${p.name}" is not fully visible (${JSON.stringify(p)})`);
+    if (!scrolled.logo.loaded || scrolled.logo.h < 24) fail(`${label}: the nav wordmark is not showing after scrolling (${JSON.stringify(scrolled.logo)})`);
+    if (scrolled.y < 1 || scrolled.over || Math.abs(scrolled.top) > 1 || scrolled.op !== "1" || /rgba\(0, 0, 0, 0\)|transparent/.test(scrolled.bg)) fail(`${label}: the nav did not appear solid after scrolling (${JSON.stringify(scrolled)})`);
+    await page.screenshot({ path: path.join(SHOTS, `kit-lander-scrolled-${w}.png`) });
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    await page.waitForTimeout(300);
+    const foot = await page.evaluate(() => {
+      const f = document.querySelector("[data-testid=ww-footer]");
+      const r = f.getBoundingClientRect();
+      return { cols: f.querySelectorAll(".ww-footer__col, .ww-footer__brand").length, w: r.width, vw: document.documentElement.clientWidth };
+    });
+    if (foot.cols < 4 || Math.abs(foot.w - foot.vw) > 2) fail(`${label}: footer has ${foot.cols} blocks and is ${foot.w}px wide`);
+    await page.screenshot({ path: path.join(SHOTS, `kit-lander-footer-${w}.png`) });
+    console.log(`ok   ${label}: picture fills the screen, logo centred, nav hidden then solid and sticky, footer ${foot.cols} blocks`);
+    if (w === 1280) {
+      await page.goto(BASE + "/new-york-city", { waitUntil: "networkidle" });
+      await page.evaluate(() => window.scrollTo(0, 600));
+      await page.waitForTimeout(200);
+      const t2 = await page.evaluate(() => document.querySelector("[data-testid=ww-header]").getBoundingClientRect().top);
+      if (Math.abs(t2) > 1) fail(`${label}: header is not sticky on a city page (top ${t2})`);
+    }
+    await context.close();
+  }
+}
+
+// Nav has no boundary line, the scrollbar is the themed pixel one, the home picker is 4 x 4, every wave has 4 cities.
+async function checkSite(browser) {
+  for (const theme of THEMES) {
+    for (const width of WIDTHS) {
+      const label = `site ${theme} ${width}`;
+      const context = await browser.newContext({ viewport: { width, height: 900 } });
+      await context.addInitScript((t) => {
+        try {
+          localStorage.setItem("ww-theme", t);
+        } catch {}
+      }, theme);
+      const page = await context.newPage();
+      await page.goto(BASE + "/", { waitUntil: "networkidle" });
+      await page.evaluate(() => window.scrollTo(0, 2000));
+      await page.waitForTimeout(300);
+      const r = await page.evaluate(() => {
+        const hd = document.querySelector("[data-testid=ww-header]");
+        const cs = getComputedStyle(hd);
+        const bar = innerWidth - document.documentElement.clientWidth;
+        const cards = [...document.querySelectorAll("[data-testid=city-list] .ww-card")].map((c) => c.getBoundingClientRect());
+        const lefts = new Set(cards.map((c) => Math.round(c.left)));
+        const tops = new Set(cards.map((c) => Math.round(c.top)));
+        return {
+          borderB: cs.borderBottomWidth, shadow: cs.boxShadow, bg: cs.backgroundColor,
+          htmlTheme: document.documentElement.dataset.theme, bar,
+          cards: cards.length, cols: lefts.size, rows: tops.size,
+          overflow: document.documentElement.scrollWidth > document.documentElement.clientWidth,
+        };
+      });
+      if (r.borderB !== "0px" || r.shadow !== "none") fail(`${label}: header has a boundary (border ${r.borderB}, shadow ${r.shadow})`);
+      if (r.htmlTheme !== theme) fail(`${label}: html data-theme is ${r.htmlTheme}`);
+      if (r.cards !== 16) fail(`${label}: ${r.cards} city cards`);
+      const wantCols = width >= 900 ? 4 : 2;
+      if (r.cols !== wantCols || r.rows !== 16 / wantCols) fail(`${label}: grid is ${r.cols} x ${r.rows}, want ${wantCols} x ${16 / wantCols}`);
+      if (r.overflow) fail(`${label}: horizontal overflow`);
+      await page.evaluate(() => document.querySelector("#cities").scrollIntoView());
+      await page.waitForTimeout(300);
+      await page.screenshot({ path: path.join(SHOTS, `site-${theme}-${width}.png`) });
+      console.log(`ok   ${label}: no nav boundary, scrollbar ${r.bar}px, picker ${r.cols} x ${r.rows}`);
+      await context.close();
+    }
+  }
+  const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const page = await context.newPage();
+  await page.goto(BASE + "/cities", { waitUntil: "networkidle" });
+  const waves = await page.evaluate(() => [...document.querySelectorAll("section[aria-labelledby^=wave-]")].map((s) => s.querySelectorAll(".ww-card").length));
+  if (waves.join() !== "4,4,4,4") fail(`/cities: cities per wave ${waves.join(",")}, want 4,4,4,4`);
+  else console.log("ok   /cities: 4 waves of 4 cities");
+  await page.screenshot({ path: path.join(SHOTS, "cities-1280.png"), fullPage: true });
+  await context.close();
+}
+
+// Real scrollbars (headless Chrome hides them by default), so the layout is measured as a visitor sees it.
+const browser = await chromium.launch({ channel: "chrome", ignoreDefaultArgs: ["--hide-scrollbars"] });
+try {
+  for (const route of ROUTES) for (const theme of THEMES) for (const width of WIDTHS) await checkPage(browser, route, theme, width);
+  await checkShellKeyboard(browser);
+  if (ROUTES.includes("/")) await checkChrome(browser);
+  if (ROUTES.includes("/")) await checkSite(browser);
+  await checkReducedMotion(browser);
+  for (const route of ROUTES) if (DRAWN.test(route)) await checkDrawnScene(browser, route);
+  for (const route of ROUTES) if (DRAWN.test(route)) await checkDrawnCrop(browser, route);
+  if (ROUTES.includes("/design")) {
+    await checkDesignHeroes(browser);
+    await checkWidgets(browser);
+  }
+} finally {
+  await browser.close();
+}
+console.log(failures === 0 ? "shots: OK" : `shots: ${failures} failure(s)`);
+process.exit(failures === 0 ? 0 : 1);

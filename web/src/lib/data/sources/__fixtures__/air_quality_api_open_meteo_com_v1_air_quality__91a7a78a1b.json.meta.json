@@ -1,0 +1,7 @@
+{
+  "url": "https://air-quality-api.open-meteo.com/v1/air-quality?latitude=40.71427&longitude=-74.00597&hourly=pm2_5%2Cpm10%2Cozone%2Cnitrogen_dioxide%2Csulphur_dioxide%2Ccarbon_monoxide%2Cuv_index&past_hours=24&forecast_hours=48&timeformat=unixtime&timezone=GMT",
+  "fetchedAt": "2026-11-26T14:15:35.892Z",
+  "kind": "recorded",
+  "status": 200,
+  "contentType": "application/json; charset=utf-8"
+}

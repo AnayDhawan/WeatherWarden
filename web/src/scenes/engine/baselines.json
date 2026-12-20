@@ -1,0 +1,22 @@
+{
+ "stub-four/clear/day": "2ce4e2c9",
+ "stub-four/clear/night": "a5749ba3",
+ "stub-four/rain-heavy/day": "7fc55d9e",
+ "stub-four/snow-heavy/night": "a1c54b9a",
+ "stub-four/fog/day": "7ca70edd",
+ "stub-monsoon/clear/day": "3669f581",
+ "stub-monsoon/clear/night": "ccb9838f",
+ "stub-monsoon/rain-heavy/day": "30dd24e4",
+ "stub-monsoon/snow-heavy/night": "ff575951",
+ "stub-monsoon/fog/day": "1570b6fe",
+ "singapore/clear/day": "85c2ced1",
+ "singapore/clear/night": "2d92a87a",
+ "singapore/rain-heavy/day": "3a1d0a41",
+ "singapore/snow-heavy/night": "ef292646",
+ "singapore/fog/day": "6d4b43d3",
+ "berlin/clear/day": "b25e74fa",
+ "berlin/clear/night": "911ea66a",
+ "berlin/rain-heavy/day": "6ca61a90",
+ "berlin/snow-heavy/night": "d3fce851",
+ "berlin/fog/day": "577d06aa"
+}

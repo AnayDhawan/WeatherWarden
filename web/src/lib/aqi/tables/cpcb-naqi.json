@@ -1,0 +1,125 @@
+{
+  "id": "cpcb-naqi/2014",
+  "standard": "India National Air Quality Index (CPCB, launched 2014-10-17)",
+  "source": {
+    "url": "https://pib.gov.in/newsite/PrintRelease.aspx?relid=110654",
+    "secondary": "https://ies.gov.in/arthapedia/concept/national-air-quality-index",
+    "note": "CPCB's own site (cpcb.nic.in) failed TLS verification from the build machine, so the Ministry press release (primary, government) is the cited table; the IES page repeats it and gives the worked examples. Checked 2026-11-26.",
+    "checked": "2026-11-26"
+  },
+  "equation": "sub-index = A(k-1) + (C - U(k-1)) * (A(k) - A(k-1)) / (U(k) - U(k-1)), where U are the upper concentration limits and A the upper AQI limits of the categories; U(-1) = 0 and A(-1) = 0. Worked examples: PM2.5 150 -> 323, 45 -> 75.",
+  "categories": [
+    {
+      "name": "Good",
+      "lo": 0,
+      "hi": 50
+    },
+    {
+      "name": "Satisfactory",
+      "lo": 51,
+      "hi": 100
+    },
+    {
+      "name": "Moderately polluted",
+      "lo": 101,
+      "hi": 200
+    },
+    {
+      "name": "Poor",
+      "lo": 201,
+      "hi": 300
+    },
+    {
+      "name": "Very poor",
+      "lo": 301,
+      "hi": 400
+    },
+    {
+      "name": "Severe",
+      "lo": 401,
+      "hi": 500
+    }
+  ],
+  "aqiUpper": [
+    50,
+    100,
+    200,
+    300,
+    400
+  ],
+  "pollutants": {
+    "pm10": {
+      "unit": "ug/m3",
+      "averaging": "24h",
+      "upper": [
+        50,
+        100,
+        250,
+        350,
+        430
+      ]
+    },
+    "pm25": {
+      "unit": "ug/m3",
+      "averaging": "24h",
+      "upper": [
+        30,
+        60,
+        90,
+        120,
+        250
+      ]
+    },
+    "no2": {
+      "unit": "ug/m3",
+      "averaging": "24h",
+      "upper": [
+        40,
+        80,
+        180,
+        280,
+        400
+      ]
+    },
+    "o3": {
+      "unit": "ug/m3",
+      "averaging": "8h",
+      "upper": [
+        50,
+        100,
+        168,
+        208,
+        748
+      ]
+    },
+    "co": {
+      "unit": "mg/m3",
+      "averaging": "8h",
+      "upper": [
+        1.0,
+        2.0,
+        10,
+        17,
+        34
+      ]
+    },
+    "so2": {
+      "unit": "ug/m3",
+      "averaging": "24h",
+      "upper": [
+        40,
+        80,
+        380,
+        800,
+        1600
+      ]
+    }
+  },
+  "minimumDataHours24h": 16,
+  "minimumPollutantsForOverall": 3,
+  "overallMustIncludeOneOf": [
+    "pm25",
+    "pm10"
+  ],
+  "analyserRangeUgm3": 999
+}

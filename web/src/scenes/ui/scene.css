@@ -1,0 +1,86 @@
+/* City scene (BUILD_PLAN P5). 1 cell = 6 CSS px. The stage is 320 cells wide; narrow screens show a window
+   around the city's focus column. The poster image is the LCP element; the canvas sits on top after mount. */
+.ww-scene {
+  --cell: 6px;
+  --cells-w: 320;
+  --cells-h: 72;
+  position: relative;
+  width: 100%;
+  max-width: calc(var(--cells-w) * var(--cell));
+  height: calc(var(--cells-h) * var(--cell));
+  margin: 0 auto;
+  overflow: hidden;
+  background: var(--ww-bg);
+  isolation: isolate;
+}
+.ww-scene--banner {
+  height: calc(32 * var(--cell));
+}
+.ww-scene__stage {
+  position: absolute;
+  top: 0;
+  left: min(0px, max(calc(100% - var(--cells-w) * var(--cell)), calc(50% - var(--focus, 160) * var(--cell))));
+  width: calc(var(--cells-w) * var(--cell));
+  height: calc(var(--cells-h) * var(--cell));
+}
+.ww-scene--banner .ww-scene__stage {
+  top: auto;
+  bottom: 0;
+}
+.ww-scene__poster,
+.ww-scene__canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  image-rendering: pixelated;
+}
+.ww-scene__canvas {
+  opacity: 0;
+}
+.ww-scene[data-live="1"] .ww-scene__canvas {
+  opacity: 1;
+}
+/* Text always sits on a solid-ish panel so contrast never depends on the art (WCAG AA). */
+.ww-scene__caption {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: calc(100% - 24px);
+  padding: 6px 12px 6px 8px;
+  background: color-mix(in srgb, var(--ww-charcoal) 85%, transparent);
+  color: var(--ww-offwhite);
+  font-family: var(--ww-font-body), var(--ww-script-fallback);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.3;
+}
+.ww-scene__caption img {
+  width: 28px;
+  height: 28px;
+  flex: none;
+}
+.ww-scene__badge {
+  position: absolute;
+  right: 12px;
+  top: 12px;
+  z-index: 2;
+  padding: 2px 8px;
+  background: var(--ww-offwhite);
+  color: var(--ww-charcoal);
+  font-family: var(--ww-font-body), var(--ww-script-fallback);
+  font-size: 16px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ww-scene__canvas {
+    display: none;
+  }
+}

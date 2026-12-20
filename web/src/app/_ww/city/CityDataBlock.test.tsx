@@ -1,0 +1,133 @@
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import axe from "axe-core";
+import { beforeEach, describe, expect, it } from "vitest";
+import { browserSettings } from "@/lib/settings/browser";
+import { loadCity } from "@/lib/ww/config";
+import { loadCityData, replayService, type CityData } from "@/lib/ww/snapshots";
+import CityDataBlock from "./CityDataBlock";
+
+const ANCHORS = ["singapore", "berlin", "new-york-city", "mumbai"];
+
+async function data(slug: string, wrap?: (f: typeof fetch) => typeof fetch) {
+  return loadCityData(slug, replayService(wrap));
+}
+
+function show(slug: string, d: CityData) {
+  return render(<CityDataBlock city={loadCity(slug)!} data={d} />);
+}
+
+/** Move the page clock `min` minutes past the snapshot. */
+function later(d: CityData, min: number): CityData {
+  if (d.status !== "ok") return d;
+  return { ...d, clock: new Date(Date.parse(d.snapshot.generatedAt) + min * 60_000).toISOString() };
+}
+
+beforeEach(() => {
+  act(() => {
+    browserSettings().reset();
+  });
+});
+
+describe("city data block from the recorded replay", () => {
+  it.each(ANCHORS)("%s: every card renders, every number carries a data date, no verdict level is made up", async (slug) => {
+    const { container } = show(slug, await data(slug));
+    expect(screen.getByTestId("replay-label")).toHaveTextContent("sample data");
+    expect(screen.getByTestId("verdict-line")).toHaveTextContent("no verdict level");
+    expect(screen.getByTestId("hourly-strip").querySelectorAll("li")).toHaveLength(24);
+    expect(screen.getByTestId("daily-list").querySelectorAll("li").length).toBeGreaterThan(1);
+    expect(screen.getByTestId("heat-band")).toHaveTextContent("unclassified");
+    for (const stat of screen.getAllByTestId("stat")) {
+      const hasNumber = stat.querySelector(".ww-stat__num") !== null;
+      expect(stat.querySelector("time") !== null).toBe(hasNumber);
+    }
+    const r = await axe.run(container, { rules: { "color-contrast": { enabled: false } } });
+    expect(r.violations.map((v) => v.id)).toEqual([]);
+  });
+
+  it("units setting changes the page at once", async () => {
+    show("mumbai", await data("mumbai"));
+    const metrics = within(screen.getByTestId("metrics"));
+    expect(metrics.getAllByText("°C").length).toBeGreaterThan(0);
+    act(() => {
+      browserSettings().set({ units: "imperial" });
+    });
+    expect(metrics.getAllByText("°F").length).toBeGreaterThan(0);
+  });
+
+  it("one calm column: four key numbers, then the forecast, then sources and status folded away", async () => {
+    show("mumbai", await data("mumbai"));
+    const metrics = within(screen.getByTestId("metrics"));
+    for (const label of ["temperature", "US AQI", "humidity", "wind"]) expect(metrics.getByText(label)).toBeInTheDocument();
+    const status = screen.getByTestId("status-panel");
+    expect(status.tagName).toBe("DETAILS");
+    expect(status).not.toHaveAttribute("open");
+    expect(within(status).getByTestId("provenance-list")).toBeInTheDocument();
+    expect(within(status).getByTestId("verdict-line")).toBeInTheDocument();
+    expect(screen.getByTestId("replay-label")).toHaveTextContent("sample data");
+  });
+
+  it("AQ settings: local index and a single source", async () => {
+    show("mumbai", await data("mumbai"));
+    expect(screen.getByTestId("aq-us")).toBeInTheDocument();
+    act(() => {
+      browserSettings().set({ aqiStandard: "local" });
+    });
+    expect(screen.getByTestId("aq-local")).toHaveTextContent("CPCB NAQI");
+    act(() => {
+      browserSettings().set({ aqiSource: "open-meteo-aq" });
+    });
+    expect(screen.getByTestId("aq-source")).toHaveTextContent("Open-Meteo air quality");
+    act(() => {
+      browserSettings().set({ aqiSource: "airnow" });
+    });
+    expect(screen.getByTestId("aq-source")).toHaveTextContent("has no data for this city");
+  });
+
+  it("stale: numbers stay, marked stale with their age", async () => {
+    show("berlin", later(await data("berlin"), 30));
+    expect(screen.getAllByText("30 min old").length).toBeGreaterThan(0);
+    expect(screen.getByTestId("replay-label")).toHaveTextContent("recorded 2026-11-26 14:15 UTC");
+    expect(screen.getAllByTestId("stat").some((s) => s.querySelector(".ww-stat__num"))).toBe(true);
+  });
+
+  it("past the stale limit: no live data and no number at all", async () => {
+    const { container } = show("berlin", later(await data("berlin"), 61));
+    expect(screen.getByTestId("city-no-live-data")).toBeInTheDocument();
+    expect(container.querySelector(".ww-stat__num")).toBeNull();
+  });
+
+  it("partial: one source down degrades one card and says so", async () => {
+    const d = await data("berlin", (f) => (async (u: RequestInfo | URL, i?: RequestInit) => (String(u).includes("air-quality-api") ? new Response("down", { status: 503 }) : f(u, i))) as typeof fetch);
+    show("berlin", d);
+    expect(screen.getByTestId("partial")).toHaveTextContent("no air quality");
+    expect(screen.getByTestId("verdict-line")).toBeInTheDocument();
+  });
+
+  it("all sources down: says so, lists every source as failed, shows no number", async () => {
+    const d = await data("berlin", () => (async () => new Response("down", { status: 503 })) as typeof fetch);
+    const { container } = show("berlin", d);
+    expect(screen.getByTestId("no-live-reason")).toHaveTextContent("all sources down");
+    expect(container.querySelector(".ww-stat__num")).toBeNull();
+    const items = screen.getByTestId("provenance-list").querySelectorAll("li");
+    expect(items.length).toBeGreaterThan(0);
+    // keyless sources failed; keyed ones were skipped for want of a key; none was used
+    const st = [...items].map((li) => li.getAttribute("data-status"));
+    expect(st).not.toContain("used");
+    expect(st).toContain("failed");
+  });
+
+  it("a city with no recordings shows no live data", async () => {
+    show("stockholm", await data("stockholm"));
+    expect(screen.getByTestId("city-no-live-data")).toBeInTheDocument();
+  });
+
+  it("hourly strip: one tab stop, arrow keys move between hours", async () => {
+    show("singapore", await data("singapore"));
+    const cells = screen.getByTestId("hourly-strip").querySelectorAll("li");
+    expect([...cells].filter((c) => c.tabIndex === 0)).toHaveLength(1);
+    (cells[0] as HTMLElement).focus();
+    fireEvent.keyDown(cells[0], { key: "ArrowRight" });
+    expect(document.activeElement).toBe(cells[1]);
+    expect(cells[1].tabIndex).toBe(0);
+  });
+});

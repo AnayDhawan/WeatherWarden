@@ -1,0 +1,151 @@
+# Reference stations for singapore (BUILD_PLAN P2-01). One entry per station a temperature adapter may read.
+# type: airport | urban | rural | unclassified. "airport" is set only where the official name or a matching airport station record says so (aviationweather.gov lists EDDB = Berlin/Brandenburg Intl).
+# Everything else is "unclassified" until a human reviews it ([HUMAN]); no type is guessed.
+# Airport vs urban-core bias is NOT asserted here: the harness (P4) measures it per station and writes it to web/generated/accuracy.
+# elev_m is null where the official feed does not publish station height; the lapse-rate adjustment then reports "station elevation unknown".
+city: singapore
+stations:
+  - id: "S06"
+    source: nea
+    name: "Paya Lebar Meteorological Station"
+    type: unclassified
+    lat: 1.357
+    lon: 103.904
+    elev_m: null
+    checked: 2026-11-26
+    from: https://api-open.data.gov.sg/v2/real-time/api/air-temperature
+  - id: "S102"
+    source: nea
+    name: "Semakau Island"
+    type: unclassified
+    lat: 1.1902
+    lon: 103.7657
+    elev_m: null
+    checked: 2026-11-26
+    from: https://api-open.data.gov.sg/v2/real-time/api/air-temperature
+  - id: "S104"
+    source: nea
+    name: "Woodlands Avenue 9"
+    type: unclassified
+    lat: 1.4439
+    lon: 103.7854
+    elev_m: null
+    checked: 2026-11-26
+    from: https://api-open.data.gov.sg/v2/real-time/api/air-temperature
+  - id: "S106"
+    source: nea
+    name: "Jalan Noordin (Pulau Ubin)"
+    type: unclassified
+    lat: 1.4168
+    lon: 103.9673
+    elev_m: null
+    checked: 2026-11-26
+    from: https://api-open.data.gov.sg/v2/real-time/api/air-temperature
+  - id: "S109"
+    source: nea
+    name: "Ang Mo Kio Avenue 5"
+    type: unclassified
+    lat: 1.3793
+    lon: 103.85
+    elev_m: null
+    checked: 2026-11-26
+    from: https://api-open.data.gov.sg/v2/real-time/api/air-temperature
+  - id: "S111"
+    source: nea
+    name: "Scotts Road"
+    type: unclassified
+    lat: 1.3106
+    lon: 103.8365
+    elev_m: null
+    checked: 2026-11-26
+    from: https://api-open.data.gov.sg/v2/real-time/api/air-temperature
+  - id: "S115"
+    source: nea
+    name: "Tuas South Avenue 3"
+    type: unclassified
+    lat: 1.2938
+    lon: 103.6184
+    elev_m: null
+    checked: 2026-11-26
+    from: https://api-open.data.gov.sg/v2/real-time/api/air-temperature
+  - id: "S116"
+    source: nea
+    name: "Pasir Panjang Terminal"
+    type: unclassified
+    lat: 1.2824
+    lon: 103.7545
+    elev_m: null
+    checked: 2026-11-26
+    from: https://api-open.data.gov.sg/v2/real-time/api/air-temperature
+  - id: "S117"
+    source: nea
+    name: "Banyan Road (Jurong Island)"
+    type: unclassified
+    lat: 1.2542
+    lon: 103.6741
+    elev_m: null
+    checked: 2026-11-26
+    from: https://api-open.data.gov.sg/v2/real-time/api/air-temperature
+  - id: "S121"
+    source: nea
+    name: "Old Choa Chu Kang Road"
+    type: unclassified
+    lat: 1.3738
+    lon: 103.7217
+    elev_m: null
+    checked: 2026-11-26
+    from: https://api-open.data.gov.sg/v2/real-time/api/air-temperature
+  - id: "S23"
+    source: nea
+    name: "Tengah Meteorological Station"
+    type: unclassified
+    lat: 1.3858
+    lon: 103.7119
+    elev_m: null
+    checked: 2026-11-26
+    from: https://api-open.data.gov.sg/v2/real-time/api/air-temperature
+  - id: "S24"
+    source: nea
+    name: "Changi Meteorological Station"
+    type: unclassified
+    lat: 1.3678
+    lon: 103.9823
+    elev_m: null
+    checked: 2026-11-26
+    from: https://api-open.data.gov.sg/v2/real-time/api/air-temperature
+  - id: "S43"
+    source: nea
+    name: "Kim Chuan Road"
+    type: unclassified
+    lat: 1.3406
+    lon: 103.8882
+    elev_m: null
+    checked: 2026-11-26
+    from: https://api-open.data.gov.sg/v2/real-time/api/air-temperature
+  - id: "S44"
+    source: nea
+    name: "Nanyang Avenue"
+    type: unclassified
+    lat: 1.3458
+    lon: 103.6817
+    elev_m: null
+    checked: 2026-11-26
+    from: https://api-open.data.gov.sg/v2/real-time/api/air-temperature
+  - id: "S50"
+    source: nea
+    name: "Clementi Road"
+    type: unclassified
+    lat: 1.3318
+    lon: 103.7762
+    elev_m: null
+    checked: 2026-11-26
+    from: https://api-open.data.gov.sg/v2/real-time/api/air-temperature
+  - id: "S80"
+    source: nea
+    name: "Sembawang Meteorological Station"
+    type: unclassified
+    lat: 1.4247
+    lon: 103.8201
+    elev_m: null
+    checked: 2026-11-26
+    from: https://api-open.data.gov.sg/v2/real-time/api/air-temperature

@@ -1,0 +1,73 @@
+{
+ "slug": "berlin",
+ "source": "Open-Meteo archive API (ERA5 reanalysis), weather data by Open-Meteo.com, CC BY 4.0",
+ "endpoint": "https://archive-api.open-meteo.com/v1/archive",
+ "period": "1991-01-01..2020-12-31",
+ "years": 30,
+ "retrieved": "2026-11-26",
+ "lat": 52.52437,
+ "lon": 13.41053,
+ "tz": "Europe/Berlin",
+ "monthly": [
+  {
+   "month": 1,
+   "tMeanC": 0.7,
+   "precipMm": 49
+  },
+  {
+   "month": 2,
+   "tMeanC": 1.5,
+   "precipMm": 40
+  },
+  {
+   "month": 3,
+   "tMeanC": 4.4,
+   "precipMm": 47
+  },
+  {
+   "month": 4,
+   "tMeanC": 9.3,
+   "precipMm": 37
+  },
+  {
+   "month": 5,
+   "tMeanC": 14.1,
+   "precipMm": 55
+  },
+  {
+   "month": 6,
+   "tMeanC": 17.5,
+   "precipMm": 60
+  },
+  {
+   "month": 7,
+   "tMeanC": 19.6,
+   "precipMm": 75
+  },
+  {
+   "month": 8,
+   "tMeanC": 19.4,
+   "precipMm": 56
+  },
+  {
+   "month": 9,
+   "tMeanC": 15.1,
+   "precipMm": 52
+  },
+  {
+   "month": 10,
+   "tMeanC": 10.1,
+   "precipMm": 45
+  },
+  {
+   "month": 11,
+   "tMeanC": 5.1,
+   "precipMm": 43
+  },
+  {
+   "month": 12,
+   "tMeanC": 1.9,
+   "precipMm": 45
+  }
+ ]
+}

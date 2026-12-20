@@ -1,0 +1,22 @@
+{
+  "id": "sg-psi/bands",
+  "standard": "Singapore PSI, category bands only",
+  "source": {
+    "url": "https://www.haze.gov.sg/docs/default-source/posters/haze-pm-psi-guide-a4-yoca-english_18-oct.pdf",
+    "checked": "2026-11-26",
+    "note": "NEA poster gives the PSI forecast bands. The PSI sub-index breakpoint table was not found on any NEA or haze.gov.sg page reachable on 2026-11-26, so no PSI calculator is implemented (still VERIFY)."
+  },
+  "bands": [
+    { "name": "Good - Moderate", "lo": 0, "hi": 100 },
+    { "name": "Unhealthy", "lo": 101, "hi": 200 },
+    { "name": "Very Unhealthy", "lo": 201, "hi": 300 },
+    { "name": "Hazardous", "lo": 301, "hi": null }
+  ],
+  "pm25OneHourBands": [
+    { "name": "Band 1 (Normal)", "lo": 0, "hi": 55 },
+    { "name": "Band 2 (Elevated)", "lo": 56, "hi": 150 },
+    { "name": "Band 3 (High)", "lo": 151, "hi": 250 },
+    { "name": "Band 4 (Very High)", "lo": 251, "hi": null }
+  ],
+  "no2Note": "Sub-index for nitrogen dioxide is reported only when the 1-hour concentration exceeds 1130 ug/m3 (haze.gov.sg pollutant concentrations page, 2026-11-26)."
+}

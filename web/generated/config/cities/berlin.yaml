@@ -1,0 +1,31 @@
+# weatherwarden city config. TODO fields are decided in W1. Scene fields are proposals.
+slug: berlin
+name: Berlin
+country: Germany
+country_code: DE
+wave: 1
+timezone: Europe/Berlin
+ward_unit: TODO  # official wards, boroughs, planning areas or neighborhoods; decided in W1
+languages: [de, en]  # [PROPOSED] content languages, not yet used
+geo:
+  lat: 52.52437  # Open-Meteo geocoding (GeoNames), checked 2026-11-26, see docs/DATA_SOURCES.md
+  lon: 13.41053
+  elevation_m: 74  # GeoNames point elevation via Open-Meteo geocoding
+  elevation_dem_m: 46  # Open-Meteo elevation API (DEM), cross-check
+default_units: metric  # metric = degC, km/h; us = degF, mph
+station_radius_km: 25  # [PROPOSED] station search radius for obs aggregation
+theme:
+  scene_seed: 2
+  tint: null
+  hazard_emphasis: null
+scene:
+  status: proposed
+  terrain: flat city, river and lakes, wide sky
+  landmarks:
+    - Brandenburg Gate
+    - TV tower
+  wind_thresholds: null
+temperature_sources:
+  local: []    # TODO: reliable local sources for this city
+  global: []   # TODO: standard global sources
+  blend: mean  # TODO: method not final

@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "weatherwarden/config/schema/ward.schema.json",
+  "title": "weatherwarden ward registry (one file per city)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "city",
+    "source",
+    "wards"
+  ],
+  "properties": {
+    "city": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+      "description": "Matches a slug in config/cities."
+    },
+    "source": {
+      "type": "string"
+    },
+    "wards": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/ward"
+      }
+    }
+  },
+  "$defs": {
+    "ward": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name",
+        "archetype"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9]+(-[A-Za-z0-9]+)*$",
+          "description": "URL-safe, used in /<city>/<ward>."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "gid": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "areas": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "archetype": {
+          "enum": [
+            "TODO",
+            "airport",
+            "arid",
+            "coastal",
+            "dense-core",
+            "forest-edge",
+            "green-park",
+            "hills",
+            "industrial",
+            "lake",
+            "old-town",
+            "riverside",
+            "suburb"
+          ],
+          "description": "Matches a file name in brand/product/ward-icons. TODO until assigned."
+        }
+      }
+    }
+  }
+}

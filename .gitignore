@@ -1,0 +1,68 @@
+# Dependencies and build output
+node_modules/
+.next/
+out/
+dist/
+.venv/
+__pycache__/
+.pytest_cache/
+*.tsbuildinfo
+next-env.d.ts
+
+# Secrets (only .env.example is tracked)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+
+# OS and editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Logs and caches
+*.log
+.cache/
+
+# weatherwarden additions
+*.zip
+!data/cache/*.zip
+_to_delete/
+_kit_new/
+_shots/
+
+# Internal drafts, not for the public repo
+_drafts/
+*-issues.md
+.claude/
+
+# Internal planning, kept private (CLAUDE.md, BUILD_PLAN, BUILD_STATUS and TEAM_PLAN stay public)
+LICENSE.TODO.md
+docs/WIN_PLAN.md
+docs/PLAN.md
+docs/PLAN_ADDENDUM_*.md
+docs/DECISIONS.md
+docs/COPY_MAP.md
+docs/REBRAND.md
+docs/UCIP_INVENTORY.md
+docs/REPO_MAP.md
+docs/FX.md
+docs/prompts/
+docs/specs/
+
+# The earlier project's pages, data and docs (the pages hold a personal email)
+web/legacy-ucip/
+config/ucip-legacy/
+docs/api.md
+docs/methodology.md
+docs/adding-a-city.md
+docs/accessibility-audit.md
+
+# Recorded DWD responses the data tests replay (the *.zip rule above would drop them)
+!web/src/lib/data/sources/__fixtures__/*.zip
+
+# The earlier project's data-licence stub; THIRD_PARTY.md replaces it
+DATA_LICENSES.md

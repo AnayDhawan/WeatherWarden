@@ -1,0 +1,146 @@
+{
+  "baseline_top5": [
+    "C",
+    "L",
+    "G/N",
+    "B",
+    "E"
+  ],
+  "perturbation_pct": 0.2,
+  "n_runs": 10,
+  "mean_kendall_tau": 0.9862318840579709,
+  "mean_top5_overlap": 4.8,
+  "all_top5_stable": false,
+  "runs": [
+    {
+      "indicator": "LST_C",
+      "perturbation": "+20%",
+      "kendall_tau": 1.0,
+      "top5_overlap": 5,
+      "top5_ranking": [
+        "C",
+        "L",
+        "G/N",
+        "B",
+        "E"
+      ]
+    },
+    {
+      "indicator": "LST_C",
+      "perturbation": "-20%",
+      "kendall_tau": 0.9782608695652174,
+      "top5_overlap": 5,
+      "top5_ranking": [
+        "C",
+        "G/N",
+        "L",
+        "B",
+        "E"
+      ]
+    },
+    {
+      "indicator": "NDVI",
+      "perturbation": "+20%",
+      "kendall_tau": 0.9782608695652174,
+      "top5_overlap": 5,
+      "top5_ranking": [
+        "C",
+        "L",
+        "G/N",
+        "B",
+        "E"
+      ]
+    },
+    {
+      "indicator": "NDVI",
+      "perturbation": "-20%",
+      "kendall_tau": 0.9927536231884059,
+      "top5_overlap": 5,
+      "top5_ranking": [
+        "C",
+        "L",
+        "G/N",
+        "B",
+        "E"
+      ]
+    },
+    {
+      "indicator": "pop_density_km2",
+      "perturbation": "+20%",
+      "kendall_tau": 0.9855072463768115,
+      "top5_overlap": 4,
+      "top5_ranking": [
+        "C",
+        "L",
+        "G/N",
+        "B",
+        "F/S"
+      ]
+    },
+    {
+      "indicator": "pop_density_km2",
+      "perturbation": "-20%",
+      "kendall_tau": 0.9855072463768115,
+      "top5_overlap": 5,
+      "top5_ranking": [
+        "C",
+        "L",
+        "B",
+        "G/N",
+        "E"
+      ]
+    },
+    {
+      "indicator": "hospital_dist_m",
+      "perturbation": "+20%",
+      "kendall_tau": 0.9855072463768115,
+      "top5_overlap": 5,
+      "top5_ranking": [
+        "C",
+        "L",
+        "G/N",
+        "B",
+        "E"
+      ]
+    },
+    {
+      "indicator": "hospital_dist_m",
+      "perturbation": "-20%",
+      "kendall_tau": 0.9855072463768115,
+      "top5_overlap": 5,
+      "top5_ranking": [
+        "C",
+        "L",
+        "G/N",
+        "B",
+        "E"
+      ]
+    },
+    {
+      "indicator": "impervious_pct",
+      "perturbation": "+20%",
+      "kendall_tau": 0.9927536231884059,
+      "top5_overlap": 5,
+      "top5_ranking": [
+        "C",
+        "L",
+        "G/N",
+        "B",
+        "E"
+      ]
+    },
+    {
+      "indicator": "impervious_pct",
+      "perturbation": "-20%",
+      "kendall_tau": 0.9782608695652174,
+      "top5_overlap": 4,
+      "top5_ranking": [
+        "C",
+        "L",
+        "G/N",
+        "B",
+        "F/S"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1 @@
+TODO: new schema for AQI, temperature by source, blended temperature, ward geometry and more. Storage choice is open; the plan says static first (GeoParquet, with DuckDB-WASM for in-browser SQL). UCIP's `supabase/` was intentionally not copied.

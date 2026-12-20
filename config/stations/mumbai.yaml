@@ -1,0 +1,19 @@
+# Reference stations for mumbai (BUILD_PLAN P2-01). One entry per station a temperature adapter may read.
+# type: airport | urban | rural | unclassified. "airport" is set only where the official name or a matching airport station record says so (aviationweather.gov lists EDDB = Berlin/Brandenburg Intl).
+# Everything else is "unclassified" until a human reviews it ([HUMAN]); no type is guessed.
+# Airport vs urban-core bias is NOT asserted here: the harness (P4) measures it per station and writes it to web/generated/accuracy.
+# elev_m is null where the official feed does not publish station height; the lapse-rate adjustment then reports "station elevation unknown".
+city: mumbai
+# TODO: no free, licensed Indian station feed is confirmed yet (BUILD_PLAN section 9 open item: IMD vs others).
+# The one entry below is an ICAO METAR site from aviationweather.gov station info, listed only so the METAR adapter has a reference.
+# It must not be used until the adapter licence check (P1) clears it.
+stations:
+  - id: "VABB"
+    source: metar
+    name: "Mumbai/Shivaji Intl"
+    type: airport
+    lat: 19.1
+    lon: 72.859
+    elev_m: 14
+    checked: 2026-11-26
+    from: https://aviationweather.gov/api/data/stationinfo?ids=VABB&format=json

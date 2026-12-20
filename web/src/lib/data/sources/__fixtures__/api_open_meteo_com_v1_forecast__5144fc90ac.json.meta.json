@@ -1,0 +1,7 @@
+{
+  "url": "https://api.open-meteo.com/v1/forecast?latitude=1.28967&longitude=103.85007&elevation=23&hourly=temperature_2m%2Crelative_humidity_2m%2Cdew_point_2m%2Capparent_temperature%2Cprecipitation%2Cweather_code%2Cwind_speed_10m%2Cwind_gusts_10m%2Cwind_direction_10m%2Csurface_pressure%2Cshortwave_radiation%2Ccloud_cover%2Cis_day%2Cuv_index&daily=sunrise%2Csunset&models=best_match&past_hours=24&forecast_hours=72&forecast_days=4&wind_speed_unit=kmh&timeformat=unixtime&timezone=Asia%2FSingapore",
+  "fetchedAt": "2026-11-26T14:15:25.471Z",
+  "kind": "recorded",
+  "status": 200,
+  "contentType": "application/json; charset=utf-8"
+}

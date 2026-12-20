@@ -1,0 +1,84 @@
+/* City data block: one calm column. A row of four equal key numbers (2 by 2 on a phone), the forecast, then sources and status folded away.
+   Cards are the kit's one card style; numbers inside cards are smaller than the page title. */
+.ww-citydata { display: flex; flex-direction: column; gap: var(--ww-space-3); margin: var(--ww-space-3) 0; }
+.ww-replay { margin: 0; font-size: var(--ww-fs-small); color: var(--ww-dim); }
+.ww-metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ww-space-2); }
+@media (min-width: 48rem) {
+  .ww-metrics { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+.ww-metric { min-width: 0; }
+.ww-metric .ww-stat__num { font-size: 2.5rem; }
+.ww-aqstat .ww-cardnote { margin-top: 0.25rem; }
+.ww-forecast { display: flex; flex-direction: column; gap: var(--ww-space-2); }
+.ww-shell .ww-blockhead { margin: 0; font-size: var(--ww-heading-size); }
+.ww-citydata .ww-stat__num { font-size: 2rem; }
+.ww-verdict__line { margin: 0 0 var(--ww-space-1); }
+.ww-statrow { display: flex; flex-wrap: wrap; gap: var(--ww-space-3); margin-top: var(--ww-space-2); }
+.ww-cardnote .ww-state { vertical-align: middle; }
+
+/* sources and status: a disclosure, closed by default */
+.ww-status { border-top: 1px solid var(--ww-border); padding-top: var(--ww-space-1); }
+.ww-status > summary { display: flex; align-items: center; gap: var(--ww-space-1); min-height: 44px; cursor: pointer; font-size: var(--ww-fs-body); list-style: none; }
+.ww-status > summary::-webkit-details-marker { display: none; }
+/* the open and closed mark, drawn in text so it needs no icon */
+.ww-status > summary::before { content: "+"; display: inline-grid; place-items: center; width: 1.5rem; height: 1.5rem; border: 1px solid var(--ww-border-strong); border-radius: var(--ww-radius-sm); }
+.ww-status[open] > summary::before { content: "-"; }
+.ww-status[open] > summary { margin-bottom: var(--ww-space-2); }
+.ww-status__grid { display: grid; grid-template-columns: 1fr; gap: var(--ww-space-2); }
+@media (min-width: 64rem) {
+  .ww-status__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.ww-status__grid > * { min-width: 0; }
+
+/* next 24 hours: scrolls inside its own box on narrow screens */
+.ww-hours { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(3.25rem, 1fr); gap: var(--ww-space-1); list-style: none; margin: 0; padding: 0 0 var(--ww-space-1); overflow-x: auto; }
+.ww-hours__cell { display: flex; flex-direction: column; align-items: center; gap: 0.25rem; padding: var(--ww-space-1) 0.25rem; border-radius: var(--ww-radius-sm); font-size: var(--ww-fs-small); }
+.ww-hours__cell:focus-visible { outline: 2px solid var(--ww-focus); outline-offset: -2px; }
+.ww-hours__temp { font-family: var(--ww-font-num), var(--ww-script-fallback); font-weight: 600; font-size: 1.25rem; line-height: 1; }
+.ww-hours__time { color: var(--ww-dim); }
+/* on a narrow screen the 24 hours wrap into rows, so nothing hides off the edge */
+@media (max-width: 48rem) {
+  .ww-hours { grid-auto-flow: row; grid-template-columns: repeat(auto-fill, minmax(3.25rem, 1fr)); overflow: visible; }
+}
+.ww-tablealt { margin-top: var(--ww-space-1); font-size: var(--ww-fs-small); }
+.ww-tablealt summary { min-height: 44px; display: inline-flex; align-items: center; cursor: pointer; }
+.ww-tablealt th, .ww-tablealt td { text-align: left; padding: 0.125rem var(--ww-space-2) 0.125rem 0; }
+
+/* forecast days */
+.ww-days { display: grid; grid-template-columns: repeat(auto-fit, minmax(4.5rem, 1fr)); gap: var(--ww-space-1); list-style: none; margin: 0; padding: 0; }
+.ww-days__cell { display: flex; flex-direction: column; align-items: center; gap: 0.25rem; padding: var(--ww-space-1); }
+.ww-days__day { font-size: var(--ww-fs-small); color: var(--ww-dim); }
+.ww-days__hi { font-family: var(--ww-font-num), var(--ww-script-fallback); font-weight: 600; font-size: 1.5rem; line-height: 1; }
+.ww-days__lo { font-size: var(--ww-fs-small); color: var(--ww-dim); }
+
+/* air quality */
+.ww-raw { display: grid; grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr)); gap: var(--ww-space-1); margin: 0; }
+.ww-raw div { border-left: 1px solid var(--ww-border); padding-left: var(--ww-space-1); }
+.ww-raw dt { font: 500 var(--ww-fs-small)/1.4 var(--ww-font-body), var(--ww-script-fallback); color: var(--ww-dim); }
+.ww-raw dd { margin: 0; }
+.ww-aqindex { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ww-space-1); margin-top: var(--ww-space-2); }
+.ww-aqindex .ww-cardnote { margin: 0; }
+
+/* sources and method list */
+.ww-shell .ww-prov__head { font-family: var(--ww-font-body), var(--ww-script-fallback); font-size: var(--ww-fs-small); text-transform: lowercase; color: var(--ww-dim); margin: var(--ww-space-2) 0 var(--ww-space-1); }
+.ww-shell .ww-prov__head:first-child { margin-top: 0; }
+.ww-prov { list-style: none; margin: 0; padding: 0; }
+.ww-prov li { padding: var(--ww-space-1) 0; border-bottom: 1px solid var(--ww-border); }
+.ww-prov li:last-child { border-bottom: 0; }
+.ww-prov li[data-status="failed"] .ww-prov__name { text-decoration: underline; text-decoration-style: dotted; }
+.ww-prov p { margin: 0; }
+.ww-prov__meta { font-size: var(--ww-fs-small); color: var(--ww-dim); }
+.ww-prov__methods { font-size: var(--ww-fs-small); }
+/* condition glyphs: text colour and secondary text colour on a transparent ground, so they read in both themes */
+.ww-condglyph { display: block; flex: none; }
+.ww-condglyph__main { fill: currentColor; }
+.ww-condglyph__detail { fill: var(--ww-dim); }
+
+/* the city page header strip: breadcrumb, name, local time and the units and theme controls */
+.ww-cityhead { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--ww-space-2); margin: 0 0 var(--ww-space-3); }
+.ww-shell .ww-cityhead h1 { margin: 0; line-height: 1; }
+.ww-cityhead__meta { margin: var(--ww-space-1) 0 0; font-size: var(--ww-fs-small); color: var(--ww-dim); }
+.ww-cityhead__ctl { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--ww-space-1); }
+.ww-clock time { display: inline-block; min-width: 5ch; }
+.ww-ctl { display: flex; flex-direction: column; gap: 0.25rem; }
+.ww-ctl__label { font-size: var(--ww-fs-small); color: var(--ww-dim); }

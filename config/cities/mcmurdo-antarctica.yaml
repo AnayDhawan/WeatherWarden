@@ -1,0 +1,32 @@
+# weatherwarden city config. TODO fields are decided in W1. Scene fields are proposals.
+slug: mcmurdo-antarctica
+name: McMurdo Station
+country: Antarctica  # not a country; AQ is the ISO 3166-1 code for Antarctica
+country_code: AQ
+wave: 4  # [PROPOSED] added 2026-11-28 with the 16-city roster; owner to confirm the wave
+timezone: Antarctica/McMurdo  # follows New Zealand time
+ward_unit: TODO  # official wards, boroughs, planning areas or neighborhoods; decided in W1
+languages: [en]  # [PROPOSED] content languages, not yet used
+geo:
+  lat: -77.84114  # Open-Meteo geocoding (GeoNames, "McMurdo Station"), checked 2026-11-28, see docs/DATA_SOURCES.md
+  lon: 166.75272
+  elevation_m: 10  # GeoNames point elevation via Open-Meteo geocoding
+  # elevation_dem_m: TODO, Open-Meteo elevation API (DEM) cross-check not run on 2026-11-28 (API not reachable from that session)
+default_units: metric  # [PROPOSED] metric = degC, km/h; us = degF, mph
+station_radius_km: 30  # [PROPOSED] station search radius for obs aggregation
+theme:
+  scene_seed: 16
+  tint: null
+  hazard_emphasis: null
+scene:
+  status: proposed
+  terrain: polar coast, sea ice and volcano
+  landmarks:
+    - McMurdo Station
+    - Observation Hill
+    - Mount Erebus
+  wind_thresholds: null
+temperature_sources:
+  local: []    # TODO: reliable local sources for this city
+  global: []   # TODO: standard global sources
+  blend: mean  # TODO: method not final

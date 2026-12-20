@@ -1,0 +1,31 @@
+# weatherwarden city config. TODO fields are decided in W1. Scene fields are proposals.
+slug: dubai
+name: Dubai
+country: United Arab Emirates
+country_code: AE
+wave: 2
+timezone: Asia/Dubai
+ward_unit: TODO  # official wards, boroughs, planning areas or neighborhoods; decided in W1
+languages: [en, ar]  # [PROPOSED] content languages, not yet used
+geo:
+  lat: 25.07725  # Open-Meteo geocoding (GeoNames), checked 2026-11-26, see docs/DATA_SOURCES.md
+  lon: 55.30927
+  elevation_m: 24  # GeoNames point elevation via Open-Meteo geocoding
+  elevation_dem_m: 27  # Open-Meteo elevation API (DEM), cross-check
+default_units: metric  # metric = degC, km/h; us = degF, mph
+station_radius_km: 30  # [PROPOSED] station search radius for obs aggregation
+theme:
+  scene_seed: 10
+  tint: null
+  hazard_emphasis: WBGT
+scene:
+  status: proposed
+  terrain: desert coast, dunes, heat
+  landmarks:
+    - Burj Khalifa
+    - Burj Al Arab
+  wind_thresholds: null
+temperature_sources:
+  local: []    # TODO: reliable local sources for this city
+  global: []   # TODO: standard global sources
+  blend: mean  # TODO: method not final

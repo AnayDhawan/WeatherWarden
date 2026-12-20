@@ -1,0 +1,15 @@
+/* weatherwarden fonts, self-hosted. Paths are relative to this file inside the kit: adjust when you copy it. */
+@font-face {
+  font-family: "Jersey 10";
+  src: url("../fonts/jersey-10/Jersey10-Regular.woff2") format("woff2"), url("../fonts/jersey-10/Jersey10-Regular.ttf") format("truetype");
+  font-weight: 400; font-style: normal; font-display: swap;
+  size-adjust: 130.6%; /* Jersey 10 sets small for its em; this makes nominal sizes match the style guide */
+}
+@font-face { font-family: "JetBrains Mono"; font-weight: 400; font-style: normal; font-display: swap;
+  src: url("../fonts/jetbrains-mono/JetBrainsMono-Regular.woff2") format("woff2"), url("../fonts/jetbrains-mono/JetBrainsMono-Regular.ttf") format("truetype"); }
+@font-face { font-family: "JetBrains Mono"; font-weight: 500; font-style: normal; font-display: swap;
+  src: url("../fonts/jetbrains-mono/JetBrainsMono-Medium.woff2") format("woff2"), url("../fonts/jetbrains-mono/JetBrainsMono-Medium.ttf") format("truetype"); }
+@font-face { font-family: "JetBrains Mono"; font-weight: 600; font-style: normal; font-display: swap;
+  src: url("../fonts/jetbrains-mono/JetBrainsMono-SemiBold.woff2") format("woff2"), url("../fonts/jetbrains-mono/JetBrainsMono-SemiBold.ttf") format("truetype"); }
+@font-face { font-family: "JetBrains Mono"; font-weight: 700; font-style: normal; font-display: swap;
+  src: url("../fonts/jetbrains-mono/JetBrainsMono-Bold.woff2") format("woff2"), url("../fonts/jetbrains-mono/JetBrainsMono-Bold.ttf") format("truetype"); }

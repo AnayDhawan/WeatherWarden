@@ -1,0 +1,68 @@
+# One entry per line: path:pattern
+#   path     a path relative to the weatherwarden root; shell globs allowed
+#   pattern  an extended regex, matched case-insensitively against the matching line
+# A hit is allowed when both match. Reasons for every entry are in docs/REBRAND.md.
+
+# Historical records of where things came from
+docs/UCIP_INVENTORY.md:.*
+docs/COPY_MAP.md:.*
+docs/REBRAND.md:.*
+
+# This script and its allowlist hold the search pattern itself
+scripts/check-rebrand.sh:.*
+scripts/rebrand-allowlist.txt:.*
+
+# Provenance line in the Mumbai ward registry
+config/wards/mumbai.yaml:UCIP
+
+# Live Google Cloud project id (ucip-mum) and the id its tests record as non-existent (ucip-mumbai)
+.env.example:ucip-mum
+pipeline/_gee_auth.py:ucip-mum
+pipeline/tests/test_gee_auth.py:ucip-mum
+pipeline/tests/test_new_city.py:ucip-mum
+web/legacy-ucip/public/pipeline_run_log.json:ucip-mum
+web/src/lib/cities/mumbai.json:ucip-mum
+web/src/lib/cities/pune.json:ucip-mum
+
+# Live GitHub repository URLs of the source repo
+mcp/server/README.md:AnayDhawan/UCIP
+mcp/server/package.json:AnayDhawan/UCIP
+web/legacy-ucip/src/app/api/v1/meta/route.ts:AnayDhawan/UCIP
+web/legacy-ucip/src/app/components/SiteFooter.test.tsx:AnayDhawan/UCIP
+web/legacy-ucip/src/app/components/SiteFooter.tsx:AnayDhawan/UCIP
+web/legacy-ucip/src/app/contribute/page.tsx:AnayDhawan/UCIP
+web/src/lib/openapiSpec.ts:AnayDhawan/UCIP
+
+# The brand kit's own usage rule, quoted from the kit unchanged
+brand/press-kit/press-kit.md:Do not call it UCIP
+
+# Folders copied from UCIP as is (step 1 of the follow-up pass). Allowed by path, any old-brand string.
+data/*:ucip|urbanwarden|urban warden|urban-warden|urban climate intelligence|on watch|pixel leaf
+clients/*:ucip|urbanwarden|urban warden|urban-warden|urban climate intelligence|on watch|pixel leaf
+config/ucip-legacy/*:ucip|urbanwarden|urban warden|urban-warden|urban climate intelligence|on watch|pixel leaf
+.github/*:ucip|urbanwarden|urban warden|urban-warden|urban climate intelligence|on watch|pixel leaf
+
+# Names of the two folders that hold copied UCIP material, and the synced copy of the Mumbai provenance lines
+scripts/sync.mjs:ucip-legacy
+web/eslint.config.mjs:legacy-ucip
+web/tsconfig.json:legacy-ucip
+web/generated/config/wards/mumbai.yaml:UCIP
+
+# CLAUDE.md names the two folders that hold copied UCIP material
+CLAUDE.md:ucip-legacy|legacy-ucip
+
+# The page design rules name the parked folder they forbid touching
+docs/prompts/pages/00_SHARED_RULES.md:legacy-ucip
+
+# New docs that have to name the source project
+docs/DEV_SETUP.md:.*
+docs/REPO_MAP.md:.*
+docs/BUILD_PLAN.md:.*
+docs/BUILD_STATUS.md:.*
+docs/DECISIONS.md:.*
+
+# Owner's working drafts (gitignored) name UCIP files on purpose, to say what still has to be replaced
+_drafts/*:.*
+
+# .gitignore has to name the earlier project's folders and inventory literally to keep them out of the public repo
+.gitignore:ucip

@@ -1,0 +1,87 @@
+{
+  "version": "1.0",
+  "total": 6,
+  "count": 6,
+  "limit": "1000",
+  "offset": "0",
+  "records": [
+    {
+      "country": "India",
+      "state": "Maharashtra",
+      "city": "Mumbai",
+      "station": "Bandra Kurla Complex, Mumbai - MPCB",
+      "last_update": "26-11-2026 18:00:00",
+      "latitude": "19.0624",
+      "longitude": "72.8626",
+      "pollutant_id": "PM2.5",
+      "min_value": "48",
+      "max_value": "68",
+      "avg_value": "58"
+    },
+    {
+      "country": "India",
+      "state": "Maharashtra",
+      "city": "Mumbai",
+      "station": "Bandra Kurla Complex, Mumbai - MPCB",
+      "last_update": "26-11-2026 18:00:00",
+      "latitude": "19.0624",
+      "longitude": "72.8626",
+      "pollutant_id": "PM10",
+      "min_value": "87",
+      "max_value": "107",
+      "avg_value": "97"
+    },
+    {
+      "country": "India",
+      "state": "Maharashtra",
+      "city": "Mumbai",
+      "station": "Bandra Kurla Complex, Mumbai - MPCB",
+      "last_update": "26-11-2026 18:00:00",
+      "latitude": "19.0624",
+      "longitude": "72.8626",
+      "pollutant_id": "CO",
+      "min_value": "0",
+      "max_value": "10",
+      "avg_value": "0.9"
+    },
+    {
+      "country": "India",
+      "state": "Maharashtra",
+      "city": "Mumbai",
+      "station": "Bandra Kurla Complex, Mumbai - MPCB",
+      "last_update": "26-11-2026 18:00:00",
+      "latitude": "19.0624",
+      "longitude": "72.8626",
+      "pollutant_id": "NH3",
+      "min_value": "NA",
+      "max_value": "NA",
+      "avg_value": "NA"
+    },
+    {
+      "country": "India",
+      "state": "Maharashtra",
+      "city": "Mumbai",
+      "station": "Worli, Mumbai - MPCB",
+      "last_update": "26-11-2026 18:00:00",
+      "latitude": "19.0176",
+      "longitude": "72.818",
+      "pollutant_id": "PM2.5",
+      "min_value": "1033",
+      "max_value": "1053",
+      "avg_value": "1043"
+    },
+    {
+      "country": "India",
+      "state": "Maharashtra",
+      "city": "Mumbai",
+      "station": "Worli, Mumbai - MPCB",
+      "last_update": "26-11-2026 18:00:00",
+      "latitude": "19.0176",
+      "longitude": "72.818",
+      "pollutant_id": "OZONE",
+      "min_value": "78",
+      "max_value": "98",
+      "avg_value": "88"
+    }
+  ]
+}

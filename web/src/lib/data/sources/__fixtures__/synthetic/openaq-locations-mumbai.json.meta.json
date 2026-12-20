@@ -1,0 +1,7 @@
+{
+  "url": "https://api.openaq.org/v3/locations?...",
+  "fetchedAt": "2026-11-26T13:37:16.344Z",
+  "kind": "synthetic-from-docs",
+  "docUrl": "https://api.openaq.org/openapi.json (Location schema)",
+  "note": "Hand-written to the documented response shape. Numbers are made up for tests and must never be shown to users."
+}

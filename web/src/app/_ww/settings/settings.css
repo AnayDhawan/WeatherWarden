@@ -1,0 +1,25 @@
+/* Settings form: segmented radio rows, selects, actions. The chosen option is the active state: accent fill, charcoal text, text-colour border. */
+.ww-setrow { padding: var(--ww-space-2) 0; border-bottom: 1px solid var(--ww-border); }
+.ww-setrow > p { margin: var(--ww-space-1) 0 0; }
+.ww-seg { border: 0; margin: 0; padding: 0; min-width: 0; }
+.ww-seg__legend { display: block; padding: 0; margin: 0 0 var(--ww-space-1); font: 500 var(--ww-fs-small)/1.4 var(--ww-font-body), var(--ww-script-fallback); text-transform: lowercase; }
+.ww-seg__row { display: flex; flex-wrap: wrap; }
+.ww-seg__opt { position: relative; display: inline-flex; }
+.ww-seg__opt input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+.ww-seg__opt span {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 var(--ww-space-2);
+  background: var(--ww-surface);
+  border: 1px solid var(--ww-border-strong);
+  margin-left: -1px;
+  text-transform: lowercase;
+}
+.ww-seg__opt:first-child span { margin-left: 0; border-radius: var(--ww-radius-sm) 0 0 var(--ww-radius-sm); }
+.ww-seg__opt:last-child span { border-radius: 0 var(--ww-radius-sm) var(--ww-radius-sm) 0; }
+.ww-seg__opt input:checked + span { position: relative; z-index: 1; background: var(--ww-accent); color: var(--ww-charcoal); border-color: var(--ww-fg); }
+.ww-seg__opt input:focus-visible + span { outline: 2px solid var(--ww-focus); outline-offset: 2px; position: relative; z-index: 2; }
+.ww-setactions { display: flex; flex-wrap: wrap; gap: var(--ww-space-1); padding: var(--ww-space-2) 0; }
+.ww-setsaved { font-size: var(--ww-fs-small); color: var(--ww-dim); }
+.ww-setlink { font-size: var(--ww-fs-small); }

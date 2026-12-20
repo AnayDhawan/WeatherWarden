@@ -1,0 +1,7 @@
+{
+  "url": "https://api-open.data.gov.sg/v2/real-time/api/rainfall",
+  "fetchedAt": "2026-11-26T14:15:45.452Z",
+  "kind": "recorded",
+  "status": 200,
+  "contentType": "application/json; charset=utf-8"
+}

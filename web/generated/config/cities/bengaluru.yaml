@@ -1,0 +1,31 @@
+# weatherwarden city config. TODO fields are decided in W1. Scene fields are proposals.
+slug: bengaluru
+name: Bengaluru
+country: India
+country_code: IN
+wave: 2
+timezone: Asia/Kolkata
+ward_unit: TODO  # official wards, boroughs, planning areas or neighborhoods; decided in W1
+languages: [en, kn]  # [PROPOSED] content languages, not yet used
+geo:
+  lat: 12.97194  # Open-Meteo geocoding (GeoNames), checked 2026-11-26, see docs/DATA_SOURCES.md
+  lon: 77.59369
+  elevation_m: 920  # GeoNames point elevation via Open-Meteo geocoding
+  elevation_dem_m: 918  # Open-Meteo elevation API (DEM), cross-check
+default_units: metric  # metric = degC, km/h; us = degF, mph
+station_radius_km: 25  # [PROPOSED] station search radius for obs aggregation
+theme:
+  scene_seed: 6
+  tint: null
+  hazard_emphasis: null
+scene:
+  status: proposed
+  terrain: plateau city, lakes, tree cover
+  landmarks:
+    - Vidhana Soudha
+    - Lalbagh glass house
+  wind_thresholds: null
+temperature_sources:
+  local: []    # TODO: reliable local sources for this city
+  global: []   # TODO: standard global sources
+  blend: mean  # TODO: method not final

@@ -1,0 +1,39 @@
+name: New city
+description: Propose adding a city to WeatherWarden
+title: "[City]: "
+labels: ["city", "enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        A city needs weather and air quality sources before it can have a page, and someone who knows it to check the scene. This form collects both. No code yet, please.
+  - type: input
+    id: city
+    attributes:
+      label: City and country
+      placeholder: Lisbon, Portugal
+    validations:
+      required: true
+  - type: textarea
+    id: sources
+    attributes:
+      label: Weather and air quality sources
+      description: Official stations or national networks for temperature and air quality, with links and their terms of use if you know them.
+    validations:
+      required: true
+  - type: textarea
+    id: scene
+    attributes:
+      label: What the scene should show
+      description: Two or three landmarks someone from the city would recognise at a glance, from one viewpoint. Scenes never show people, flags, text or signs.
+    validations:
+      required: true
+  - type: dropdown
+    id: local
+    attributes:
+      label: Can you check the scene and the numbers once it is drawn?
+      options:
+        - "Yes, I live there or know it well"
+        - "No"
+    validations:
+      required: true

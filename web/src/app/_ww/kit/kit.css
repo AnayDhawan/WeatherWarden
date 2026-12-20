@@ -1,0 +1,359 @@
+/* weatherwarden kit. One card style everywhere: surface fill, 1 px border, 8 px radius, no shadow, no gradient (owner, 2026-12-18).
+   Colours, radius, spacing and the two body text sizes come from tokens.css (brand/guidelines/tokens.css, synced).
+   The UI chrome does not move; the scene is the only moving thing. */
+
+/* two classes, so it also beats the shell's rule that makes tables scroll */
+.ww-shell .ww-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+.ww-glyph,
+.ww-pxicon {
+  display: inline-block;
+  flex: none;
+  vertical-align: middle;
+  image-rendering: pixelated;
+}
+
+/* PageHeader and Section */
+.ww-pagehead { margin: 0 0 var(--ww-space-4); }
+.ww-pagehead__chips { display: flex; flex-wrap: wrap; gap: var(--ww-space-1); list-style: none; padding: 0; margin: var(--ww-space-1) 0 var(--ww-space-2); }
+.ww-pagehead__lede { max-width: 65ch; }
+.ww-pagehead__lede p { margin-bottom: 0; }
+.ww-section { margin: var(--ww-space-6) 0; }
+
+/* Chip */
+.ww-chip {
+  display: inline-block;
+  padding: 0.1rem 0.5rem;
+  border: 1px solid var(--ww-border-strong);
+  border-radius: var(--ww-radius-sm);
+  font: 500 var(--ww-fs-small)/1.4 var(--ww-font-body), var(--ww-script-fallback);
+  text-transform: lowercase;
+  color: var(--ww-fg);
+}
+.ww-shell a.ww-chip { text-decoration: none; }
+.ww-shell a.ww-chip:hover { border-color: var(--ww-accent); }
+
+/* PixelPanel */
+.ww-panel {
+  background: var(--ww-surface);
+  border: 1px solid var(--ww-border);
+  border-radius: var(--ww-radius);
+  list-style: none;
+}
+.ww-panel--flat { box-shadow: none; }
+.ww-panel__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ww-space-1);
+  padding: var(--ww-space-1) var(--ww-space-2);
+  border-bottom: 1px solid var(--ww-border);
+  font: 500 var(--ww-fs-small)/1.4 var(--ww-font-body), var(--ww-script-fallback);
+  text-transform: lowercase;
+  color: var(--ww-dim);
+}
+.ww-panel__body { padding: var(--ww-space-2); }
+.ww-panel__body > :last-child { margin-bottom: 0; }
+
+/* Scrim: the panel text sits on when it is over a scene */
+.ww-scrim {
+  background: var(--ww-scrim);
+  color: var(--ww-fg);
+  border: 1px solid var(--ww-border);
+  border-radius: var(--ww-radius);
+  padding: var(--ww-space-1) var(--ww-space-2);
+}
+.ww-scrim > :last-child { margin-bottom: 0; }
+
+/* StateBadge: the pixel icon and the word in the secondary text colour. The word carries the state, never colour alone. */
+.ww-state {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.5rem;
+  color: var(--ww-dim);
+  font: 500 var(--ww-fs-small)/1.3 var(--ww-font-body), var(--ww-script-fallback);
+  text-transform: lowercase;
+}
+.ww-state__extra { color: var(--ww-dim); }
+/* a visible separator between the state word and its detail ("partial · no verdict level yet"); silent for screen readers */
+.ww-state__extra::before { content: "\00B7" / ""; margin-right: 0.5rem; }
+.ww-shell .ww-state a { color: var(--ww-dim); }
+
+/* RiskBadge: the risk fill is set inline, the ink here. Charcoal on 1 to 4, off-white on 5 and 6. */
+.ww-risk {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.25rem 0.75rem 0.25rem 0.5rem;
+  border: 1px solid currentColor;
+  border-radius: var(--ww-radius-sm);
+  font-family: var(--ww-font-body), var(--ww-script-fallback);
+  font-size: var(--ww-fs-small);
+  font-weight: 600;
+  line-height: 1.3;
+  text-transform: lowercase;
+}
+.ww-risk[data-ink="dark"] { color: var(--ww-charcoal); }
+.ww-risk[data-ink="light"] { color: var(--ww-offwhite); }
+.ww-risk__value { padding-left: 0.5rem; border-left: 1px solid currentColor; }
+
+/* Stat */
+.ww-stat { display: flex; flex-direction: column; align-items: flex-start; gap: 0.25rem; }
+.ww-stat p { margin: 0; }
+.ww-stat__label { font: 500 var(--ww-fs-small)/1.4 var(--ww-font-body), var(--ww-script-fallback); text-transform: lowercase; color: var(--ww-dim); }
+.ww-stat__value { display: flex; align-items: baseline; gap: 0.5rem; }
+.ww-stat__num { font-family: var(--ww-font-num), var(--ww-script-fallback); font-weight: 600; font-size: var(--ww-display-size, 4rem); line-height: 1; }
+.ww-stat__unit { font-size: var(--ww-fs-body); color: var(--ww-dim); }
+.ww-stat__none { font-size: var(--ww-fs-body); line-height: 1.4; color: var(--ww-dim); }
+.ww-stat__date { font-size: var(--ww-fs-small); color: var(--ww-dim); }
+
+/* Sparkline */
+.ww-spark { margin: 0; max-width: 40rem; }
+.ww-spark__svg { display: block; width: 100%; height: auto; }
+.ww-spark__line { stroke: var(--ww-fg); stroke-linecap: square; }
+.ww-spark pattern rect { fill: var(--ww-accent-2); }
+.ww-spark__mark { fill: var(--ww-fg); }
+.ww-spark__hit { fill: transparent; cursor: crosshair; }
+.ww-spark__hit:focus-visible { outline: 3px solid var(--ww-accent-2); outline-offset: -3px; }
+.ww-spark__readout { min-height: 1.6em; margin: 0.25rem 0 0; font-size: var(--ww-fs-small); color: var(--ww-dim); }
+
+/* DitherEdge: the density of --ww-bg pixels grows toward the bottom, three rows of one cell each */
+.ww-dither {
+  --ww-dither-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4 3' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h1v1h-1zM1 1h1v1h-1zM3 1h1v1h-1zM0 2h1v1h-1zM2 2h2v1h-2z'/%3E%3C/svg%3E");
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: calc(3 * var(--ww-cell));
+  background: var(--ww-bg);
+  -webkit-mask-image: var(--ww-dither-mask);
+  mask-image: var(--ww-dither-mask);
+  -webkit-mask-size: calc(4 * var(--ww-cell)) calc(3 * var(--ww-cell));
+  mask-size: calc(4 * var(--ww-cell)) calc(3 * var(--ww-cell));
+  -webkit-mask-repeat: repeat-x;
+  mask-repeat: repeat-x;
+  pointer-events: none;
+}
+
+/* Breadcrumb */
+.ww-crumbs ol { display: flex; flex-wrap: wrap; align-items: center; list-style: none; padding: 0; margin: 0; font-size: var(--ww-fs-small); }
+.ww-crumbs li + li::before { content: "/" / ""; margin: 0 0.5rem; color: var(--ww-dim); }
+.ww-shell .ww-crumbs a { display: inline-flex; align-items: center; min-height: 44px; }
+.ww-crumbs [aria-current="page"] { color: var(--ww-dim); }
+
+/* Button: a 44 px target, outlined, still: no lift, no shadow */
+.ww-shell .ww-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 var(--ww-space-2);
+  font: 600 var(--ww-fs-small)/1 var(--ww-font-body), var(--ww-script-fallback);
+  text-transform: lowercase;
+  text-decoration: none;
+  color: var(--ww-fg);
+  background: var(--ww-surface);
+  border: 1px solid var(--ww-border-strong);
+  border-radius: var(--ww-radius-sm);
+  cursor: pointer;
+}
+.ww-shell .ww-btn--ghost { background: transparent; }
+.ww-shell .ww-btn:hover { border-color: var(--ww-fg); }
+.ww-shell .ww-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* Field */
+.ww-field { display: flex; flex-direction: column; gap: 0.25rem; max-width: 24rem; }
+.ww-field__label { font: 500 var(--ww-fs-small)/1.4 var(--ww-font-body), var(--ww-script-fallback); text-transform: lowercase; }
+.ww-field__input {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.5rem 0.75rem;
+  background: var(--ww-surface);
+  color: var(--ww-fg);
+  border: 1px solid var(--ww-border-strong);
+  border-radius: var(--ww-radius-sm);
+  font: 400 var(--ww-fs-body)/1.4 var(--ww-font-body), var(--ww-script-fallback);
+}
+.ww-field__input:hover,
+.ww-field__input:focus { border-color: var(--ww-fg); }
+.ww-field__input[aria-invalid="true"] { border-style: dashed; border-color: var(--ww-fg); }
+.ww-field__hint,
+.ww-field__error { margin: 0; font-size: var(--ww-fs-small); }
+.ww-field__hint { color: var(--ww-dim); }
+.ww-field__error::before { content: "error: "; text-transform: lowercase; }
+
+/* Tabs (Radix supplies roles and arrow keys): the active tab has an accent underline */
+.ww-tabs { display: flex; flex-direction: column; }
+.ww-tabs__list { display: flex; flex-wrap: wrap; border-bottom: 1px solid var(--ww-border); }
+.ww-tabs__tab {
+  min-height: 44px;
+  padding: 0 var(--ww-space-2);
+  margin-bottom: -1px;
+  font: 500 var(--ww-fs-small)/1 var(--ww-font-body), var(--ww-script-fallback);
+  text-transform: lowercase;
+  color: var(--ww-dim);
+  background: transparent;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+}
+.ww-tabs__tab:hover { color: var(--ww-fg); }
+.ww-tabs__tab[data-state="active"] { color: var(--ww-fg); border-bottom-color: var(--ww-accent); }
+.ww-tabs__panel { padding: var(--ww-space-2) 0; }
+
+/* SceneHero: full-bleed, box reserved by aspect-ratio. 1 cell = --ww-cell. */
+.ww-scenehero {
+  position: relative;
+  width: calc(100vw - var(--ww-sbw, 0px));
+  margin: 0 calc(50% - 50vw + var(--ww-sbw, 0px) / 2);
+}
+.ww-main > .ww-scenehero:first-child { margin-top: calc(-1 * var(--ww-space-3)); }
+.ww-scenehero__stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  max-height: calc(var(--cap-vh, 62) * 1vh);
+  overflow: hidden;
+  background-color: var(--ww-charcoal);
+  image-rendering: pixelated;
+}
+.ww-scenehero__scene { position: absolute; inset: 0; }
+/*
+ * A city with a drawn scene: the whole 16:9 picture in a card frame inside the page column (1 px border, 8 px radius), nothing on top of it.
+ * The height cap narrows the frame instead of cropping. The one-line text equivalent sits under it.
+ */
+.ww-scenehero[data-scene="1"] {
+  --hero-w: min(100%, calc(var(--cap-vh, 62) * 1vh * 16 / 9));
+  width: 100%;
+  margin: 0 0 var(--ww-space-3);
+}
+.ww-main > .ww-scenehero[data-scene="1"]:first-child { margin-top: 0; }
+.ww-scenehero[data-scene="1"] .ww-scenehero__stage {
+  width: var(--hero-w);
+  margin: 0 auto;
+  max-height: none;
+  aspect-ratio: 16 / 9;
+  border: 1px solid var(--ww-border);
+  border-radius: var(--ww-radius);
+}
+.ww-scenehero__bar {
+  width: var(--hero-w);
+  box-sizing: border-box;
+  margin-left: auto;
+  margin-right: auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--ww-space-1) var(--ww-space-3);
+  padding: 0;
+}
+.ww-scenehero__plate {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ww-space-1) var(--ww-space-2);
+  padding: var(--ww-space-1) var(--ww-space-2);
+}
+.ww-scenehero__plate h1 { font-size: clamp(1.75rem, 1.2rem + 2.2vw, 2.75rem); line-height: 1.05; margin: 0; }
+.ww-scenehero[data-scene="1"] .ww-scenehero__caption { width: auto; max-width: none; margin: 0; padding: var(--ww-space-1) 0 0; align-self: flex-end; }
+/* The drawn scene is 16:9 and always shown whole: sized by the stage height, centred (a phone window is centred on the city's focus column). */
+.ww-drawn {
+  position: absolute;
+  bottom: 0;
+  left: 0; /* set from JS (scenes/ui/crop.ts): centred, or a window around the focus column, never a blank edge */
+  height: 100%;
+  width: auto;
+  aspect-ratio: 16 / 9;
+  image-rendering: pixelated;
+  opacity: 0;
+  transition: opacity 150ms steps(2);
+}
+.ww-drawn[data-ready="1"] { opacity: 1; }
+@media (prefers-reduced-motion: reduce) {
+  .ww-drawn { transition: none; }
+}
+/* Standalone 16:9 frame for previews. */
+.ww-drawnfig { position: relative; width: 100%; max-width: 72rem; margin: 0 0 var(--ww-space-3); aspect-ratio: 16 / 9; overflow: hidden; background-color: var(--ww-charcoal); }
+.ww-drawnfig .ww-drawn { position: absolute; }
+.ww-scenehero__scrim {
+  position: absolute;
+  z-index: 2;
+  left: max(var(--ww-space-2), calc(50% - 35rem));
+  bottom: calc(3 * var(--ww-cell) + var(--ww-space-1));
+  max-width: calc(100% - 2 * var(--ww-space-2));
+}
+.ww-scenehero__caption {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 72rem;
+  margin: var(--ww-space-1) auto 0;
+  padding: 0 1rem;
+  font: 500 var(--ww-fs-small)/1.4 var(--ww-font-body), var(--ww-script-fallback);
+  color: var(--ww-dim);
+}
+@media (max-width: 40rem) {
+  /* a phone shows a window about 65 cells wide, a little taller than wide, up to 60 svh */
+  .ww-scenehero__stage { aspect-ratio: 13 / 14; max-height: calc(min(var(--cap-vh, 62), 60) * 1svh); }
+  /* a drawn scene stays 16:9 on a phone too, the full column wide */
+  .ww-scenehero[data-scene="1"] { --hero-w: 100%; }
+}
+
+/* /design kit specimen */
+.ww-glyphrow { display: grid; grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr)); gap: var(--ww-space-2); list-style: none; margin: 0; padding: 0; width: 100%; }
+.ww-glyphrow li { display: flex; flex-direction: column; align-items: center; gap: var(--ww-space-1); font-size: var(--ww-fs-small); }
+.ww-spec { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: var(--ww-space-3); margin: 0 0 var(--ww-space-4); }
+.ww-spec__row { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--ww-space-2); }
+.ww-spec__line { display: flex; flex-wrap: wrap; gap: var(--ww-space-1); width: 100%; }
+.ww-spec__props { flex-basis: 100%; margin: var(--ww-space-2) 0 0; font-size: var(--ww-fs-small); }
+.ww-spec__sky { position: relative; width: 100%; height: calc(24 * var(--ww-cell)); display: flex; align-items: flex-start; padding: var(--ww-space-1); overflow: hidden; }
+
+/* Home hero scenery: night art by default, day art when the pre-paint script finds the sun up where the visitor is (never the site theme).
+   Seven 1x layers (one pixel per cell) scaled up crisp to cover the lander, 2 percent wider than needed so the sway never shows an edge. */
+.ww-scenery { position: absolute; inset: 0; overflow: hidden; container-type: size; background: var(--ww-charcoal); }
+.ww-scenery__stage { position: absolute; left: 50%; top: 50%; width: max(104cqw, calc(104cqh * 16 / 9)); aspect-ratio: 16 / 9; transform: translate(-50%, -50%); }
+.ww-scenery__layer { position: absolute; inset: 0; background-position: center; background-size: 100% 100%; background-repeat: no-repeat; image-rendering: pixelated; }
+.ww-scenery__layer--clouds { right: auto; width: 200%; background-size: 50% 100%; background-repeat: repeat-x; background-position: 0 0; animation: ww-cloud-drift 480s steps(320) infinite; }
+.ww-scenery__layer--far { animation: ww-sway-far 70s steps(2) infinite alternate; }
+.ww-scenery__layer--land { animation: ww-sway-land 70s steps(4) infinite alternate; }
+:root:not([data-scenery="day"]) .ww-scenery__layer--stars-1 { animation: ww-twinkle 3.2s steps(2) infinite; }
+:root:not([data-scenery="day"]) .ww-scenery__layer--stars-2 { animation: ww-twinkle 4.7s steps(2) -1.1s infinite; }
+:root:not([data-scenery="day"]) .ww-scenery__layer--stars-3 { animation: ww-twinkle 6.1s steps(2) -2.6s infinite; }
+.ww-scenery[data-motion="off"] .ww-scenery__layer { animation: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  .ww-scenery .ww-scenery__layer { animation: none !important; }
+}
+@keyframes ww-cloud-drift { to { transform: translateX(-50%); } }
+/* the land is nearer, so it moves further than the far hills: about 3 cells against 1 */
+@keyframes ww-sway-land { from { transform: translateX(-0.5%); } to { transform: translateX(0.5%); } }
+@keyframes ww-sway-far { from { transform: translateX(-0.2%); } to { transform: translateX(0.2%); } }
+@keyframes ww-twinkle { 50% { opacity: 0.35; } }
+.ww-scenery__layer--sky { background-image: url("/scenery/weatherwarden-hero-layer-night-sky.png"); }
+:root:not([data-scenery="day"]) .ww-scenery__layer--stars-1 { background-image: url("/scenery/weatherwarden-hero-layer-night-stars-1.png"); }
+:root:not([data-scenery="day"]) .ww-scenery__layer--stars-2 { background-image: url("/scenery/weatherwarden-hero-layer-night-stars-2.png"); }
+:root:not([data-scenery="day"]) .ww-scenery__layer--stars-3 { background-image: url("/scenery/weatherwarden-hero-layer-night-stars-3.png"); }
+.ww-scenery__layer--clouds { background-image: url("/scenery/weatherwarden-hero-layer-night-clouds.png"); }
+.ww-scenery__layer--far { background-image: url("/scenery/weatherwarden-hero-layer-night-far.png"); }
+.ww-scenery__layer--land { background-image: url("/scenery/weatherwarden-hero-layer-night-land.png"); }
+:root[data-scenery="day"] .ww-scenery__layer--sky { background-image: url("/scenery/weatherwarden-hero-layer-day-sky.png"); }
+:root[data-scenery="day"] .ww-scenery__layer--stars-1 { background-image: url("/scenery/weatherwarden-hero-layer-day-stars-1.png"); }
+:root[data-scenery="day"] .ww-scenery__layer--stars-2 { background-image: url("/scenery/weatherwarden-hero-layer-day-stars-2.png"); }
+:root[data-scenery="day"] .ww-scenery__layer--stars-3 { background-image: url("/scenery/weatherwarden-hero-layer-day-stars-3.png"); }
+:root[data-scenery="day"] .ww-scenery__layer--clouds { background-image: url("/scenery/weatherwarden-hero-layer-day-clouds.png"); }
+:root[data-scenery="day"] .ww-scenery__layer--far { background-image: url("/scenery/weatherwarden-hero-layer-day-far.png"); }
+:root[data-scenery="day"] .ww-scenery__layer--land { background-image: url("/scenery/weatherwarden-hero-layer-day-land.png"); }
+/* home: the one "now in <city>" panel under the hero */
+.ww-homenow-wrap { max-width: 36rem; margin: 0 auto var(--ww-space-4); }
+.ww-homenow .ww-stat__num { font-size: 3rem; }

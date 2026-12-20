@@ -1,0 +1,8 @@
+{
+  "url": "https://uk-air.defra.gov.uk/sos-ukair/api/v1/timeseries?phenomenon=5&expanded=true",
+  "fetchedAt": "2026-11-26T14:15:55.183Z",
+  "kind": "recorded",
+  "status": 200,
+  "contentType": "application/json;charset=UTF-8",
+  "trimmed": "kept 16 of 167 timeseries: those with a position within 40 km of London; everything else removed"
+}

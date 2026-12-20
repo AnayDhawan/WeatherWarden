@@ -1,0 +1,7 @@
+{
+  "url": "https://aviationweather.gov/api/data/metar?ids=WSSS&format=json&hours=3",
+  "fetchedAt": "2026-11-26T14:15:33.337Z",
+  "kind": "recorded",
+  "status": 200,
+  "contentType": "application/json; charset=utf-8"
+}

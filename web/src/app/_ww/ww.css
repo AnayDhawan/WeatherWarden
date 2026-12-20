@@ -1,0 +1,316 @@
+/* weatherwarden pages. Colours come from tokens.css; night is the default theme, day is a toggle. */
+.ww-shell {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background: var(--ww-bg);
+  color: var(--ww-fg);
+  /* JetBrains Mono is wide (about 0.6 em per character): 15px, generous leading, and long
+     words may break rather than push the page sideways. */
+  font-family: var(--ww-font-body), var(--ww-script-fallback);
+  font-size: 1rem;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+  /* A full-bleed hero is 100vw wide, which is a scrollbar's width more than the page. Clip, do not scroll. */
+  overflow-x: clip;
+  /* Style guide scale (nominal sizes; size-adjust on the Jersey 10 file is already applied):
+     Display 64 Jersey 10 (page title only), Heading 24 JetBrains Mono 600, Body 16 and Small 13 JetBrains Mono.
+     Display is 64px from 1024px wide up and 40px at 390px and below, linear between. */
+  --ww-display-size: clamp(2.5rem, calc(2.5rem + (100vw - 390px) * 0.03785), 4rem);
+  --ww-heading-size: clamp(1.25rem, calc(1.25rem + (100vw - 390px) * 0.00631), 1.5rem);
+}
+@media (max-width: 25rem) {
+  .ww-shell { font-size: 0.9375rem; }
+}
+/* Display text is Jersey 10: one weight, so never bold and never synthesised bold. */
+/* Jersey 10 is for the page title only (CLAUDE.md, owner 2026-12-18); section headings use the heading token, which is JetBrains Mono. */
+.ww-shell h1,
+.ww-display {
+  font-family: var(--ww-font-display), var(--ww-script-fallback);
+  font-weight: 400;
+  font-synthesis: none;
+  letter-spacing: 0;
+  line-height: 1.15;
+}
+/* Code and tables scroll inside their own box, never the page. */
+.ww-shell pre,
+.ww-shell table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+}
+.ww-shell code { overflow-wrap: anywhere; }
+.ww-shell h2,
+.ww-shell h3 { font-family: var(--ww-font-heading), var(--ww-script-fallback); font-weight: 600; letter-spacing: 0; line-height: 1.25; }
+.ww-tagline { font-family: var(--ww-font-body), var(--ww-script-fallback); font-weight: 500; }
+.ww-shell h1 { font-size: var(--ww-display-size); margin: 0 0 0.5rem; }
+.ww-shell h2 { font-size: var(--ww-heading-size); margin: 2.5rem 0 0.75rem; }
+.ww-shell h3 { font-size: 1.125rem; margin: 1.5rem 0 0.5rem; }
+.ww-shell p { margin: 0 0 1rem; max-width: 65ch; }
+/* links: text colour with an accent underline (the accent marks links and the active state only); the focus ring is the text colour */
+.ww-shell a {
+  color: var(--ww-fg);
+  text-decoration: underline;
+  text-decoration-color: var(--ww-accent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+.ww-shell a:hover { text-decoration-thickness: 2px; }
+.ww-shell :focus-visible { outline: 3px solid var(--ww-focus); outline-offset: 2px; }
+
+.ww-wrap { flex: 1 1 auto; display: flex; flex-direction: column; width: 100%; max-width: 72rem; margin: 0 auto; padding: 0 1rem; }
+.ww-muted { color: var(--ww-dim); }
+.ww-label {
+  display: inline-block;
+  padding: 0.1rem 0.5rem;
+  border: 1px solid var(--ww-border-strong);
+  border-radius: var(--ww-radius-sm);
+  font: 500 var(--ww-fs-small)/1.4 var(--ww-font-body), var(--ww-script-fallback);
+  text-transform: lowercase;
+}
+
+/* Sticky header: a full-width bar that stays on screen while the page scrolls. On the home page it floats over the hero (night tokens) until the page scrolls past it. */
+.ww-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: var(--ww-bg);
+  color: var(--ww-fg);
+  /* no rule or shadow under the bar: it is the page's own colour, so nothing separates it from the site */
+  border-bottom: 0;
+  box-shadow: none;
+}
+.ww-header[data-home="1"] { position: fixed; left: 0; right: 0; }
+.ww-header--over {
+  opacity: 0;
+  transform: translateY(-100%);
+  pointer-events: none;
+}
+/* keyboard users tabbing into the hidden nav get it back */
+.ww-header--over:focus-within { opacity: 1; transform: none; pointer-events: auto; }
+.ww-header__inner {
+  display: flex;
+  align-items: center;
+  gap: var(--ww-space-2);
+  flex-wrap: wrap;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: var(--ww-space-1) 1rem;
+}
+.ww-header nav { display: flex; gap: 0 1.25rem; margin-left: auto; flex-wrap: wrap; align-items: center; }
+.ww-header nav a { display: inline-flex; align-items: center; min-height: 44px; }
+.ww-header__actions { display: flex; align-items: center; gap: var(--ww-space-1); }
+.ww-home-link { display: inline-flex; background: none !important; }
+/* The header wordmark is the brand's front door: big on a phone (28 px), bigger on a desktop (44 px). */
+.ww-wordmark-img { display: block; height: clamp(1.75rem, 1.1rem + 2.2vw, 2.75rem); width: auto; max-width: 100%; image-rendering: pixelated; }
+.ww-wordmark { margin: 1.5rem 0 0.5rem !important; }
+.ww-wordmark img { display: block; width: min(100%, calc(var(--ww-display-size) * 7.63)); height: auto; image-rendering: pixelated; }
+.ww-wordmark .ww-wordmark-day { display: none; }
+.ww-shell[data-theme="day"] .ww-wordmark .ww-wordmark-day { display: block; }
+.ww-shell[data-theme="day"] .ww-wordmark .ww-wordmark-night { display: none; }
+.ww-header nav a { font-size: var(--ww-fs-small); text-decoration-color: transparent; }
+.ww-header nav a:hover { text-decoration-color: var(--ww-border-strong); }
+.ww-header nav a[aria-current="page"] { text-decoration-color: var(--ww-accent); text-decoration-thickness: 2px; }
+.ww-skip {
+  position: absolute;
+  left: 0.5rem;
+  top: -4rem;
+  z-index: 10;
+  padding: 0.5rem 0.75rem;
+  background: var(--ww-surface);
+  color: var(--ww-fg);
+  border: 1px solid var(--ww-border-strong);
+  border-radius: var(--ww-radius-sm);
+}
+.ww-skip:focus { top: 0.5rem; }
+/* Footer: a full-width block with brand, explore, data and theme columns, one rule above it. */
+.ww-footer {
+  margin-top: var(--ww-space-6);
+  background: var(--ww-surface);
+  border-top: 1px solid var(--ww-border);
+}
+.ww-footer__inner {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--ww-space-4) var(--ww-space-4);
+  width: 100%;
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: var(--ww-space-4) 1rem var(--ww-space-5);
+}
+.ww-footer__logo { display: block; height: 2rem; width: auto; margin-bottom: var(--ww-space-1); image-rendering: pixelated; }
+.ww-footer__logo--day { display: none; }
+.ww-shell[data-theme="day"] .ww-footer__logo--day { display: block; }
+.ww-shell[data-theme="day"] .ww-footer__logo--night { display: none; }
+.ww-footer .ww-tagline { margin: 0; font-size: 1.25rem; }
+.ww-footer__head { margin: 0 0 var(--ww-space-1) !important; font: 500 var(--ww-fs-small)/1.4 var(--ww-font-body), var(--ww-script-fallback); text-transform: lowercase; color: var(--ww-dim); }
+.ww-footer__list { list-style: none; margin: 0; padding: 0; font-size: var(--ww-fs-small); }
+.ww-footer__list li { margin: 0; }
+.ww-footer__list a { display: inline-flex; align-items: center; min-height: 2rem; }
+@media (max-width: 40rem) {
+  .ww-footer__list a { min-height: 44px; }
+}
+.ww-footer__prefs { display: flex; flex-direction: column; align-items: flex-start; }
+@media (min-width: 40rem) {
+  .ww-footer__inner { grid-template-columns: repeat(2, 1fr); }
+}
+@media (min-width: 64rem) {
+  .ww-footer__inner { grid-template-columns: 1.4fr 1fr 1fr auto; }
+}
+
+/*
+ * Theme switch: sun left, moon right, a knob on the current theme. 44 px tall. The sun and moon are the condition glyphs
+ * (kit/ConditionGlyph), drawn in the text colour, so the switch takes the page's own colours in both themes; the chosen side is
+ * full text colour, the other the secondary text colour.
+ */
+.ww-switch {
+  position: relative;
+  display: inline-grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  width: 5.5rem;
+  height: 44px;
+  padding: 0;
+  background: var(--ww-surface);
+  color: var(--ww-dim);
+  border: 1px solid var(--ww-border-strong);
+  border-radius: var(--ww-radius-sm);
+  overflow: hidden;
+  cursor: pointer;
+}
+.ww-switch[data-theme-state="day"] .ww-switch__slot--day,
+.ww-switch[data-theme-state="night"] .ww-switch__slot--night { color: var(--ww-fg); }
+.ww-switch:hover { border-color: var(--ww-fg); }
+.ww-switch__slot { position: relative; z-index: 1; display: grid; place-items: center; height: 100%; }
+.ww-switch__knob {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 50%;
+  border: 1px solid var(--ww-fg);
+  border-radius: var(--ww-radius-sm);
+  background: color-mix(in srgb, var(--ww-fg) 10%, transparent);
+}
+.ww-switch[data-theme-state="night"] .ww-switch__knob { transform: translateX(100%); }
+
+.ww-tagline { font-size: 1.25rem; margin: 0 0 1rem; }
+.ww-main { flex: 1 1 auto; padding: 1.5rem 0 4rem; }
+.ww-main:focus { outline: none; }
+
+.ww-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr)); gap: 0.75rem; list-style: none; padding: 0; margin: 0; }
+.ww-card {
+  display: block;
+  padding: var(--ww-space-2);
+  background: var(--ww-surface);
+  border: 1px solid var(--ww-border);
+  border-radius: var(--ww-radius);
+  text-decoration: none !important;
+}
+.ww-card:hover { border-color: var(--ww-accent); }
+.ww-card strong, .ww-card span { display: block; }
+.ww-card strong { font-weight: 600; }
+.ww-card span { font-size: var(--ww-fs-small); }
+.ww-dl { display: grid; grid-template-columns: max-content 1fr; gap: 0.25rem 1.5rem; margin: 0 0 1.5rem; }
+.ww-dl dt { font-weight: 600; }
+.ww-dl dd { margin: 0; }
+
+.ww-marks { display: flex; flex-wrap: wrap; gap: 1.5rem; align-items: flex-end; }
+.ww-marks figure { margin: 0; }
+.ww-marks figcaption { font-size: var(--ww-fs-small); margin-top: 0.25rem; }
+.ww-marks img { display: block; image-rendering: pixelated; }
+
+.ww-icons { display: grid; grid-template-columns: repeat(auto-fill, minmax(5.5rem, 1fr)); gap: 0.75rem; list-style: none; padding: 0; margin: 0 0 1.5rem; }
+.ww-icons li { text-align: center; font-size: var(--ww-fs-small); word-break: break-word; }
+.ww-icons img { display: block; margin: 0 auto 0.25rem; width: 48px; height: 48px; image-rendering: pixelated; background: var(--ww-bg); }
+.ww-icons .ww-badge img { width: auto; height: 40px; max-width: 100%; }
+
+@media (max-width: 40rem) {
+  .ww-dl { grid-template-columns: 1fr; }
+  /* wordmark and switch on the first row, nav on its own row below */
+  .ww-header__actions { order: 2; margin-left: auto; }
+  .ww-header nav { order: 3; margin-left: 0; width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ww-shell * { transition: none !important; animation: none !important; }
+}
+
+/* Lander: the home page's first screen is the hero picture on the whole screen (the full visible width and height, no bars),
+   the logo in the middle. The picture covers the screen, so a window that is not 16:9 trims the picture's edges evenly.
+   The nav is hidden until the page scrolls. */
+.ww-lander {
+  position: relative;
+  box-sizing: border-box;
+  width: calc(100vw - var(--ww-sbw));
+  height: 100vh;
+  height: 100svh;
+  margin: 0 calc(50% - 50vw + var(--ww-sbw) / 2) var(--ww-space-4);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: var(--ww-charcoal);
+}
+.ww-main > .ww-lander:first-child { margin-top: -1.5rem; }
+.ww-lander__panel {
+  position: relative;
+  z-index: 1;
+  box-sizing: border-box;
+  width: min(calc(100% - 2 * var(--ww-space-2)), 40rem);
+  padding: var(--ww-space-3) var(--ww-space-4);
+  background: color-mix(in srgb, var(--ww-bg) 82%, transparent);
+  border: 1px solid var(--ww-border);
+  border-radius: var(--ww-radius);
+}
+.ww-lander .ww-wordmark { margin: 0 !important; }
+.ww-lander__tagline { margin: var(--ww-space-2) 0 0; text-align: center; text-transform: none; font: 500 var(--ww-fs-body)/1.4 var(--ww-font-body); color: var(--ww-dim); }
+.ww-lander .ww-wordmark img { width: 100%; max-width: 34rem; margin: 0 auto; }
+@media (max-width: 40rem) {
+  .ww-lander__panel { padding: var(--ww-space-1) var(--ww-space-2); }
+}
+#cities { scroll-margin-top: 5rem; }
+
+/* The city picker is a 4 by 4 grid on a desktop (16 cities), 2 columns on a tablet or phone, 1 on a very narrow screen. */
+.ww-grid--cities { grid-template-columns: 1fr; }
+.ww-grid--cities .ww-card { box-sizing: border-box; height: 100%; min-height: 5.25rem; }
+@media (min-width: 22rem) {
+  .ww-grid--cities { grid-template-columns: repeat(2, 1fr); }
+}
+@media (min-width: 52rem) {
+  .ww-grid--cities { grid-template-columns: repeat(4, 1fr); }
+}
+
+/*
+ * Scrollbar: thin and quiet. A transparent track and a neutral thumb at about a quarter of the text colour, a little stronger on hover, in both themes
+ * (the theme reaches <html> through WwShell). Chromium and Safari use the ::-webkit-scrollbar parts (8 px); Firefox gets scrollbar-width thin.
+ * --ww-sbw is the page scrollbar's width, so full-bleed sections size themselves to the visible width and never run under it.
+ */
+:root { --ww-sbw: 0px; --ww-scroll-thumb: color-mix(in srgb, var(--ww-fg) 25%, transparent); --ww-scroll-thumb-hover: color-mix(in srgb, var(--ww-fg) 42%, transparent); }
+@supports selector(::-webkit-scrollbar) {
+  :root { --ww-sbw: 8px; }
+  ::-webkit-scrollbar { width: 8px; height: 8px; background: transparent; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--ww-scroll-thumb); border-radius: 4px; min-height: 2.5rem; min-width: 2.5rem; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--ww-scroll-thumb-hover); }
+  ::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
+  ::-webkit-scrollbar-corner { background: transparent; }
+}
+@supports not selector(::-webkit-scrollbar) {
+  * { scrollbar-width: thin; scrollbar-color: var(--ww-scroll-thumb) transparent; }
+}
+
+/* Shared by the data cards, pickers and settings: a small dim note line, and a select that matches the inputs. */
+.ww-cardnote { font-size: var(--ww-fs-small); color: var(--ww-dim); margin: var(--ww-space-1) 0 0; }
+.ww-select {
+  min-height: 44px;
+  max-width: 100%;
+  padding: 0 var(--ww-space-1);
+  border: 1px solid var(--ww-border-strong);
+  border-radius: var(--ww-radius-sm);
+  background: var(--ww-surface);
+  color: var(--ww-fg);
+  font: inherit;
+}

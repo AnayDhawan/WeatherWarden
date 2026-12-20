@@ -1,0 +1,31 @@
+# weatherwarden city config. TODO fields are decided in W1. Scene fields are proposals.
+slug: stockholm
+name: Stockholm
+country: Sweden
+country_code: SE
+wave: 3
+timezone: Europe/Stockholm
+ward_unit: TODO  # official wards, boroughs, planning areas or neighborhoods; decided in W1
+languages: [sv, en]  # [PROPOSED] content languages, not yet used
+geo:
+  lat: 59.32938  # Open-Meteo geocoding (GeoNames), checked 2026-11-26, see docs/DATA_SOURCES.md
+  lon: 18.06871
+  elevation_m: 17  # GeoNames point elevation via Open-Meteo geocoding
+  elevation_dem_m: 24  # Open-Meteo elevation API (DEM), cross-check
+default_units: metric  # metric = degC, km/h; us = degF, mph
+station_radius_km: 25  # [PROPOSED] station search radius for obs aggregation
+theme:
+  scene_seed: 15
+  tint: null
+  hazard_emphasis: cold season
+scene:
+  status: proposed
+  terrain: islands and water, old town, long winters
+  landmarks:
+    - Gamla Stan rooftops
+    - City Hall tower
+  wind_thresholds: null
+temperature_sources:
+  local: []    # TODO: reliable local sources for this city
+  global: []   # TODO: standard global sources
+  blend: mean  # TODO: method not final

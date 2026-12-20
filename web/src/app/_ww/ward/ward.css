@@ -1,0 +1,13 @@
+/* Ward page: the ward name, the city scene in a shorter frame, honesty strip, identity and numbers side by side at 1024 and up. */
+.ww-wardhead { margin: var(--ww-space-2) 0 var(--ww-space-2); }
+.ww-shell .ww-wardhead h1 { font-size: var(--ww-display-size); line-height: 1.05; margin: 0; }
+.ww-honesty p { margin: 0 0 var(--ww-space-1); }
+.ww-wardcols { display: grid; grid-template-columns: 1fr; gap: var(--ww-space-3); margin: var(--ww-space-3) 0; }
+@media (min-width: 64rem) {
+  .ww-wardcols { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+}
+.ww-wardid { display: flex; flex-direction: column; gap: var(--ww-space-1); }
+.ww-shell .ww-wardid__name { font-size: var(--ww-heading-size); margin: 0; }
+.ww-wardid__chips { display: flex; flex-wrap: wrap; gap: var(--ww-space-1); list-style: none; padding: 0; margin: 0; }
+.ww-wardnums { display: flex; flex-wrap: wrap; gap: var(--ww-space-3); }
+.ww-wardnums .ww-stat__num { font-size: 2.5rem; }

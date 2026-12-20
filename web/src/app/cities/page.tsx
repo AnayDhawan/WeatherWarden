@@ -1,0 +1,41 @@
+import { loadCities } from "@/lib/ww/config";
+import { tempKind } from "@/lib/ww/cityView";
+import { loadCityData } from "@/lib/ww/snapshots";
+import Breadcrumb from "../_ww/kit/Breadcrumb";
+import CopySlot from "../_ww/kit/CopySlot";
+import PageHeader from "../_ww/kit/PageHeader";
+import CityDirectory, { type CityItem } from "../_ww/picker/CityDirectory";
+
+export const metadata = {
+  title: "Cities | WeatherWarden",
+};
+
+export default async function CitiesPage() {
+  const cities = loadCities();
+  const items: CityItem[] = [];
+  for (const c of cities) {
+    const d = await loadCityData(c.slug);
+    items.push({
+      slug: c.slug,
+      name: c.name,
+      country: c.country,
+      wave: c.wave,
+      tz: c.timezone,
+      lat: c.geo.lat,
+      lon: c.geo.lon,
+      units: c.default_units,
+      temp: d.status === "ok" ? { c: d.snapshot.now.tempC, date: d.snapshot.asOf, state: tempKind(d.snapshot) } : null,
+    });
+  }
+  return (
+    <>
+      <PageHeader
+        title="Cities"
+        breadcrumb={<Breadcrumb items={[{ label: "home", href: "/" }, { label: "cities" }]} />}
+        chips={[`${cities.length} cities`, "sample data"]}
+        lede={<CopySlot id="cities.lede" />}
+      />
+      <CityDirectory cities={items} />
+    </>
+  );
+}

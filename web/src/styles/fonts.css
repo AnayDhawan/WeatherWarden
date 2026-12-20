@@ -1,0 +1,54 @@
+/*
+ * weatherwarden fonts, self-hosted. Based on brand/guidelines/fonts.css: URLs point at /fonts/
+ * (copied by scripts/sync.mjs), WOFF2 only.
+ *
+ * Plain @font-face on purpose: next/font/local cannot carry size-adjust, and next/font/google
+ * would fetch from Google.
+ *
+ * Jersey 10 sets small for its em. size-adjust 130.6% makes nominal sizes match the style guide.
+ * Do not remove it.
+ */
+@font-face {
+  font-family: "Jersey 10";
+  src: url("/fonts/jersey-10/Jersey10-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  size-adjust: 130.6%;
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("/fonts/jetbrains-mono/JetBrainsMono-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("/fonts/jetbrains-mono/JetBrainsMono-Medium.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("/fonts/jetbrains-mono/JetBrainsMono-SemiBold.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("/fonts/jetbrains-mono/JetBrainsMono-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+/*
+ * Neither font covers Devanagari, Kannada or Arabic. System fonts only, no font files added.
+ * TODO: pick a self-hosted fallback font for these scripts.
+ */
+:root {
+  --ww-script-fallback: "Nirmala UI", "Noto Sans Devanagari", "Noto Sans Kannada", "Noto Sans Arabic", system-ui, sans-serif;
+}

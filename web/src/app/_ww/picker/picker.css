@@ -1,0 +1,13 @@
+/* City and ward pickers: search toolbar, city cards with a small sky strip, empty state. */
+.ww-toolbar { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--ww-space-2); margin: 0 0 var(--ww-space-1); }
+.ww-toolbar .ww-field__input { min-height: 44px; box-sizing: border-box; }
+.ww-citycard { display: flex !important; flex-direction: column; gap: 0.25rem; }
+.ww-citycard__time { min-height: 1.4em; font-size: var(--ww-fs-small); color: var(--ww-dim); }
+.ww-citycard__data { display: flex !important; flex-wrap: wrap; align-items: center; gap: var(--ww-space-1); font-size: var(--ww-fs-small); }
+.ww-empty { padding: var(--ww-space-3); background: var(--ww-surface); border: 1px dashed var(--ww-border-strong); border-radius: var(--ww-radius); }
+.ww-empty p { margin: 0 0 var(--ww-space-1); }
+/* .ww-card makes every span a block; the state badge keeps its own inline layout */
+.ww-citycard .ww-state { display: inline-flex !important; }
+.ww-citycard .ww-state span { display: inline !important; }
+/* wards: two columns on a phone (24 Mumbai wards in one column was a 2,000 px scroll), more as the page widens */
+.ww-grid--wards { grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.5rem), 1fr)); }

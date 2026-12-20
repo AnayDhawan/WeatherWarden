@@ -1,0 +1,32 @@
+# weatherwarden city config. TODO fields are decided in W1. Scene fields are proposals.
+slug: nairobi
+name: Nairobi
+country: Kenya
+country_code: KE
+wave: 2
+timezone: Africa/Nairobi
+ward_unit: TODO  # official wards, boroughs, planning areas or neighborhoods; decided in W1
+languages: [en, sw]  # [PROPOSED] content languages, not yet used
+geo:
+  lat: -1.28333  # Open-Meteo geocoding (GeoNames), checked 2026-11-26, see docs/DATA_SOURCES.md
+  lon: 36.81667
+  elevation_m: 1684  # GeoNames point elevation via Open-Meteo geocoding
+  elevation_dem_m: 1677  # Open-Meteo elevation API (DEM), cross-check
+default_units: metric  # metric = degC, km/h; us = degF, mph
+station_radius_km: 25  # [PROPOSED] station search radius for obs aggregation
+theme:
+  scene_seed: 11
+  tint: null
+  hazard_emphasis: null
+scene:
+  status: proposed
+  terrain: highland savanna beside a skyline
+  landmarks:
+    - KICC tower
+    - acacia trees
+    - giraffes
+  wind_thresholds: null
+temperature_sources:
+  local: []    # TODO: reliable local sources for this city
+  global: []   # TODO: standard global sources
+  blend: mean  # TODO: method not final

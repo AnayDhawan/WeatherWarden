@@ -1,0 +1,25 @@
+{
+  "id": "uk-daqi/uk-air",
+  "standard": "UK Daily Air Quality Index (Defra UK-AIR), index 1 to 10",
+  "source": {
+    "url": "https://uk-air.defra.gov.uk/air-pollution/daqi?view=more-info",
+    "licence": "Open Government Licence v3.0, Crown copyright",
+    "note": "Page states UK-AIR is being replaced by new services in 2026; re-check the thresholds when the DAQI moves.",
+    "checked": "2026-11-26"
+  },
+  "bands": [
+    { "name": "Low", "indices": [1, 3] },
+    { "name": "Moderate", "indices": [4, 6] },
+    { "name": "High", "indices": [7, 9] },
+    { "name": "Very High", "indices": [10, 10] }
+  ],
+  "unit": "ug/m3",
+  "pollutants": {
+    "o3": { "averaging": "running 8h mean", "lower": [0, 34, 67, 101, 121, 141, 161, 188, 214, 241] },
+    "no2": { "averaging": "1h mean", "lower": [0, 68, 135, 201, 268, 335, 401, 468, 535, 601] },
+    "so2": { "averaging": "15 min mean", "lower": [0, 89, 178, 267, 355, 444, 533, 711, 888, 1065] },
+    "pm25": { "averaging": "24h mean (running for the current day)", "lower": [0, 12, 24, 36, 42, 48, 54, 59, 65, 71] },
+    "pm10": { "averaging": "24h mean (running for the current day)", "lower": [0, 17, 34, 51, 59, 67, 76, 84, 92, 101] }
+  },
+  "rule": "Index = worst pollutant index. 'lower' holds the lowest whole-number concentration of index 1..10."
+}

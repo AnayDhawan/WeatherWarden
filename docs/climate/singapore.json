@@ -1,0 +1,73 @@
+{
+ "slug": "singapore",
+ "source": "Open-Meteo archive API (ERA5 reanalysis), weather data by Open-Meteo.com, CC BY 4.0",
+ "endpoint": "https://archive-api.open-meteo.com/v1/archive",
+ "period": "1991-01-01..2020-12-31",
+ "years": 30,
+ "retrieved": "2026-11-26",
+ "lat": 1.28967,
+ "lon": 103.85007,
+ "tz": "Asia/Singapore",
+ "monthly": [
+  {
+   "month": 1,
+   "tMeanC": 25.9,
+   "precipMm": 194
+  },
+  {
+   "month": 2,
+   "tMeanC": 26.4,
+   "precipMm": 139
+  },
+  {
+   "month": 3,
+   "tMeanC": 26.9,
+   "precipMm": 204
+  },
+  {
+   "month": 4,
+   "tMeanC": 27.2,
+   "precipMm": 245
+  },
+  {
+   "month": 5,
+   "tMeanC": 27.5,
+   "precipMm": 220
+  },
+  {
+   "month": 6,
+   "tMeanC": 27.5,
+   "precipMm": 183
+  },
+  {
+   "month": 7,
+   "tMeanC": 27.2,
+   "precipMm": 160
+  },
+  {
+   "month": 8,
+   "tMeanC": 27.1,
+   "precipMm": 164
+  },
+  {
+   "month": 9,
+   "tMeanC": 27.1,
+   "precipMm": 169
+  },
+  {
+   "month": 10,
+   "tMeanC": 26.9,
+   "precipMm": 234
+  },
+  {
+   "month": 11,
+   "tMeanC": 26.4,
+   "precipMm": 327
+  },
+  {
+   "month": 12,
+   "tMeanC": 26.1,
+   "precipMm": 310
+  }
+ ]
+}

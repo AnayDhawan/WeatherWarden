@@ -1,0 +1,7 @@
+{
+  "url": "https://api.open-meteo.com/v1/forecast?latitude=52.52437&longitude=13.41053&elevation=74&hourly=temperature_2m&models=ecmwf_ifs025%2Cgfs_seamless%2Cicon_seamless%2Cmeteofrance_seamless%2Cukmo_seamless%2Cjma_seamless%2Cgem_seamless%2Cmetno_seamless&past_hours=24&forecast_hours=72&timeformat=unixtime&timezone=Europe%2FBerlin",
+  "fetchedAt": "2026-11-26T14:15:34.054Z",
+  "kind": "recorded",
+  "status": 200,
+  "contentType": "application/json; charset=utf-8"
+}

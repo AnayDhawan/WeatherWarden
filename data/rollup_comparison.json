@@ -1,0 +1,276 @@
+{
+  "published_rollup": "unweighted",
+  "why": "A ward's score is the mean of its cells' HVI, one vote per 1 km cell. Each cell is an equal-area unit, the score describes a typical cell rather than a typical resident, and population already enters the score through pop_density_km2, so weighting cells by population as well would count it twice.",
+  "method": "The same cell HVI values are rolled up three ways: unweighted mean, mean weighted by pop_density_km2 times cell area, and mean weighted by cell area. Ranks use 1 for the most vulnerable and ties share the lower rank.",
+  "does_not_say": "Which roll-up is right. That is a methods question. This file shows how much the order depends on the choice, and the published ranking is unchanged by it.",
+  "caveat": "Population weighting counts density twice, because density is already one of the five scored indicators, so its ranking is an upper bound on how far the roll-up can move the order.",
+  "fewest_cells": {
+    "ward_id": "C",
+    "n_cells": 2,
+    "rank_published": 1
+  },
+  "most_cells": {
+    "ward_id": "R/C",
+    "n_cells": 61
+  },
+  "population_weight_fallback_wards": [],
+  "comparisons_with_published": {
+    "population": {
+      "kendall_tau": 0.8551,
+      "wards_with_different_rank": 22,
+      "wards": 24,
+      "largest_rank_shift": 4,
+      "largest_shift_ward": "A"
+    },
+    "area": {
+      "kendall_tau": 0.9638,
+      "wards_with_different_rank": 9,
+      "wards": 24,
+      "largest_rank_shift": 2,
+      "largest_shift_ward": "B"
+    }
+  },
+  "per_ward": [
+    {
+      "ward_id": "C",
+      "n_cells": 2,
+      "hvi_unweighted": 82.61,
+      "rank_unweighted": 1,
+      "hvi_population": 82.81,
+      "rank_population": 2,
+      "hvi_area": 83.11,
+      "rank_area": 1
+    },
+    {
+      "ward_id": "L",
+      "n_cells": 16,
+      "hvi_unweighted": 72.03,
+      "rank_unweighted": 2,
+      "hvi_population": 74.27,
+      "rank_population": 3,
+      "hvi_area": 73.57,
+      "rank_area": 3
+    },
+    {
+      "ward_id": "G/N",
+      "n_cells": 9,
+      "hvi_unweighted": 71.22,
+      "rank_unweighted": 3,
+      "hvi_population": 73.29,
+      "rank_population": 4,
+      "hvi_area": 72.48,
+      "rank_area": 4
+    },
+    {
+      "ward_id": "B",
+      "n_cells": 4,
+      "hvi_unweighted": 70.54,
+      "rank_unweighted": 4,
+      "hvi_population": 84.18,
+      "rank_population": 1,
+      "hvi_area": 81.93,
+      "rank_area": 2
+    },
+    {
+      "ward_id": "E",
+      "n_cells": 7,
+      "hvi_unweighted": 69.54,
+      "rank_unweighted": 5,
+      "hvi_population": 69.13,
+      "rank_population": 7,
+      "hvi_area": 68.83,
+      "rank_area": 5
+    },
+    {
+      "ward_id": "F/S",
+      "n_cells": 12,
+      "hvi_unweighted": 68.88,
+      "rank_unweighted": 6,
+      "hvi_population": 71.19,
+      "rank_population": 5,
+      "hvi_area": 68.71,
+      "rank_area": 6
+    },
+    {
+      "ward_id": "H/E",
+      "n_cells": 13,
+      "hvi_unweighted": 66.87,
+      "rank_unweighted": 7,
+      "hvi_population": 69.13,
+      "rank_population": 8,
+      "hvi_area": 67.18,
+      "rank_area": 7
+    },
+    {
+      "ward_id": "K/E",
+      "n_cells": 24,
+      "hvi_unweighted": 65.75,
+      "rank_unweighted": 8,
+      "hvi_population": 69.21,
+      "rank_population": 6,
+      "hvi_area": 66.21,
+      "rank_area": 8
+    },
+    {
+      "ward_id": "M/W",
+      "n_cells": 18,
+      "hvi_unweighted": 63.43,
+      "rank_unweighted": 9,
+      "hvi_population": 64.91,
+      "rank_population": 11,
+      "hvi_area": 63.64,
+      "rank_area": 10
+    },
+    {
+      "ward_id": "H/W",
+      "n_cells": 14,
+      "hvi_unweighted": 63.24,
+      "rank_unweighted": 10,
+      "hvi_population": 65.19,
+      "rank_population": 10,
+      "hvi_area": 64.11,
+      "rank_area": 9
+    },
+    {
+      "ward_id": "G/S",
+      "n_cells": 15,
+      "hvi_unweighted": 61.17,
+      "rank_unweighted": 11,
+      "hvi_population": 64.1,
+      "rank_population": 13,
+      "hvi_area": 62.78,
+      "rank_area": 11
+    },
+    {
+      "ward_id": "F/N",
+      "n_cells": 13,
+      "hvi_unweighted": 58.44,
+      "rank_unweighted": 12,
+      "hvi_population": 61.94,
+      "rank_population": 14,
+      "hvi_area": 61.23,
+      "rank_area": 12
+    },
+    {
+      "ward_id": "A",
+      "n_cells": 20,
+      "hvi_unweighted": 57.55,
+      "rank_unweighted": 13,
+      "hvi_population": 66.1,
+      "rank_population": 9,
+      "hvi_area": 59.77,
+      "rank_area": 14
+    },
+    {
+      "ward_id": "D",
+      "n_cells": 12,
+      "hvi_unweighted": 55.79,
+      "rank_unweighted": 14,
+      "hvi_population": 64.23,
+      "rank_population": 12,
+      "hvi_area": 60.47,
+      "rank_area": 13
+    },
+    {
+      "ward_id": "K/W",
+      "n_cells": 32,
+      "hvi_unweighted": 50.93,
+      "rank_unweighted": 15,
+      "hvi_population": 56.79,
+      "rank_population": 16,
+      "hvi_area": 53.85,
+      "rank_area": 15
+    },
+    {
+      "ward_id": "R/S",
+      "n_cells": 17,
+      "hvi_unweighted": 46.15,
+      "rank_unweighted": 16,
+      "hvi_population": 57.33,
+      "rank_population": 15,
+      "hvi_area": 46.01,
+      "rank_area": 17
+    },
+    {
+      "ward_id": "M/E",
+      "n_cells": 42,
+      "hvi_unweighted": 45.3,
+      "rank_unweighted": 17,
+      "hvi_population": 53.88,
+      "rank_population": 19,
+      "hvi_area": 47.49,
+      "rank_area": 16
+    },
+    {
+      "ward_id": "S",
+      "n_cells": 30,
+      "hvi_unweighted": 41.95,
+      "rank_unweighted": 18,
+      "hvi_population": 51.5,
+      "rank_population": 20,
+      "hvi_area": 44.06,
+      "rank_area": 18
+    },
+    {
+      "ward_id": "N",
+      "n_cells": 29,
+      "hvi_unweighted": 41.8,
+      "rank_unweighted": 19,
+      "hvi_population": 56.17,
+      "rank_population": 17,
+      "hvi_area": 43.08,
+      "rank_area": 19
+    },
+    {
+      "ward_id": "P/S",
+      "n_cells": 24,
+      "hvi_unweighted": 40.67,
+      "rank_unweighted": 20,
+      "hvi_population": 50.64,
+      "rank_population": 21,
+      "hvi_area": 39.95,
+      "rank_area": 20
+    },
+    {
+      "ward_id": "P/N",
+      "n_cells": 53,
+      "hvi_unweighted": 38.15,
+      "rank_unweighted": 21,
+      "hvi_population": 54.01,
+      "rank_population": 18,
+      "hvi_area": 38.13,
+      "rank_area": 21
+    },
+    {
+      "ward_id": "R/N",
+      "n_cells": 19,
+      "hvi_unweighted": 30.36,
+      "rank_unweighted": 22,
+      "hvi_population": 49.2,
+      "rank_population": 22,
+      "hvi_area": 37.19,
+      "rank_area": 22
+    },
+    {
+      "ward_id": "R/C",
+      "n_cells": 61,
+      "hvi_unweighted": 27.72,
+      "rank_unweighted": 23,
+      "hvi_population": 46.86,
+      "rank_population": 24,
+      "hvi_area": 28.37,
+      "rank_area": 23
+    },
+    {
+      "ward_id": "T",
+      "n_cells": 55,
+      "hvi_unweighted": 27.67,
+      "rank_unweighted": 24,
+      "hvi_population": 47.6,
+      "rank_population": 23,
+      "hvi_area": 27.38,
+      "rank_area": 24
+    }
+  ],
+  "unweighted_matches_published_ranks": true
+}

@@ -1,0 +1,43 @@
+# Reference stations for new-york-city (BUILD_PLAN P2-01). One entry per station a temperature adapter may read.
+# type: airport | urban | rural | unclassified. "airport" is set only where the official name or a matching airport station record says so (aviationweather.gov lists EDDB = Berlin/Brandenburg Intl).
+# Everything else is "unclassified" until a human reviews it ([HUMAN]); no type is guessed.
+# Airport vs urban-core bias is NOT asserted here: the harness (P4) measures it per station and writes it to web/generated/accuracy.
+# elev_m is null where the official feed does not publish station height; the lapse-rate adjustment then reports "station elevation unknown".
+city: new-york-city
+stations:
+  - id: "KNYC"
+    source: nws
+    name: "New York City, Central Park"
+    type: unclassified
+    lat: 40.78333
+    lon: -73.96667
+    elev_m: 46.9
+    checked: 2026-11-26
+    from: https://api.weather.gov/stations/KNYC
+  - id: "KLGA"
+    source: nws
+    name: "New York, La Guardia Airport"
+    type: airport
+    lat: 40.77917
+    lon: -73.88
+    elev_m: 6.1
+    checked: 2026-11-26
+    from: https://api.weather.gov/stations/KLGA
+  - id: "KJFK"
+    source: nws
+    name: "New York, Kennedy International Airport"
+    type: airport
+    lat: 40.63915
+    lon: -73.76393
+    elev_m: 3.0
+    checked: 2026-11-26
+    from: https://api.weather.gov/stations/KJFK
+  - id: "KEWR"
+    source: nws
+    name: "Newark, Newark International Airport"
+    type: airport
+    lat: 40.6825
+    lon: -74.16944
+    elev_m: 4.9
+    checked: 2026-11-26
+    from: https://api.weather.gov/stations/KEWR

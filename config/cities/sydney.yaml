@@ -1,0 +1,31 @@
+# weatherwarden city config. TODO fields are decided in W1. Scene fields are proposals.
+slug: sydney
+name: Sydney
+country: Australia
+country_code: AU
+wave: 4
+timezone: Australia/Sydney
+ward_unit: TODO  # official wards, boroughs, planning areas or neighborhoods; decided in W1
+languages: [en]  # [PROPOSED] content languages, not yet used
+geo:
+  lat: -33.86785  # Open-Meteo geocoding (GeoNames), checked 2026-11-26, see docs/DATA_SOURCES.md
+  lon: 151.20732
+  elevation_m: 58  # GeoNames point elevation via Open-Meteo geocoding
+  elevation_dem_m: 51  # Open-Meteo elevation API (DEM), cross-check
+default_units: metric  # metric = degC, km/h; us = degF, mph
+station_radius_km: 30  # [PROPOSED] station search radius for obs aggregation
+theme:
+  scene_seed: 12
+  tint: null
+  hazard_emphasis: null
+scene:
+  status: proposed
+  terrain: harbour and headlands
+  landmarks:
+    - Opera House
+    - Harbour Bridge
+  wind_thresholds: null
+temperature_sources:
+  local: []    # TODO: reliable local sources for this city
+  global: []   # TODO: standard global sources
+  blend: mean  # TODO: method not final

@@ -1,0 +1,31 @@
+# weatherwarden city config. TODO fields are decided in W1. Scene fields are proposals.
+slug: rio-de-janeiro
+name: Rio de Janeiro
+country: Brazil
+country_code: BR
+wave: 4  # [PROPOSED] added 2026-11-28 with the 16-city roster; owner to confirm the wave
+timezone: America/Sao_Paulo
+ward_unit: TODO  # official wards, boroughs, planning areas or neighborhoods; decided in W1
+languages: [pt, en]  # [PROPOSED] content languages, not yet used
+geo:
+  lat: -22.90642  # Open-Meteo geocoding (GeoNames), checked 2026-11-28, see docs/DATA_SOURCES.md
+  lon: -43.18223
+  elevation_m: 12  # GeoNames point elevation via Open-Meteo geocoding
+  # elevation_dem_m: TODO, Open-Meteo elevation API (DEM) cross-check not run on 2026-11-28 (API not reachable from that session)
+default_units: metric  # metric = degC, km/h; us = degF, mph
+station_radius_km: 30  # [PROPOSED] station search radius for obs aggregation
+theme:
+  scene_seed: 14
+  tint: null
+  hazard_emphasis: null
+scene:
+  status: proposed
+  terrain: bay city under granite peaks
+  landmarks:
+    - Christ the Redeemer
+    - Guanabara Bay
+  wind_thresholds: null
+temperature_sources:
+  local: []    # TODO: reliable local sources for this city
+  global: []   # TODO: standard global sources
+  blend: mean  # TODO: method not final

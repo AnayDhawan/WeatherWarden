@@ -1,0 +1,460 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  /* brand hues (exact OKLCH conversions of DESIGN.md's #0EA5B3 / #22C55E) */
+  --brand-teal: oklch(66% 0.111 206);
+  --brand-emerald: oklch(72.3% 0.192 150);
+  /* fixed reference ink from DESIGN.md's #111827, used where a theme-independent
+     "not pure black" charcoal is wanted (e.g. the wordmark) */
+  --ink: oklch(21% 0.032 265);
+
+  /* neutrals tinted toward the brand teal hue (206deg), chroma 0.004-0.014 , 
+     shadcn's init writes its own achromatic Neutral preset for these same
+     variable names; overridden here so the brand tint (and the "never pure
+     #fff" rule) survives shadcn component styling. */
+  --surface: oklch(99.3% 0.004 206);
+  --surface-hover: oklch(96% 0.008 206);
+  --border: oklch(89% 0.009 206);
+  --muted: oklch(94.5% 0.007 206);
+  --muted-foreground: oklch(45% 0.012 206);
+  --ring: oklch(66% 0.111 206);
+  --background: oklch(98.3% 0.006 206);
+  --foreground: oklch(23% 0.014 206);
+  --card: oklch(99.3% 0.004 206);
+  --card-foreground: oklch(23% 0.014 206);
+  --popover: oklch(99.3% 0.004 206);
+  --popover-foreground: oklch(23% 0.014 206);
+  --primary: oklch(66% 0.111 206);
+  --primary-foreground: oklch(99% 0.004 206);
+  --secondary: oklch(94.5% 0.007 206);
+  --secondary-foreground: oklch(23% 0.014 206);
+  --accent: oklch(94.5% 0.007 206);
+  --accent-foreground: oklch(23% 0.014 206);
+  --destructive: oklch(0.577 0.245 27.325);
+  --input: oklch(89% 0.009 206);
+  --chart-1: oklch(0.87 0 0);
+  --chart-2: oklch(0.556 0 0);
+  --chart-3: oklch(0.439 0 0);
+  --chart-4: oklch(0.371 0 0);
+  --chart-5: oklch(0.269 0 0);
+  --radius: 0.625rem;
+  --sidebar: oklch(0.985 0 0);
+  --sidebar-foreground: oklch(0.145 0 0);
+  --sidebar-primary: oklch(0.205 0 0);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.97 0 0);
+  --sidebar-accent-foreground: oklch(0.205 0 0);
+  --sidebar-border: oklch(0.922 0 0);
+  --sidebar-ring: oklch(0.708 0 0);
+}
+
+.dark {
+  --background: oklch(16% 0.014 206);
+  --foreground: oklch(93% 0.007 206);
+  --surface: oklch(20% 0.014 206);
+  --surface-hover: oklch(25% 0.014 206);
+  --border: oklch(31% 0.014 206);
+  --muted: oklch(23% 0.012 206);
+  --muted-foreground: oklch(64% 0.011 206);
+  /* lightened brand hues for contrast on dark backgrounds, same hue/chroma family */
+  --brand-teal: oklch(74% 0.115 206);
+  --brand-emerald: oklch(78% 0.18 150);
+  --ring: oklch(74% 0.115 206);
+  --card: oklch(20% 0.014 206);
+  --card-foreground: oklch(93% 0.007 206);
+  --popover: oklch(20% 0.014 206);
+  --popover-foreground: oklch(93% 0.007 206);
+  --primary: oklch(74% 0.115 206);
+  --primary-foreground: oklch(16% 0.014 206);
+  --secondary: oklch(23% 0.012 206);
+  --secondary-foreground: oklch(93% 0.007 206);
+  --accent: oklch(23% 0.012 206);
+  --accent-foreground: oklch(93% 0.007 206);
+  --destructive: oklch(0.704 0.191 22.216);
+  --input: oklch(31% 0.014 206);
+  --chart-1: oklch(0.87 0 0);
+  --chart-2: oklch(0.556 0 0);
+  --chart-3: oklch(0.439 0 0);
+  --chart-4: oklch(0.371 0 0);
+  --chart-5: oklch(0.269 0 0);
+  --sidebar: oklch(0.205 0 0);
+  --sidebar-foreground: oklch(0.985 0 0);
+  --sidebar-primary: oklch(0.488 0.243 264.376);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.269 0 0);
+  --sidebar-accent-foreground: oklch(0.985 0 0);
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-ring: oklch(0.556 0 0);
+}
+
+/* interaction states derived by mixing, not hand-picked shades, so light/dark
+   both inherit correctly from the themed base var above */
+:root,
+.dark {
+  --brand-teal-hover: color-mix(in oklab, var(--brand-teal) 85%, black);
+  --brand-teal-active: color-mix(in oklab, var(--brand-teal) 72%, black);
+  --brand-emerald-hover: color-mix(in oklab, var(--brand-emerald) 85%, black);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-surface-hover: var(--surface-hover);
+  --color-border: var(--border);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-brand-teal: var(--brand-teal);
+  --color-brand-teal-hover: var(--brand-teal-hover);
+  --color-brand-teal-active: var(--brand-teal-active);
+  --color-brand-emerald: var(--brand-emerald);
+  --color-brand-emerald-hover: var(--brand-emerald-hover);
+  --color-ink: var(--ink);
+  --color-ring: var(--ring);
+  --font-sans: var(--ww-font-body);
+  --font-mono: var(--ww-font-body);
+  --font-heading: var(--ww-font-heading);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-input: var(--input);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+/* Layers and sheet motion as named tokens (z-header, z-map-chrome, z-overlay,
+   duration-sheet, ease-sheet) so no component carries a bare stacking number.
+   Leaflet's own panes run 400 to 700, which is why map chrome starts at 1000
+   and dialogs sit above it. Plain values, so not part of the inline block. */
+@theme {
+  --z-index-header: 50;
+  --z-index-map-chrome: 1000;
+  --z-index-overlay: 2000;
+  --transition-duration-sheet: 280ms;
+  --ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+/* Safe-area insets. layout.tsx sets viewport-fit=cover, so the page runs under
+   a phone's notch, status bar, rounded corners and home indicator, and anything
+   fixed, sticky or pinned to an edge has to keep clear of them itself. Each
+   inset is 0 on a desktop and on most phones, so none of these utilities moves
+   a pixel there.
+
+   Two shapes, chosen by what the element is:
+   - pt-safe, pb-safe, pl-safe, pr-safe ADD the inset as padding, for a surface
+     that should paint under the inset (the header, a sheet, the footer) while
+     its content stays clear.
+   - px-safe-N, left-safe-N, right-safe-N take the LARGER of the spacing step N
+     (the gutter or offset the element already had) and the inset, for content
+     and floating controls: with a 0 inset they equal the old px-N or left-N.
+
+   Insets belong to one layer each: the dashboard shell pads the bottom, so its
+   map chrome does not add the inset a second time. */
+:root {
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+}
+
+@utility pt-safe {
+  padding-top: var(--safe-top);
+}
+@utility pb-safe {
+  padding-bottom: var(--safe-bottom);
+}
+@utility pl-safe {
+  padding-left: var(--safe-left);
+}
+@utility pr-safe {
+  padding-right: var(--safe-right);
+}
+@utility px-safe-* {
+  padding-left: max(--spacing(--value(integer)), var(--safe-left));
+  padding-right: max(--spacing(--value(integer)), var(--safe-right));
+}
+@utility left-safe-* {
+  left: max(--spacing(--value(integer)), var(--safe-left));
+}
+@utility right-safe-* {
+  right: max(--spacing(--value(integer)), var(--safe-right));
+}
+
+body {
+  font-family: var(--ww-font-body), var(--ww-script-fallback);
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+/* Section eyebrow label, used above a page section's heading.
+   12 px below md, 11 px from md up (a phone's floor for text). */
+.kicker {
+  font-family: var(--ww-font-body), var(--ww-script-fallback);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+@media (min-width: 48rem) {
+  .kicker {
+    font-size: 0.6875rem;
+  }
+}
+
+@page {
+  margin: 12mm;
+}
+
+@media print {
+  body { background: white !important; color: black !important; }
+  header, .leaflet-container, .dashboard-map { display: none !important; }
+  main, main > aside { display: block !important; width: 100% !important; border: 0 !important; }
+  [data-slot="dialog-portal"], [data-slot="dialog-content"], .ward-scroll { display: block !important; position: static !important; transform: none !important; translate: none !important; max-height: none !important; overflow: visible !important; width: 100% !important; max-width: none !important; box-shadow: none !important; border: 0 !important; }
+  /* One copy of the brief (issue #269). When the sidebar is in the DOM it holds the
+     brief whatever the screen width was. The ward dialog can be open as well,
+     because matchMedia reads the page width while printing, which is below md for
+     A4 with these margins, so it flips the dashboard into dialog mode mid-print.
+     Printing both gave two copies; relying on either alone lost most of the text.
+     Fullscreen has no sidebar, so there the dialog is the one that prints. */
+  body:has(main > aside .ward-scroll) :is([data-slot="dialog-content"], [data-slot="dialog-overlay"]) { display: none !important; }
+  .ward-static-map { display: flex !important; align-items: center; gap: 1rem; margin: 1rem; color: black; }
+  .ward-static-map svg { width: 6rem; height: 6rem; }
+  .ward-static-map figcaption { font-size: 0.75rem; color: #333; }
+  .ward-scroll { scrollbar-width: none; }
+  /* The h-dvh dashboard shell would print as a blank first page ahead of the portalled dialog. */
+  [data-slot="dashboard-shell"] { display: block !important; height: auto !important; overflow: visible !important; }
+  /* Flex and overflow containers stop Chrome fragmenting their content across pages:
+     below md the brief ran past the end of page 2 and the rest was cut off (#269).
+     Scoped to the dashboard, the only page with a ward sidebar or a ward dialog, so
+     every other page prints exactly as it did. */
+  html:has([data-slot="dashboard-shell"]),
+  body:has([data-slot="dashboard-shell"]) { display: block !important; height: auto !important; overflow: visible !important; }
+  [data-slot="dashboard-shell"] main,
+  [data-slot="dashboard-shell"] main > aside,
+  [data-slot="dashboard-shell"] main > aside * { overflow: visible !important; }
+  [data-slot="dashboard-shell"] main,
+  [data-slot="dashboard-shell"] main > aside,
+  [data-slot="dashboard-shell"] main > aside > div { display: block !important; height: auto !important; }
+  /* An open dialog locks the body's scroll with body[data-scroll-locked] { overflow: hidden !important },
+     which is more specific than the rule above. Matching it keeps the page from being cut off. */
+  html body:has([data-slot="dashboard-shell"])[data-scroll-locked] { overflow: visible !important; position: static !important; margin: 0 !important; height: auto !important; }
+  /* Scroll reveals never fire in print, and folded methodology steps must print in full.
+     StepDetails opens them on beforeprint; this covers engines that support the pseudo-element. */
+  [data-reveal] { opacity: 1 !important; transform: none !important; translate: none !important; }
+  details::details-content { content-visibility: visible !important; }
+}
+
+/* Leaflet's own stylesheet (imported inside WardChoropleth.tsx, so it lands
+   after this file in the bundle) hardcodes white/black popup chrome at equal
+   selector specificity, !important is the only way to win that source-order
+   tie and theme the fullscreen ward popup to dark mode. Content itself uses
+   var(--foreground)/var(--muted-foreground) inline. */
+.leaflet-popup-content-wrapper {
+  background: var(--surface) !important;
+  color: var(--foreground) !important;
+  border: 1px solid var(--border) !important;
+}
+.leaflet-popup-tip {
+  background: var(--surface) !important;
+  border: 1px solid var(--border) !important;
+}
+.leaflet-popup-close-button {
+  color: var(--muted-foreground) !important;
+}
+.leaflet-popup-close-button:hover {
+  color: var(--foreground) !important;
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.animate-fade-up {
+  animation: fade-up 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Ward profile scrolling (sidebar panel and the fullscreen/mobile dialog).
+   A native scroller rather than the Radix ScrollArea: the overlay scrollbar
+   only rendered a thumb proportional to the content, so in the tall fullscreen
+   dialog it filled its whole track and read as no scrollbar at all. A native
+   one is unambiguous, always scrolls, and keeps the keyboard and wheel
+   behaviour the platform already provides. Themed so it does not fall back to
+   the OS grey against the brand surfaces. */
+.ward-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in oklab, var(--muted-foreground) 55%, transparent) transparent;
+}
+.ward-scroll::-webkit-scrollbar {
+  width: 10px;
+}
+.ward-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.ward-scroll::-webkit-scrollbar-thumb {
+  background: color-mix(in oklab, var(--muted-foreground) 55%, transparent);
+  border-radius: 9999px;
+  border: 3px solid transparent;
+  background-clip: content-box;
+}
+.ward-scroll::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in oklab, var(--muted-foreground) 75%, transparent);
+  background-clip: content-box;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  html {
+    @apply font-sans;
+  }
+}
+
+/* Keyboard focus for Leaflet ward polygons: the SVG <path> elements get
+   tabindex=0 from WardChoropleth's selectFrom, and this keeps the focus ring
+   visible without touching Leaflet's own path styling. */
+.leaflet-overlay-pane path:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 1px;
+}
+
+/* Leaflet's zoom buttons are 30 px and cannot reach the 44 px tap floor, and a
+   phone has pinch-to-zoom, so they are hidden below md rather than enlarged.
+   From md up they stay, top-left, clear of the layer card at top-right. This
+   also settles issue #55, where the zoom control sat over the layer tabs on a
+   narrow screen: the control is gone there. */
+@media (max-width: 47.99rem) {
+  .leaflet-control-zoom {
+    display: none;
+  }
+}
+
+/* /simulate sliders below md: a 28 px thumb on a 44 px-tall control, so a thumb
+   can be grabbed with a finger. From md up the native slider and its
+   accent-color are untouched. --fill (set inline, 0-100) paints the track
+   left of the thumb in the brand teal, which is what accent-color did natively. */
+@media (max-width: 47.99rem) {
+  .sim-range {
+    -webkit-appearance: none;
+    appearance: none;
+    height: 2.75rem;
+    background: transparent;
+    cursor: pointer;
+  }
+  .sim-range::-webkit-slider-runnable-track {
+    height: 0.5rem;
+    border-radius: 9999px;
+    background: linear-gradient(to right, var(--brand-teal) var(--fill, 0%), var(--muted) var(--fill, 0%));
+    border: 1px solid var(--border);
+  }
+  .sim-range::-moz-range-track {
+    height: 0.5rem;
+    border-radius: 9999px;
+    background: var(--muted);
+    border: 1px solid var(--border);
+  }
+  .sim-range::-moz-range-progress {
+    height: 0.5rem;
+    border-radius: 9999px;
+    background: var(--brand-teal);
+  }
+  .sim-range::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 1.75rem;
+    height: 1.75rem;
+    margin-top: calc((0.5rem - 1.75rem) / 2);
+    border-radius: 9999px;
+    background: var(--brand-teal);
+    border: 3px solid var(--background);
+    box-shadow: 0 0 0 1px var(--brand-teal);
+  }
+  .sim-range::-moz-range-thumb {
+    box-sizing: border-box;
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: 9999px;
+    background: var(--brand-teal);
+    border: 3px solid var(--background);
+    box-shadow: 0 0 0 1px var(--brand-teal);
+  }
+  /* The keyboard ring sits on the thumb, where the eye is; the input's own
+     outline is dropped so a 44 px-tall box is not outlined edge to edge. */
+  .sim-range:focus-visible {
+    outline: none;
+  }
+  .sim-range:focus-visible::-webkit-slider-thumb {
+    box-shadow: 0 0 0 1px var(--brand-teal), 0 0 0 4px var(--ring);
+  }
+  .sim-range:focus-visible::-moz-range-thumb {
+    box-shadow: 0 0 0 1px var(--brand-teal), 0 0 0 4px var(--ring);
+  }
+}
+
+/* Leaflet's corner controls and attribution sit at the map's edge; in landscape
+   on a notched phone that edge is under the cutout. Padding on the corner
+   containers moves every control in them by the inset and nothing at 0, without
+   touching the margins Leaflet sets on each control. */
+.leaflet-left {
+  padding-left: var(--safe-left);
+}
+.leaflet-right {
+  padding-right: var(--safe-right);
+}

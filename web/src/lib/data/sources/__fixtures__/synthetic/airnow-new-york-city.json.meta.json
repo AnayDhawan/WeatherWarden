@@ -1,0 +1,7 @@
+{
+  "url": "https://www.airnowapi.org/aq/data/?...",
+  "fetchedAt": "2026-11-26T13:37:16.344Z",
+  "kind": "synthetic-from-docs",
+  "docUrl": "https://docs.airnowapi.org/webservices",
+  "note": "Hand-written to the documented response shape. Numbers are made up for tests and must never be shown to users."
+}

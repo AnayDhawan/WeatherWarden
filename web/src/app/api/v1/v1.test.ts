@@ -103,6 +103,36 @@ describe("every v1 endpoint", () => {
     expect((await bad.json()).allowed).toContain("blend");
   });
 
+  it("aq: every ?source value in the OpenAPI enum answers with that source's own data, never the blend under its name", async () => {
+    const enumValues = ((((spec.paths as Json)["/city/{slug}/aq"] as { get: { parameters: Array<{ name: string; schema: { enum: string[] } }> } }).get.parameters.find((p) => p.name === "source"))!.schema.enum);
+    expect(enumValues.length).toBeGreaterThan(3);
+    const blend = await (await get(aq.GET, "/api/v1/city/singapore/aq", { slug: "singapore" })).json();
+    expect(blend.aq.stationsUsed).toBeGreaterThan(0);
+    for (const source of enumValues.filter((v) => v !== "blend")) {
+      const res = await get(aq.GET, `/api/v1/city/singapore/aq?source=${source}`, { slug: "singapore" });
+      expect(res.status, source).toBe(200);
+      const body = await res.json();
+      expect(body.source, source).toBe(source);
+      if (source === "nea-data-gov-sg") {
+        // the one station source that serves Singapore
+        expect(body.aq.kind).toBe("observed");
+        expect(body.aq.stationsUsed).toBeGreaterThan(0);
+      } else {
+        // no station of this source near Singapore: no station behind the numbers, the model fallback says so
+        expect(body.aq.stationsUsed, source).toBe(0);
+        expect(body.aq.kind, source).not.toBe("observed");
+      }
+    }
+  });
+
+  it("aq: a model source is refused with the allowed list, not answered with the blend", async () => {
+    const res = await get(aq.GET, "/api/v1/city/singapore/aq?source=open-meteo-aq", { slug: "singapore" });
+    expect(res.status).toBe(400);
+    const body = await res.json();
+    expect(body.allowed).not.toContain("open-meteo-aq");
+    expect(body.allowed).toContain("blend");
+  });
+
   it("accuracy is a stub that says not-validated, for a known city only", async () => {
     const a = await (await get(accuracy.GET, "/x", { slug: "berlin" })).json();
     expect(a).toEqual(expect.objectContaining({ status: "not-validated", accuracy: null, city: "berlin" }));

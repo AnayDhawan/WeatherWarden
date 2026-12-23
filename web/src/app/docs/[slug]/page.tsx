@@ -5,8 +5,9 @@ import { DOCS, docBySlug } from "@/lib/ww/docs";
 
 export const dynamicParams = false;
 
+// "api" has its own page at /docs/api.
 export function generateStaticParams() {
-  return DOCS.map((d) => ({ slug: d.slug }));
+  return DOCS.filter((d) => d.slug !== "api").map((d) => ({ slug: d.slug }));
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {

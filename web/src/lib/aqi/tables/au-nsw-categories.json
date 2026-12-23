@@ -1,0 +1,22 @@
+{
+  "id": "au-nsw/categories",
+  "standard": "NSW air quality categories (Good, Fair, Poor, Very Poor, Extremely Poor)",
+  "source": {
+    "url": "https://www.airquality.nsw.gov.au/health-advice/air-quality-categories",
+    "readFrom": "https://web.archive.org/web/2025id_/https://www.airquality.nsw.gov.au/health-advice/air-quality-categories",
+    "checked": "2026-12-23"
+  },
+  "categories": ["Good", "Fair", "Poor", "Very Poor", "Extremely Poor"],
+  "note": "'edges' are the four values where a category ends and the next begins, as printed ('<6.7' then '6.7-10.0': the value 6.7 is Fair). A value equal to an edge is in the higher category. Where the printed ranges leave a gap (NO2 '5.37-8' then '8.1-12') the edge is the upper end of the lower range, so a value in the gap is in the higher category. The page also lists visibility (bsp), which is not used. Gases are in pphm (parts per hundred million, 0.01 ppm) except CO in ppm.",
+  "entries": [
+    { "pollutant": "o3", "averaging": "1h", "unit": "pphm", "edges": [6.7, 10.0, 15.0, 20.0] },
+    { "pollutant": "o3", "averaging": "8h", "unit": "pphm", "edges": [4.355, 6.5, 9.75, 13.0] },
+    { "pollutant": "no2", "averaging": "1h", "unit": "pphm", "edges": [5.36, 8.0, 12.0, 16.0] },
+    { "pollutant": "co", "averaging": "8h", "unit": "ppm", "edges": [6.0, 9.0, 13.5, 18.0] },
+    { "pollutant": "so2", "averaging": "1h", "unit": "pphm", "edges": [5.025, 7.5, 11.25, 15.0] },
+    { "pollutant": "pm10", "averaging": "1h", "unit": "ug/m3", "edges": [50, 100, 200, 600] },
+    { "pollutant": "pm10", "averaging": "24h", "unit": "ug/m3", "edges": [33.5, 50, 75, 100] },
+    { "pollutant": "pm25", "averaging": "1h", "unit": "ug/m3", "edges": [25, 50, 100, 300] },
+    { "pollutant": "pm25", "averaging": "24h", "unit": "ug/m3", "edges": [16.75, 25, 37.5, 50] }
+  ]
+}

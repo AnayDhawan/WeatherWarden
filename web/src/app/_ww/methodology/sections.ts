@@ -40,7 +40,7 @@ export const SECTIONS: Section[] = [
       { name: "India NAQI", id: CPCB_METHOD, what: "India national AQI (CPCB)", state: "observed", note: "docs/methods/aqi-cpcb.md" },
       { name: "European AQI", id: EAQI_METHOD, what: "European AQI (EEA)", state: "observed", note: "docs/methods/aqi-eaqi.md" },
       { name: "UK DAQI", id: DAQI_METHOD, what: "UK Daily AQI", state: "observed", note: "docs/methods/aqi-daqi.md" },
-      { name: "PSI and Queensland bands", id: "psi-bands", what: "Singapore PSI and Queensland category bands", state: "partial", note: "docs/methods/aqi-psi-qld.md" },
+      { name: "PSI and Australian bands", id: "psi-bands", what: "Singapore PSI calculator, Queensland and New South Wales category bands; not shown on pages yet", state: "partial", note: "docs/methods/aqi-psi-qld.md" },
     ],
   },
   {

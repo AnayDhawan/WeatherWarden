@@ -39,11 +39,20 @@ type Location = {
   sensors?: Sensor[];
   licenses?: Array<{ id?: number; name?: string; redistributionAllowed?: boolean; commercialUseAllowed?: boolean }> | null;
   isMonitor?: boolean;
+  /** When the location last reported (live responses carry it; an old monitor shows a date years back). */
+  datetimeLast?: { utc?: string } | null;
 };
 type Latest = { datetime?: { utc?: string }; value?: unknown; sensorsId?: number; locationsId?: number };
 
-export function pickLocations(rows: unknown, city: CityQuery): { picked: Location[]; dropped: number } {
-  const list = ((rows as { results?: Location[] })?.results ?? []).filter((l) => l.coordinates && typeof l.id === "number");
+/** `now` given: a location whose last reading is older than the source's stale limit is skipped (live 2026-12-23: 1 of 39 Mumbai monitors had reported within 3 h, and the nearest six included ones silent for months). */
+export function pickLocations(rows: unknown, city: CityQuery, now?: Date): { picked: Location[]; dropped: number; silent: number } {
+  const all = ((rows as { results?: Location[] })?.results ?? []).filter((l) => l.coordinates && typeof l.id === "number");
+  const limitMs = getSource(SOURCE).staleAfterMin * 60_000;
+  const list = all.filter((l) => {
+    const last = l.datetimeLast?.utc;
+    return !now || !last || Number.isNaN(Date.parse(last)) || now.getTime() - Date.parse(last) <= limitMs;
+  });
+  const silent = all.length - list.length;
   let dropped = 0;
   const allowed = list.filter((l) => {
     const bad = (l.licenses ?? []).some((x) => x.redistributionAllowed === false);
@@ -55,7 +64,7 @@ export function pickLocations(rows: unknown, city: CityQuery): { picked: Locatio
       haversineKm(city.lat, city.lon, a.coordinates!.latitude, a.coordinates!.longitude) -
       haversineKm(city.lat, city.lon, b.coordinates!.latitude, b.coordinates!.longitude)
   );
-  return { picked: allowed.slice(0, MAX_LOCATIONS), dropped };
+  return { picked: allowed.slice(0, MAX_LOCATIONS), dropped, silent };
 }
 
 export function parseLatest(loc: Location, body: unknown): Observation[] {
@@ -100,9 +109,10 @@ export const openaq: SourceAdapter = {
     if (!l.ok) return failure(SOURCE, ctx, `locations: ${l.error}`, { requestUrls: urls });
     const lj = parseJson(l.text);
     if (!lj.ok) return failure(SOURCE, ctx, "locations: invalid JSON", { requestUrls: urls });
-    const { picked, dropped } = pickLocations(lj.value, city);
+    const { picked, dropped, silent } = pickLocations(lj.value, city, ctx.now());
     const notes: string[] = [];
     if (dropped > 0) notes.push(`${dropped} location(s) dropped: licence forbids redistribution`);
+    if (silent > 0) notes.push(`${silent} location(s) skipped: no reading in the last ${getSource(SOURCE).staleAfterMin / 60} h`);
     if (picked.length === 0) return failure(SOURCE, ctx, "no usable monitors inside the radius", { requestUrls: urls, notes });
     const observations: Observation[] = [];
     for (const loc of picked) {

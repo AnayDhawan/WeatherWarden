@@ -1,0 +1,7 @@
+{
+  "url": "https://api.openaq.org/v3/locations?coordinates=19.07283%2C72.88261&radius=25000&monitor=true&limit=50",
+  "fetchedAt": "2026-12-23T17:34:07.090Z",
+  "kind": "recorded",
+  "status": 200,
+  "contentType": "application/json"
+}

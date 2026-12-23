@@ -109,9 +109,11 @@ describe("every v1 endpoint", () => {
     expect((await get(accuracy.GET, "/x", { slug: "atlantis" })).status).toBe(404);
   });
 
-  it("ward: says the values are city level and never invents ward numbers", async () => {
+  it("ward: says the values are city level, with station distance and observed or modelled, and never invents ward numbers", async () => {
     const w = await (await get(ward.GET, "/x", { slug: "mumbai", ward: "A" })).json();
-    expect(w.level).toBe("city");
+    expect(w.basis).toBe("city");
+    expect(w.modelled).toBe(true);
+    expect(w.temperature).toMatchObject({ kind: "observed", nearestStationKm: expect.any(Number) });
     expect(w.ward).toEqual({ id: "A", name: "A", areas: expect.arrayContaining(["Colaba"]) });
     expect(JSON.stringify(w)).not.toMatch(/TODO|hvi/i);
     for (const [slug, id] of [["mumbai", "Z9"], ["berlin", "A"], ["mumbai", "../x"]]) expect((await get(ward.GET, "/x", { slug, ward: id })).status).toBe(404);
@@ -180,6 +182,7 @@ function problems(schema: Json, value: unknown, at: string): string[] {
     const name = schema.$ref.split("/").pop()!;
     return problems(((spec.components as Json).schemas as Record<string, Json>)[name], value, at);
   }
+  if (Array.isArray(schema.oneOf)) return (schema.oneOf as Json[]).some((o) => problems(o, value, at).length === 0) ? [] : [`${at}: matches none of oneOf`];
   if ("const" in schema) return value === schema.const ? [] : [`${at}: expected ${String(schema.const)}`];
   if (Array.isArray(schema.enum)) return schema.enum.includes(value) ? [] : [`${at}: ${String(value)} not in enum`];
   const types = ([] as unknown[]).concat(schema.type);

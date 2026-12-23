@@ -191,7 +191,9 @@ type CitySnapshot = {
   now: { tempC: number; feelsC?: number; rhPct?: number; windKmh: number; gustKmh?: number; windDirDeg: number;
          precipMmH?: number; code: number /* WMO */; isDay: boolean; sunrise: string; sunset: string;
          condition: SceneCondition;         // derived once, in the data layer (§P2-08)
-         temp: { n: number; spreadC: number; ageMin: number; method: string; flags: string[] } };
+         temp: { n: number; spreadC: number; ageMin: number; method: string; flags: string[];
+                 nearestStationKm?: number /* absent when modelled */ };
+         basis?: { temp: 'observed' | 'modelled'; wind: 'observed' | 'modelled'; rh?: 'observed' | 'modelled' } };  // added 2026-12-23 (W1-22, QW4)
   hourly: Array<{ t: string; tempC: number; code: number; precipProb?: number; windKmh: number;
                   tempLo?: number; tempHi?: number /* 80% band from harness */ }>;
   daily: Array<{ date: string; hiC: number; loC: number; code: number }>;

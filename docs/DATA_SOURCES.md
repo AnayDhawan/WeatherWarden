@@ -59,6 +59,23 @@ Decision:
 - Before any commercial use, or if raw METAR is ever exposed, ask AWC through the contact form on aviationweather.gov for a written statement and record the answer here. That step needs a person to send it.
 - `sources.test.ts` pins the `unclear` values, so flipping them means editing a test and reading this section.
 
+### Open-Meteo cost (QA2)
+
+One city refresh costs about 10.4 weighted calls (8 temperature models 8.0, baseline 1.4, air quality 1.0). The snapshot refreshes every 10 minutes while a city is being viewed, which is 1,498 calls per city per day and about 24,000 a day for 16 cities, against the 10,000 a day free limit (the guard stops at 7,000).
+
+Options weighed:
+
+| Option | 16 cities, busy all day | Fits the guard (7,000/day) | Cost |
+|---|---|---|---|
+| Customer API | not limited | yes | money, and a licence change; needed anyway if the site ever becomes commercial |
+| Fewer models (8 to 4) | about 14,700 at 10 min | no | less accuracy, which is not yet measured |
+| Snapshot cache 30 min | about 8,000 | no | station "now" values 3 times older |
+| Reuse Open-Meteo results for 60 min, stations still every 10 min | about 4,000 | yes | none found |
+
+Decision: the last row. Open-Meteo returns model output that changes hourly at most (the air quality model every 3 hours), so a second call within the hour returns the same numbers. `createResultCache` in `web/src/lib/data/cache/results.ts` keeps the last good Open-Meteo result per city for 60 minutes (`modelTtlMs` in the snapshot service). Stations (NEA, NWS, DWD, METAR, AirNow and the others) still refresh every 10 minutes. A failed call is never cached, and the provenance `fetchedAt` stays the time of the real call, so the age of the model data is visible.
+
+The new ceiling is 24 refreshes a city a day: about 250 calls a city and about 4,000 for all 16 cities, 40 percent of the free limit and 57 percent of the guard. A cold start of all 16 cities in one minute costs about 166 against 600 a minute. `snapshot.test.ts` checks the call counts. If traffic grows, the next levers stay as before: cut the temperature models to 4, then the commercial licence.
+
 ### Berlin freshness and the DWD 60 minute rule (QA1)
 
 Measured 2026-12-23 at 08:50 UTC: the newest DWD POI row for Dahlem (10381), Tempelhof (10384) and Berlin Brandenburg (10385) was stamped 08:00 UTC, 50 minutes old, and the file had been replaced only minutes before, so the same files read 40 to 100 minutes old over an hour. The EDDB METAR was stamped 08:20 UTC (30 minutes old) and reads whole degrees: 0 C where DWD stations read -0.3 and -0.5 C.
@@ -77,7 +94,7 @@ To relax it later, pass a per-source `staleAfterMin` to `qcTemperature` in `web/
 
 ## Request costs and budgets (P1-05)
 
-- Open-Meteo cost per request = max(1, variables / 10, days / 14) x models x locations (response header `X-RateLimit-Cost`; 13 variables x 4 models = 5.2). One snapshot refresh: 8 models x temperature (cost 8) + best_match x 14 variables over 4 days (cost 1.4) + air quality 7 variables (cost 1.0) = about 10.4 per city. Free tier is under 10,000/day, 5,000/h, 600/min per IP, and shared hosts can be limited earlier. At a 10 min cache that is about 1,500 per city per day, so all 15 cities visited all day would not fit; the budget guard (70 % soft limit) refuses calls and the snapshot degrades to the last good one. Open question for the owner: buy the customer API before launch, or reduce the model list.
+- Open-Meteo cost per request = max(1, variables / 10, days / 14) x models x locations (response header `X-RateLimit-Cost`; 13 variables x 4 models = 5.2). One snapshot refresh: 8 models x temperature (cost 8) + best_match x 14 variables over 4 days (cost 1.4) + air quality 7 variables (cost 1.0) = about 10.4 per city. Free tier is under 10,000/day, 5,000/h, 600/min per IP, and shared hosts can be limited earlier. At a 10 min cache that would be about 1,500 per city per day, so all 16 cities visited all day would not fit; the budget guard (70 % soft limit) refuses calls and the snapshot degrades to the last good one. Decided 2026-12-23 (see Decisions): Open-Meteo results are reused for 60 min, which brings 16 busy cities to about 4,000 a day.
 - data.gov.sg real-time: 6 calls per 10 s without a key, 12 with a dev key, 30 with a prod key. One Singapore refresh makes 7 to 8 calls, spaced 1.8 s without a key (about 14 s), 0.9 s with one.
 - OpenAQ free: 60/min, 2,000/h. One refresh: 1 locations call + up to 6 latest calls.
 - UK-AIR: one refresh downloads about 0.5 MB (4 list calls) + 1 POST.

@@ -43,7 +43,7 @@ None is required. The full list, with what each is for, is in `web/.env.example`
 
 ## API rate limit
 
-The public API (`/api/v1/...`) limits each client to 120 requests a minute. IPv4 clients are counted by address, IPv6 clients by their /64. Over the limit the answer is `429` with `Retry-After` (seconds). Answers carry `RateLimit-Policy: 120;w=60`; the live count is sent only on a 429, because a cached answer would show someone else's count.
+The public API (`/api/v1/...`) limits each client to 120 requests a minute. IPv4 clients are counted by address, IPv6 clients by their /64. No address is stored or logged: Redis holds an HMAC-SHA256 of it under the Upstash token, and a failed store call logs only the error's name. Over the limit the answer is `429` with `Retry-After` (seconds) and, like every v1 answer, the `attribution` list. Answers carry `RateLimit-Policy: 120;w=60`; the live count is sent only on a 429, because a cached answer would show someone else's count.
 
 The limit is off until `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` are both set (Upstash Redis, names only in `.env.example`). With them unset every request passes and no rate limit header is sent. If the store is down, requests pass too. Cached answers are served by the CDN and never reach the limiter.
 

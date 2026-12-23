@@ -1,7 +1,9 @@
 // Per-client rate limit for the public API, backed by Upstash Redis.
 // With no UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN every request passes. A store outage also lets requests through.
 // Cache headers do most of the work: a cached answer never reaches this code. IPv6 clients are counted by their /64.
+// An address never reaches Redis or a log: the key is an HMAC-SHA256 of it under the store's own token (stable across instances, secret per deploy).
 
+import { createHmac } from "node:crypto";
 import { Ratelimit } from "@upstash/ratelimit";
 import { Redis } from "@upstash/redis";
 
@@ -119,6 +121,11 @@ export function rateLimitKey(headers: Headers): string {
   return `${prefix}::/64`;
 }
 
+/** What is stored in Redis: the counting key, hashed so no address is kept. The Upstash token is the per-deploy secret. */
+export function hashedKey(key: string, secret: string): string {
+  return createHmac("sha256", secret).update(key).digest("hex");
+}
+
 export type RateLimitResult = {
   ok: boolean;
   limit: number;
@@ -132,7 +139,7 @@ export async function checkRateLimit(headers: Headers): Promise<RateLimitResult 
   if (!ratelimit) return null;
 
   try {
-    const { success, limit, remaining, reset } = await ratelimit.limit(rateLimitKey(headers));
+    const { success, limit, remaining, reset } = await ratelimit.limit(hashedKey(rateLimitKey(headers), process.env.UPSTASH_REDIS_REST_TOKEN ?? ""));
     return {
       ok: success,
       limit,
@@ -140,7 +147,8 @@ export async function checkRateLimit(headers: Headers): Promise<RateLimitResult 
       retryAfterSeconds: Math.max(0, Math.ceil((reset - Date.now()) / 1000)),
     };
   } catch (error) {
-    console.error("Rate limit check failed, failing open:", error);
+    // Only the error's name: the store's error text carries the command, key included.
+    console.error("Rate limit check failed, failing open:", error instanceof Error ? error.name : "unknown error");
     return null;
   }
 }

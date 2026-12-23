@@ -23,6 +23,17 @@ function make(opts: { fetch?: Fetch; at?: number } = {}) {
   return { svc, at: (ms: number) => (t = ms), setFetch: (x: Fetch) => (f = x) };
 }
 
+/** Counts Open-Meteo calls made after this point. */
+function fetchCountingFetch(m: { setFetch: (x: Fetch) => unknown }) {
+  let n = 0;
+  const replay = replayFetch();
+  m.setFetch(((u: RequestInfo | URL, i?: RequestInit) => {
+    if (String(u).includes("open-meteo.com")) n += 1;
+    return replay.fetch(u, i);
+  }) as Fetch);
+  return { count: () => n };
+}
+
 describe("source down: last good snapshot for at most 60 minutes, then no live data", () => {
   it("serves it just inside the limit and refuses just past it", async () => {
     const m = make();
@@ -44,11 +55,31 @@ describe("source down: last good snapshot for at most 60 minutes, then no live d
     const m = make();
     await m.svc.get("berlin");
     m.setFetch((async () => new Response("down", { status: 503 })) as Fetch);
-    m.at(T0 + 50 * MIN);
-    await m.svc.get("berlin"); // stale: the background rebuild reuses the 50 min old model result
+    m.at(T0 + 40 * MIN);
+    await m.svc.get("berlin"); // stale: the background rebuild reuses the 40 min old model result
     await m.svc.cache.idle();
-    m.at(T0 + 70 * MIN); // the rebuilt one is only 20 min old, but its data is 70 min old
+    m.at(T0 + 61 * MIN); // the rebuilt one is only 21 min old, but its data is 61 min old
     expect((await m.svc.get("berlin")).status).toBe("no-live-data");
+  });
+
+  it("the model is reused for less than the stale limit, so a failed refresh at the reuse edge still serves the last good snapshot", async () => {
+    const m = make();
+    await m.svc.get("berlin");
+    m.setFetch((async () => new Response("down", { status: 503 })) as Fetch);
+    m.at(T0 + 46 * MIN); // the cached model has just expired and the refetch fails
+    const r = await m.svc.get("berlin");
+    expect(r.status).toBe("ok");
+    if (r.status === "ok") expect(r.cache.state).toBe("stale");
+  });
+
+  it("a cached model result is not reused after the clock jumps backwards", async () => {
+    const m = make();
+    await m.svc.get("berlin");
+    const first = fetchCountingFetch(m);
+    m.at(T0 - 3 * 3_600_000);
+    await m.svc.get("berlin");
+    await m.svc.cache.idle();
+    expect(first.count()).toBeGreaterThan(0);
   });
 
   it("when the weather model stays up but every station is down, 'now' is the model and says so", async () => {

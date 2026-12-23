@@ -26,9 +26,9 @@ export const SECTIONS: Section[] = [
     id: "temperature",
     title: "temperature",
     methods: [
-      { name: "station median", id: "obs-median/1", what: "median of two or more stations", state: "observed" },
-      { name: "single station", id: "obs-single/1", what: "one station", state: "observed" },
-      { name: "model fill", id: "model-fill", what: "forecast model where no station reports", state: "modelled" },
+      { name: "station median", id: "obs-median/1", what: "median of two or more stations, provisional", state: "observed", note: "docs/methods/temp-now.md" },
+      { name: "single station", id: "obs-single/1", what: "one station, provisional", state: "observed", note: "docs/methods/temp-now.md" },
+      { name: "model fill", id: "model-fill", what: "forecast model where no station reports, provisional", state: "modelled", note: "docs/methods/temp-now.md" },
     ],
   },
   {

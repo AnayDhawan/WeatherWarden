@@ -6,6 +6,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { cityQuery } from "@/lib/data/cityQuery";
 import { createCitySnapshotService } from "@/lib/data/snapshot/service";
 import { FIXTURE_DIR, replayFetch } from "@/lib/data/sources/testing";
+import { apiSpec } from "@/lib/api/endpoints";
 
 const T: string = JSON.parse(fs.readFileSync(path.join(FIXTURE_DIR, "RECORDED_AT.json"), "utf8")).iso;
 let fetchImpl: typeof fetch;
@@ -167,5 +168,85 @@ describe("every v1 endpoint", () => {
   it("states the rate limit policy on data answers when a limiter is on", async () => {
     limit.mockResolvedValue({ ok: true, limit: 120, remaining: 100, retryAfterSeconds: 30 });
     for (const [, call] of OK_ROUTES) expect((await call()).headers.get("ratelimit-policy")).toBe("120;w=60");
+  });
+});
+
+type Json = Record<string, unknown>;
+const spec = apiSpec("https://example.test") as Json;
+
+/** A small JSON Schema walk: types, enums, consts, required keys, unknown keys, items. Returns the problems found. */
+function problems(schema: Json, value: unknown, at: string): string[] {
+  if (typeof schema.$ref === "string") {
+    const name = schema.$ref.split("/").pop()!;
+    return problems(((spec.components as Json).schemas as Record<string, Json>)[name], value, at);
+  }
+  if ("const" in schema) return value === schema.const ? [] : [`${at}: expected ${String(schema.const)}`];
+  if (Array.isArray(schema.enum)) return schema.enum.includes(value) ? [] : [`${at}: ${String(value)} not in enum`];
+  const types = ([] as unknown[]).concat(schema.type);
+  if (value === null) return types.includes("null") ? [] : [`${at}: null`];
+  if (Array.isArray(value)) {
+    if (!types.includes("array")) return [`${at}: unexpected array`];
+    return value.flatMap((v, i) => (schema.items ? problems(schema.items as Json, v, `${at}[${i}]`) : []));
+  }
+  if (typeof value === "object") {
+    if (!types.includes("object")) return [`${at}: unexpected object`];
+    const props = (schema.properties ?? {}) as Record<string, Json>;
+    const out: string[] = [];
+    for (const k of (schema.required ?? []) as string[]) if (!(k in (value as Json))) out.push(`${at}.${k}: missing`);
+    for (const [k, v] of Object.entries(value as Json)) out.push(...(props[k] ? problems(props[k], v, `${at}.${k}`) : [`${at}.${k}: not in the spec`]));
+    return out;
+  }
+  const ok = (typeof value === "number" && (types.includes("number") || (types.includes("integer") && Number.isInteger(value)))) || types.includes(typeof value);
+  if (!ok) return [`${at}: ${typeof value} is not ${types.join("|")}`];
+  if (schema.format === "date-time" && Number.isNaN(Date.parse(value as string))) return [`${at}: not a date`];
+  return [];
+}
+
+describe("answers match the OpenAPI description", () => {
+  beforeEach(() => {
+    fetchImpl = replayFetch().fetch;
+    limit.mockReset();
+    limit.mockResolvedValue(null);
+  });
+
+  const schemaOf = (path: string, status: string): Json => {
+    const op = ((spec.paths as Record<string, Json>)[path] as { get: { responses: Record<string, Json> } }).get;
+    const r = op.responses[status];
+    if (typeof r.$ref === "string") return ((spec.components as Json).responses as Record<string, { content: Record<string, { schema: Json }> }>)[r.$ref.split("/").pop()!].content["application/json"].schema;
+    return (r.content as Record<string, { schema: Json }>)["application/json"].schema;
+  };
+
+  it.each([
+    ["/cities", () => get(cities.GET, "/x")],
+    ["/city/{slug}", () => get(city.GET, "/x", { slug: "singapore" })],
+    ["/city/{slug}", () => get(city.GET, "/x", { slug: "berlin" })],
+    ["/city/{slug}", () => get(city.GET, "/x", { slug: "mumbai" })],
+    ["/city/{slug}/hourly", () => get(hourly.GET, "/x", { slug: "berlin" })],
+    ["/city/{slug}/daily", () => get(daily.GET, "/x", { slug: "berlin" })],
+    ["/city/{slug}/aq", () => get(aq.GET, "/x", { slug: "mumbai" })],
+    ["/city/{slug}/aq", () => get(aq.GET, "/x", { slug: "singapore" })],
+    ["/city/{slug}/accuracy", () => get(accuracy.GET, "/x", { slug: "berlin" })],
+    ["/city/{slug}/ward/{ward}", () => get(ward.GET, "/x", { slug: "mumbai", ward: "A" })],
+  ] as Array<[string, () => Response | Promise<Response>]>)("200 %s", async (path, call) => {
+    expect(problems(schemaOf(path, "200"), await (await call()).json(), "body")).toEqual([]);
+  });
+
+  it("the 400, 404, 429 and 503 answers match their schemas", async () => {
+    const bad = await get(aq.GET, "/x?source=nope", { slug: "singapore" });
+    expect(problems(schemaOf("/city/{slug}/aq", "400"), await bad.json(), "400")).toEqual([]);
+    const missing = await get(hourly.GET, "/x", { slug: "atlantis" });
+    expect(problems(schemaOf("/city/{slug}/hourly", "404"), await missing.json(), "404")).toEqual([]);
+    limit.mockResolvedValue({ ok: false, limit: 120, remaining: 0, retryAfterSeconds: 9 });
+    const slow = await get(daily.GET, "/x", { slug: "berlin" });
+    expect(problems(schemaOf("/city/{slug}/daily", "429"), await slow.json(), "429")).toEqual([]);
+    limit.mockResolvedValue(null);
+    fetchImpl = (async () => new Response("down", { status: 503 })) as typeof fetch;
+    const down = await get(daily.GET, "/x", { slug: "singapore" });
+    expect(problems(schemaOf("/city/{slug}/daily", "503"), await down.json(), "503")).toEqual([]);
+  });
+
+  it("the checker itself notices a field the spec does not know and a wrong type", () => {
+    expect(problems(schemaOf("/city/{slug}/accuracy", "200"), { schema: 1, city: "x", status: "not-validated", accuracy: null, attribution: [], extra: 1 }, "b")).toEqual(["b.extra: not in the spec"]);
+    expect(problems(schemaOf("/city/{slug}/daily", "200"), { schema: 1, city: 3 }, "b").length).toBeGreaterThan(0);
   });
 });

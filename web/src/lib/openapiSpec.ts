@@ -1,531 +1,268 @@
-/**
- * The OpenAPI 3.1 description of the public v1 API, as plain data.
- *
- * This lives in its own module, with no imports, for one reason: the client
- * generators read it. `clients/typescript/scripts/generate.ts` imports
- * `buildSpec` directly and emits types from it, which means the published
- * clients and the served spec cannot disagree, because there is only one of
- * them. Were this still inline in the route handler, a generator would have to
- * either scrape a running deployment or keep its own copy of the shapes, and a
- * second copy is how a client starts lying about the API.
- *
- * Response schemas are complete here, not sketched. An earlier version
- * described parameters properly but left most responses as a bare
- * `description` string, which is enough for a human reading the docs and
- * useless to a generator: every response type would come out as `unknown`.
- */
+// The OpenAPI 3.1 description of the public v1 API, as plain data with no imports. Served at /docs/api/openapi.json.
+// openapiSpec.test.ts checks it against the route folders and against real answers, so it cannot drift from the code.
 
-/** Loosely typed on purpose: this is a JSON document, not a modelled object. */
 type Schema = Record<string, unknown>;
 
-const nullableNumber = { type: ["number", "null"] };
-const nullableInteger = { type: ["integer", "null"] };
+const str: Schema = { type: "string" };
+const num: Schema = { type: "number" };
+const int: Schema = { type: "integer" };
+const bool: Schema = { type: "boolean" };
+const strings: Schema = { type: "array", items: str };
+const ref = (name: string): Schema => ({ $ref: `#/components/schemas/${name}` });
+const obj = (properties: Record<string, Schema>, required: string[] = []): Schema => ({ type: "object", properties, required, additionalProperties: false });
+const iso = (description: string): Schema => ({ type: "string", format: "date-time", description });
 
-/** Where a response came from. Present on every data response. */
-const sourceField = {
-  type: "string",
-  enum: ["database", "snapshot"],
-  description:
-    "Which backend answered. `snapshot` means the database was unavailable and " +
-    "the committed static files were served instead, at most one refresh behind.",
-};
-
-const geometry: Schema = {
-  type: ["object", "null"],
-  description: "GeoJSON geometry. Only present when `geometry=true` was requested.",
-  properties: {
-    type: { type: "string", example: "MultiPolygon" },
-    coordinates: { type: "array", items: {} },
-  },
-};
-
-const ward: Schema = {
-  type: "object",
-  required: ["ward_id"],
-  properties: {
-    ward_id: { type: "string", example: "F/N", description: "BMC ward code." },
-    hvi: {
-      ...nullableNumber,
-      description: "Heat Vulnerability Index, 0-100. Higher is more vulnerable.",
+const schemas: Record<string, Schema> = {
+  Attribution: { type: "array", items: str, description: "The credit line of every source behind the answer. Show these wherever the data is shown." },
+  SceneCondition: obj(
+    {
+      sky: { type: "string", enum: ["clear", "partly", "cloudy", "overcast"] },
+      precip: { type: "string", enum: ["none", "rain", "snow", "sleet"], description: "`sleet` covers freezing drizzle and freezing rain." },
+      intensity: { type: "integer", enum: [0, 1, 2, 3], description: "0 none, 1 light, 2 moderate, 3 heavy. 0 whenever `precip` is `none`." },
+      fog: bool,
+      storm: bool,
+      flags: strings,
     },
-    rank: { ...nullableInteger, description: "1 is the most vulnerable of 24." },
-    n_cells: { ...nullableInteger, description: "1 km grid cells in this ward." },
-    contrib: {
-      type: ["object", "null"],
-      additionalProperties: { type: "number" },
-      description:
-        "Per-factor contribution to the score (weight x z-score). Sums to the " +
-        "pre-rescale index, so a ward's score decomposes exactly into its drivers.",
-    },
-    dominant_factor: {
-      type: ["string", "null"],
-      description: "The indicator with the largest absolute contribution to this ward's score.",
-    },
-    dominant_share: {
-      ...nullableNumber,
-      description:
-        "That indicator's share of total absolute contribution, 0 to 1. " +
-        "An even spread across the five indicators is 0.2.",
-    },
-    single_factor_dominated: {
-      type: ["boolean", "null"],
-      description:
-        "True when one indicator accounts for half or more of the movement in " +
-        "the score, so the ranking is effectively driven by that one measure.",
-    },
-    rank_ci_low: {
-      ...nullableInteger,
-      description:
-        "Best rank in the 95% bootstrap interval (1 is most vulnerable). Omitted " +
-        "when the uncertainty file has no entry for the ward. Covers sampling " +
-        "uncertainty in the grid cells only, not measurement error or the " +
-        "choice of indicators and weighting.",
-    },
-    rank_ci_high: {
-      ...nullableInteger,
-      description: "Worst rank in the 95% bootstrap interval. Always at or above `rank_ci_low`.",
-    },
-    hvi_ci_low: {
-      ...nullableNumber,
-      description: "Lower bound of the 95% bootstrap interval on `hvi`.",
-    },
-    hvi_ci_high: {
-      ...nullableNumber,
-      description: "Upper bound of the 95% bootstrap interval on `hvi`.",
-    },
-    geom_geojson: geometry,
-  },
-};
-
-const recommendation: Schema = {
-  type: "object",
-  required: ["intervention", "rationale", "priority"],
-  properties: {
-    ward_id: {
-      type: "string",
-      description:
-        "Omitted on /wards/{wardId}, where the ward is already the subject of the response.",
-    },
-    intervention: { type: "string", example: "Cool roofs + reflective pavements" },
-    rationale: { type: "string", description: "Why this rule fired for this ward." },
-    priority: { type: "integer", description: "1 is highest priority within the ward." },
-    cell_count: {
-      ...nullableInteger,
-      description: "How many grid cells in the ward triggered this rule.",
-    },
-  },
-};
-
-const cell: Schema = {
-  type: "object",
-  required: ["grid_id", "ward_id"],
-  description:
-    "One 1 km analysis cell. These are the measurements the ward scores are " +
-    "built from, published so the rollup can be checked rather than trusted.",
-  properties: {
-    grid_id: { type: ["string", "integer"], example: "cell_0000" },
-    ward_id: { type: "string" },
-    lst_c: { ...nullableNumber, description: "Dry-season land surface temperature, Celsius." },
-    ndvi: { ...nullableNumber, description: "Normalised difference vegetation index, -1 to 1." },
-    ndvi_prev: { ...nullableNumber, description: "NDVI in the previous comparison window." },
-    pop_density_km2: nullableNumber,
-    slum_pct: {
-      ...nullableNumber,
-      description:
-        "Share of the cell inside mapped slum-cluster polygons (Datameet), percent. " +
-        "Context only: not scored in the index since 2026-10-17.",
-    },
-    hospital_dist_m: { ...nullableNumber, description: "Distance to the nearest hospital, metres." },
-    impervious_pct: nullableNumber,
-    hvi: nullableNumber,
-    plantable: {
-      type: ["boolean", "null"],
-      description:
-        "Whether the ecological filter allows tree planting here. False on native " +
-        "open habitat, water, wetland, mangrove and heavily sealed cells.",
-    },
-    worldcover_class: {
-      ...nullableInteger,
-      description:
-        "ESA WorldCover class code of the most common class in the cell, by pixel count.",
-    },
-    worldcover_share: {
-      ...nullableNumber,
-      description:
-        "Fraction of the cell's WorldCover pixels that carry `worldcover_class`, 0 to 1. " +
-        "A low value means the cell is mixed and its class is a close call.",
-    },
-    worldcover_mixed: {
-      type: ["boolean", "null"],
-      description:
-        "True when `worldcover_share` is below the mixed-cell threshold (0.5: the class " +
-        "is not even a majority of the cell). `plantable` still follows `worldcover_class`, " +
-        "so a mixed cell's recommendation rests on a near-tie.",
-    },
-    geom_geojson: geometry,
-  },
-};
-
-const meta: Schema = {
-  type: "object",
-  properties: {
-    name: { type: "string" },
-    api_version: { type: "string", example: "v1" },
-    description: { type: "string" },
-    coverage: {
-      type: "object",
-      properties: {
-        cities: {
-          type: "array",
-          items: {
-            type: "object",
-            properties: { name: { type: "string" }, wards: nullableInteger },
-          },
+    ["sky", "precip", "intensity", "fog", "storm", "flags"]
+  ),
+  Now: obj(
+    {
+      tempC: { ...num, description: "Degrees Celsius." },
+      feelsC: { ...num, description: "Feels-like, degrees Celsius." },
+      rhPct: { ...num, description: "Relative humidity, percent." },
+      windKmh: { ...num, description: "Wind speed, km/h." },
+      gustKmh: { ...num, description: "Wind gust, km/h." },
+      windDirDeg: { ...num, description: "Direction the wind comes from, degrees." },
+      precipMmH: { ...num, description: "Precipitation rate, mm per hour." },
+      code: { ...int, description: "WMO weather interpretation code." },
+      isDay: bool,
+      sunrise: iso("Sunrise, UTC."),
+      sunset: iso("Sunset, UTC."),
+      condition: ref("SceneCondition"),
+      temp: obj(
+        {
+          n: { ...int, description: "Independent stations or sources behind `tempC`." },
+          spreadC: { ...num, description: "Highest minus lowest contributing value, degrees Celsius." },
+          ageMin: { ...num, description: "Age of the newest contributing observation, minutes." },
+          method: { ...str, description: "Method id, e.g. `obs-median/1` or `model-fill/best_match`." },
+          flags: strings,
         },
-        note: { type: "string" },
-      },
+        ["n", "spreadC", "ageMin", "method", "flags"]
+      ),
     },
-    counts: {
-      type: "object",
-      properties: {
-        wards: nullableInteger,
-        recommendations: nullableInteger,
-      },
+    ["tempC", "windKmh", "windDirDeg", "code", "isDay", "sunrise", "sunset", "condition", "temp"]
+  ),
+  HourlyItem: obj(
+    {
+      t: iso("Start of the hour, UTC."),
+      tempC: num,
+      code: { ...int, description: "WMO weather interpretation code." },
+      precipProb: { ...num, description: "Chance of precipitation, percent." },
+      windKmh: num,
+      tempLo: { ...num, description: "Lower end of the 80 % band, when the evaluation harness has one." },
+      tempHi: { ...num, description: "Upper end of the 80 % band, when the evaluation harness has one." },
     },
-    generated_at: {
-      type: ["string", "null"],
-      format: "date-time",
-      description:
-        "When the pipeline last produced this data. Null until a refresh run has " +
-        "committed a run log; a guessed date would defeat the point of the field.",
+    ["t", "tempC", "code", "windKmh"]
+  ),
+  DailyItem: obj(
+    { date: { ...str, description: "City-local date, YYYY-MM-DD." }, hiC: num, loC: num, code: { ...int, description: "WMO weather interpretation code." } },
+    ["date", "hiC", "loC", "code"]
+  ),
+  Aq: obj(
+    {
+      pm25: { ...num, description: "PM2.5, ug/m3." },
+      pm10: { ...num, description: "PM10, ug/m3." },
+      o3: { ...num, description: "Ozone, ug/m3." },
+      no2: { ...num, description: "Nitrogen dioxide, ug/m3." },
+      so2: { ...num, description: "Sulphur dioxide, ug/m3." },
+      co: { ...num, description: "Carbon monoxide, mg/m3." },
+      stationsUsed: int,
+      nearestStationKm: num,
+      ageMin: { ...num, description: "Age of the newest reading, minutes." },
+      kind: { type: "string", enum: ["observed", "modelled", "none"], description: "Whether the values are station readings, model output, or absent." },
+      usAqi: ref("AqiValue"),
+      local: ref("LocalAqiValue"),
     },
-    composite_window: {
-      type: ["object", "null"],
-      description:
-        "The Landsat dry-season window the figures were computed from. This is " +
-        "older than generated_at and is the one that says how old the " +
-        "measurements actually are.",
-      properties: {
-        start: { type: "string", format: "date" },
-        end: { type: "string", format: "date" },
-      },
+    ["stationsUsed", "ageMin", "kind"]
+  ),
+  AqiValue: obj({ value: num, band: str, pollutant: str, method: { ...str, description: "Method and table version, e.g. `us-aqi/2024-05`." } }, ["value", "band", "pollutant", "method"]),
+  LocalAqiValue: obj({ scale: str, value: num, band: str, method: str }, ["scale", "value", "band", "method"]),
+  Wbgt: obj(
+    {
+      sunC: { ...num, description: "Wet bulb globe temperature in the sun, degrees Celsius." },
+      shadeC: { ...num, description: "Wet bulb globe temperature in the shade, degrees Celsius." },
+      band: str,
+      method: str,
+      kind: { type: "string", enum: ["estimated", "observed"] },
     },
-    method: {
-      type: "object",
-      properties: {
-        index: { type: "string" },
-        weighting: {
-          type: "string",
-          description:
-            "Says explicitly when the PCA weighting fell back to published " +
-            "literature weights, because that changes how the scores were derived.",
-        },
-        explainability: { type: "string" },
-        limitations_url: { type: "string" },
-      },
+    ["sunC", "shadeC", "band", "method", "kind"]
+  ),
+  Provenance: obj(
+    {
+      id: { ...str, description: "Source id, as listed on /sources." },
+      role: { ...str, description: "What the source contributed, e.g. `temp-obs` or `aq-model`." },
+      license: str,
+      attribution: str,
+      fetchedAt: iso("When the source was called, UTC."),
+      ok: bool,
+      note: { ...str, description: "Free-form: stale age, skipped, circuit open, and so on." },
     },
-    database_configured: { type: "boolean" },
-    license: {
-      type: "object",
-      properties: { code: { type: "string" }, data: { type: "string" } },
+    ["id", "role", "license", "attribution", "fetchedAt", "ok"]
+  ),
+  Snapshot: obj(
+    {
+      schema: { type: "integer", const: 1 },
+      city: str,
+      asOf: iso("Time the newest data describes, UTC."),
+      generatedAt: iso("Time the snapshot was built, UTC."),
+      tz: str,
+      now: ref("Now"),
+      hourly: { type: "array", items: ref("HourlyItem") },
+      daily: { type: "array", items: ref("DailyItem") },
+      aq: ref("Aq"),
+      wbgt: ref("Wbgt"),
+      uv: { ...num, description: "UV index, unitless." },
+      provenance: { type: "array", items: ref("Provenance") },
+      accuracy: obj({ ref: str }, ["ref"]),
+      attribution: ref("Attribution"),
     },
-    links: {
-      type: "object",
-      properties: {
-        documentation: { type: "string" },
-        methodology: { type: "string" },
-        repository: { type: "string" },
-      },
+    ["schema", "city", "asOf", "generatedAt", "tz", "now", "hourly", "daily", "aq", "provenance", "attribution"]
+  ),
+  Hourly: obj({ schema: { type: "integer", const: 1 }, city: str, asOf: str, generatedAt: str, tz: str, hourly: { type: "array", items: ref("HourlyItem") }, attribution: ref("Attribution") }, ["schema", "city", "asOf", "generatedAt", "tz", "hourly", "attribution"]),
+  Daily: obj({ schema: { type: "integer", const: 1 }, city: str, asOf: str, generatedAt: str, tz: str, daily: { type: "array", items: ref("DailyItem") }, attribution: ref("Attribution") }, ["schema", "city", "asOf", "generatedAt", "tz", "daily", "attribution"]),
+  AqAnswer: obj(
+    {
+      schema: { type: "integer", const: 1 },
+      city: str,
+      asOf: str,
+      generatedAt: str,
+      tz: str,
+      source: { ...str, description: "`blend` or the one source id asked for." },
+      localIndex: { type: ["string", "null"], enum: ["cpcb", "eaqi", "daqi", null], description: "The national index this city's country has, or null. It appears as `aq.local`." },
+      aq: ref("Aq"),
+      attribution: ref("Attribution"),
     },
-  },
+    ["schema", "city", "asOf", "generatedAt", "tz", "source", "localIndex", "aq", "attribution"]
+  ),
+  AccuracyAnswer: obj(
+    { schema: { type: "integer", const: 1 }, city: str, status: { type: "string", enum: ["not-validated"], description: "The only value until the evaluation harness publishes results." }, accuracy: { type: "null" }, attribution: ref("Attribution") },
+    ["schema", "city", "status", "accuracy", "attribution"]
+  ),
+  WardAnswer: obj(
+    {
+      schema: { type: "integer", const: 1 },
+      city: str,
+      asOf: str,
+      generatedAt: str,
+      tz: str,
+      ward: obj({ id: str, name: str, areas: strings }, ["id", "name", "areas"]),
+      level: { type: "string", enum: ["city"], description: "`city`: the numbers are for the whole city. No ward-level values exist yet." },
+      now: ref("Now"),
+      aq: ref("Aq"),
+      attribution: ref("Attribution"),
+    },
+    ["schema", "city", "asOf", "generatedAt", "tz", "ward", "level", "now", "aq", "attribution"]
+  ),
+  CityItem: obj({ slug: str, name: str, country: str, countryCode: str, tz: str, lat: num, lon: num, wards: { ...int, description: "Wards with a page; 0 when the city has none yet." } }, ["slug", "name", "country", "countryCode", "tz", "lat", "lon", "wards"]),
+  Cities: obj({ schema: { type: "integer", const: 1 }, cities: { type: "array", items: ref("CityItem") }, attribution: ref("Attribution") }, ["schema", "cities", "attribution"]),
+  Error: obj({ error: { ...str, description: "A short code: `unknown-city`, `unknown-ward`, `bad-source`, `no-live-data`, `rate-limited`." }, allowed: { ...strings, description: "With `bad-source`: the values `source` accepts." }, attribution: ref("Attribution") }, ["error", "attribution"]),
+  NoLiveData: obj({ error: { type: "string", const: "no-live-data" }, reason: str, sources: { type: "array", items: ref("Provenance"), description: "Every source tried and why it failed." }, attribution: ref("Attribution") }, ["error", "reason", "sources", "attribution"]),
+  RateLimited: obj({ error: { type: "string", const: "rate-limited" }, retryAfterSeconds: int, limitPerMinute: int, attribution: ref("Attribution") }, ["error", "retryAfterSeconds", "limitPerMinute"]),
 };
 
-const errorSchema: Schema = {
-  type: "object",
-  required: ["error"],
-  properties: {
-    error: {
-      type: "object",
-      required: ["status", "message"],
-      properties: {
-        status: { type: "integer" },
-        message: { type: "string" },
-        hint: { type: "string", description: "Present when there is a useful next step." },
-      },
-    },
-  },
+const jsonBody = (schema: string): Schema => ({ "application/json": { schema: ref(schema) } });
+const hdr = (description: string, schema: Schema = str): Schema => ({ description, schema });
+
+const headers: Record<string, Schema> = {
+  CacheControl: hdr("Edge cache time. Data answers: 10 minutes fresh, then up to 15 minutes stale while it refreshes. `/cities` and `/accuracy`: 1 hour."),
+  Cors: hdr("Always `*`."),
+  Attribution: hdr("Link to the page that lists every source and its licence."),
+  Policy: hdr("The rate limit, e.g. `120;w=60`: 120 requests in a 60 second window. Absent while the limit is off."),
+  Cache: hdr("`miss`, `fresh` or `stale` in the server's own cache."),
+  CacheAge: hdr("Seconds since the server built the answer.", int),
+  RetryAfter: hdr("Seconds to wait before trying again.", int),
 };
 
-/** `$ref` to a component schema, spelled once. */
-const ref = (name: string) => ({ $ref: `#/components/schemas/${name}` });
+const okHeaders = {
+  "Cache-Control": { $ref: "#/components/headers/CacheControl" },
+  "Access-Control-Allow-Origin": { $ref: "#/components/headers/Cors" },
+  "X-WW-Attribution": { $ref: "#/components/headers/Attribution" },
+  "X-WW-Cache": { $ref: "#/components/headers/Cache" },
+  "X-WW-Cache-Age": { $ref: "#/components/headers/CacheAge" },
+  "RateLimit-Policy": { $ref: "#/components/headers/Policy" },
+};
 
-/** A JSON response body of the given component schema. */
-const jsonBody = (description: string, schema: Schema | { $ref: string }) => ({
-  description,
-  content: { "application/json": { schema } },
-});
+const responses: Record<string, Schema> = {
+  NotFound: { description: "Unknown city or ward, or a malformed slug.", content: jsonBody("Error") },
+  BadSource: { description: "`source` is not `blend` or an air quality source id. The body lists the allowed ones in `allowed`.", content: jsonBody("Error") },
+  RateLimited: {
+    description: "More than 120 requests a minute from one client. Not cached.",
+    headers: { "Retry-After": { $ref: "#/components/headers/RetryAfter" }, "RateLimit-Policy": { $ref: "#/components/headers/Policy" }, "RateLimit-Limit": hdr("The limit, requests per minute.", int), "RateLimit-Remaining": hdr("Always 0 on a 429.", int), "RateLimit-Reset": hdr("Seconds until the window resets.", int) },
+    content: jsonBody("RateLimited"),
+  },
+  NoLiveData: { description: "Every source failed and no recent snapshot exists. No numbers are sent. Retry after the `Retry-After` seconds.", headers: { "Retry-After": { $ref: "#/components/headers/RetryAfter" } }, content: jsonBody("NoLiveData") },
+};
 
-const errorResponse = (description: string) => jsonBody(description, ref("Error"));
+const slugParam: Schema = { name: "slug", in: "path", required: true, description: "City slug from `/cities`, e.g. `new-york-city`.", schema: { type: "string", pattern: "^[a-z0-9]+(-[a-z0-9]+)*$" } };
 
-/** The 429 every endpoint can return, spelled once. */
-const rateLimitedResponse = errorResponse(
-  "Rate limited. The whole dataset is one call to /export; cache it rather than polling."
-);
+function cityOp(operationId: string, summary: string, schema: string, extra: Schema = {}): Schema {
+  return {
+    get: {
+      operationId,
+      summary,
+      parameters: [slugParam, ...((extra.parameters as Schema[] | undefined) ?? [])],
+      responses: {
+        "200": { description: "OK", headers: okHeaders, content: jsonBody(schema) },
+        ...((extra.responses as Schema | undefined) ?? {}),
+        "404": { $ref: "#/components/responses/NotFound" },
+        "429": { $ref: "#/components/responses/RateLimited" },
+        "503": { $ref: "#/components/responses/NoLiveData" },
+      },
+    },
+  };
+}
 
-export function buildSpec(origin: string) {
+export function buildSpec(baseUrl: string, aqSources: readonly string[] = []): Schema {
   return {
     openapi: "3.1.0",
     info: {
       title: "WeatherWarden API",
-      // The version of the v1 API contract, not of the site or dataset release
-      // (CITATION.cff), so it does not move at a release. Its major number is
-      // the v1 in the path. See docs/api.md#versioning. Changing it changes
-      // the generated clients, which then need regenerating.
       version: "1.0.0",
       description:
-        "Read-only access to Mumbai ward-level heat vulnerability data and nature-based cooling recommendations.\n\n" +
-        "No authentication. Open CORS. Cached at the edge; the underlying data changes monthly at most.\n\n" +
-        "Every response carries a `source` field of `database` or `snapshot`. The API falls back to committed static snapshots when the database is unavailable, so it stays up rather than returning 500s; snapshot data is at most one refresh behind. Both sources return identical field names and an identical key set, so a client never needs to branch on `source`.\n\n" +
-        "Ward codes contain a slash for split wards and must be URL-encoded: `F/N` becomes `F%2FN`.",
-      license: { name: "Apache-2.0", url: "https://github.com/AnayDhawan/UCIP/blob/main/LICENSE" },
+        "Read-only weather, air quality and heat data for 16 cities. No key, open CORS, cached at the edge. Every answer lists the sources it used in `attribution`; show them. Data keeps each source's licence (see /sources); the code is Apache-2.0.",
+      license: { name: "Apache-2.0", url: "https://www.apache.org/licenses/LICENSE-2.0" },
     },
-    servers: [{ url: `${origin}/api/v1` }],
+    servers: [{ url: `${baseUrl}/api/v1` }],
     paths: {
-      "/meta": {
+      "/cities": {
         get: {
-          operationId: "getMeta",
-          summary: "What this deployment serves",
-          description:
-            "Coverage, counts, weighting method, licence and links. Includes whether the PCA weighting fell back to published literature weights, and the composite window the figures were computed from.",
-          responses: {
-            "200": jsonBody("Deployment metadata", ref("Meta")),
-            "429": rateLimitedResponse,
-          },
+          operationId: "listCities",
+          summary: "The cities the API covers",
+          responses: { "200": { description: "OK", headers: okHeaders, content: jsonBody("Cities") }, "429": { $ref: "#/components/responses/RateLimited" } },
         },
       },
-      "/wards": {
-        get: {
-          operationId: "listWards",
-          summary: "All wards, ranked most vulnerable first",
-          parameters: [
-            {
-              name: "limit",
-              in: "query",
-              schema: { type: "integer", minimum: 1, maximum: 24, default: 24 },
-            },
-            {
-              name: "geometry",
-              in: "query",
-              schema: { type: "boolean", default: false },
-              description: "Include ward polygons. Large; off by default.",
-            },
-          ],
-          responses: {
-            "200": jsonBody("Ward list", ref("WardListResponse")),
-            "429": rateLimitedResponse,
-            "503": errorResponse("Ward data is temporarily unavailable."),
-          },
-        },
-      },
-      "/wards/{wardId}": {
+      "/city/{slug}": cityOp("getCity", "The whole snapshot for one city", "Snapshot"),
+      "/city/{slug}/hourly": cityOp("getHourly", "The hourly forecast", "Hourly"),
+      "/city/{slug}/daily": cityOp("getDaily", "Daily highs and lows", "Daily"),
+      "/city/{slug}/aq": cityOp("getAirQuality", "Raw concentrations and the air quality index", "AqAnswer", {
+        parameters: [{ name: "source", in: "query", required: false, description: "Use one source instead of the blend.", schema: { type: "string", enum: ["blend", ...aqSources] } }],
+        responses: { "400": { $ref: "#/components/responses/BadSource" } },
+      }),
+      "/city/{slug}/accuracy": cityOp("getAccuracy", "Accuracy summary (not validated yet)", "AccuracyAnswer"),
+      "/city/{slug}/ward/{ward}": {
         get: {
           operationId: "getWard",
-          summary: "One ward with its recommendations",
-          parameters: [
-            {
-              name: "wardId",
-              in: "path",
-              required: true,
-              schema: { type: "string" },
-              example: "F%2FN",
-              description: "BMC ward code, URL-encoded.",
-            },
-          ],
+          summary: "A ward, with values for the whole city",
+          parameters: [slugParam, { name: "ward", in: "path", required: true, description: "Ward id from the ward page URL, e.g. `F-S`.", schema: { type: "string", pattern: "^[A-Za-z0-9-]+$" } }],
           responses: {
-            "200": jsonBody("Ward and its ranked recommendations", ref("WardDetailResponse")),
-            "400": errorResponse("Malformed ward code"),
-            "404": errorResponse("No such ward"),
-            "429": rateLimitedResponse,
-          },
-        },
-      },
-      "/lookup": {
-        get: {
-          operationId: "lookupPoint",
-          summary: "Find the ward containing a coordinate",
-          description:
-            "Point-in-polygon lookup. Answers 'what is the heat risk where I am' without needing to know a ward code.",
-          parameters: [
-            {
-              name: "lat",
-              in: "query",
-              required: true,
-              schema: { type: "number", minimum: -90, maximum: 90 },
-              example: 19.076,
-            },
-            {
-              name: "lon",
-              in: "query",
-              required: true,
-              schema: { type: "number", minimum: -180, maximum: 180 },
-              example: 72.877,
-            },
-          ],
-          responses: {
-            "200": jsonBody("The containing ward and its top recommendation", ref("LookupResponse")),
-            "400": errorResponse("Missing or invalid coordinates"),
-            "404": errorResponse("The point is outside every covered ward"),
-            "429": rateLimitedResponse,
-          },
-        },
-      },
-      "/recommendations": {
-        get: {
-          operationId: "listRecommendations",
-          summary: "Nature-based-solution recommendations",
-          parameters: [
-            { name: "ward", in: "query", schema: { type: "string" }, example: "F%2FN" },
-            { name: "limit", in: "query", schema: { type: "integer", maximum: 500 } },
-          ],
-          responses: {
-            "200": jsonBody("Ranked recommendations", ref("RecommendationListResponse")),
-            "400": errorResponse("Invalid ward code"),
-            "429": rateLimitedResponse,
-          },
-        },
-      },
-      "/cells": {
-        get: {
-          operationId: "listCells",
-          summary: "The 1 km analysis grid",
-          description:
-            "Per-cell measurements the ward scores are built from, for checking the working rather than trusting the rollup.",
-          parameters: [
-            { name: "ward", in: "query", schema: { type: "string" } },
-            {
-              name: "bbox",
-              in: "query",
-              schema: { type: "string" },
-              example: "72.80,19.00,72.95,19.15",
-              description:
-                "minLon,minLat,maxLon,maxLat. Returns cells overlapping the box. " +
-                "A bbox query is served from the snapshot, which is the source that carries geometry.",
-            },
-            { name: "limit", in: "query", schema: { type: "integer", minimum: 1, maximum: 1000, default: 1000 } },
-            { name: "offset", in: "query", schema: { type: "integer", minimum: 0, default: 0 } },
-            { name: "geometry", in: "query", schema: { type: "boolean", default: false } },
-          ],
-          responses: {
-            "200": jsonBody("Grid cells", ref("CellListResponse")),
-            "400": errorResponse("Bad bbox or ward code"),
-            "429": rateLimitedResponse,
-            "503": errorResponse("Cell data is temporarily unavailable."),
-          },
-        },
-      },
-      "/export": {
-        get: {
-          operationId: "exportDataset",
-          summary: "The whole dataset in one call",
-          description:
-            "The complete published dataset as GeoJSON or CSV. The preferred route for bulk access: one cached request instead of paging the other endpoints. CSV rows carry the feature centre as lon/lat columns, so no geometry library is needed.",
-          parameters: [
-            {
-              name: "dataset",
-              in: "query",
-              schema: { type: "string", enum: ["cells", "wards"], default: "cells" },
-            },
-            {
-              name: "format",
-              in: "query",
-              schema: { type: "string", enum: ["geojson", "csv"], default: "geojson" },
-            },
-          ],
-          responses: {
-            "200": {
-              description: "The full dataset",
-              content: {
-                "application/geo+json": {
-                  schema: {
-                    type: "object",
-                    description: "A GeoJSON FeatureCollection.",
-                    properties: {
-                      type: { type: "string", enum: ["FeatureCollection"] },
-                      features: { type: "array", items: { type: "object" } },
-                    },
-                  },
-                },
-                "text/csv": { schema: { type: "string" } },
-              },
-            },
-            "400": errorResponse("Unknown dataset or format"),
-            "429": rateLimitedResponse,
+            "200": { description: "OK", headers: okHeaders, content: jsonBody("WardAnswer") },
+            "404": { $ref: "#/components/responses/NotFound" },
+            "429": { $ref: "#/components/responses/RateLimited" },
+            "503": { $ref: "#/components/responses/NoLiveData" },
           },
         },
       },
     },
-    components: {
-      schemas: {
-        Ward: ward,
-        Recommendation: recommendation,
-        Cell: cell,
-        Meta: meta,
-        Error: errorSchema,
-        WardListResponse: {
-          type: "object",
-          required: ["source", "count", "wards"],
-          properties: {
-            source: sourceField,
-            count: { type: "integer" },
-            wards: { type: "array", items: ref("Ward") },
-          },
-        },
-        WardDetailResponse: {
-          type: "object",
-          required: ["source", "ward", "recommendations"],
-          properties: {
-            source: sourceField,
-            ward: ref("Ward"),
-            recommendations: { type: "array", items: ref("Recommendation") },
-          },
-        },
-        LookupResponse: {
-          type: "object",
-          required: ["source", "query", "ward"],
-          properties: {
-            source: sourceField,
-            query: {
-              type: "object",
-              description: "The coordinate as parsed, echoed back.",
-              properties: { lat: { type: "number" }, lon: { type: "number" } },
-            },
-            ward: ref("Ward"),
-            top_recommendation: {
-              oneOf: [ref("Recommendation"), { type: "null" }],
-              description: "The highest-priority recommendation for the containing ward, if any.",
-            },
-          },
-        },
-        RecommendationListResponse: {
-          type: "object",
-          required: ["source", "count", "recommendations"],
-          properties: {
-            source: sourceField,
-            count: { type: "integer" },
-            recommendations: { type: "array", items: ref("Recommendation") },
-          },
-        },
-        CellListResponse: {
-          type: "object",
-          required: ["source", "count", "total", "cells"],
-          properties: {
-            source: sourceField,
-            count: { type: "integer", description: "Number of cells returned in this page." },
-            total: { type: "integer", description: "Total matching cells before limit and offset are applied." },
-            cells: { type: "array", items: ref("Cell") },
-          },
-        },
-      },
-    },
+    components: { schemas, responses, headers },
   };
 }

@@ -1,0 +1,79 @@
+import Link from "next/link";
+import Placeholder from "../../_ww/Placeholder";
+import { endpoints } from "@/lib/api/endpoints";
+import { REQUESTS_PER_MINUTE } from "@/lib/rateLimit";
+import { SITE_URL } from "@/lib/ww/site";
+
+export const metadata = {
+  title: "API | WeatherWarden",
+};
+
+/** The v1 endpoint list, read from the OpenAPI spec. The prose stays a placeholder; the spec carries every field description. */
+export default function ApiDocPage() {
+  const list = endpoints(SITE_URL);
+  return (
+    <>
+      <h1>API</h1>
+      <Placeholder />
+      <section aria-labelledby="api-base">
+        <h2 id="api-base">Base URL</h2>
+        <p>
+          <code>{SITE_URL}/api/v1</code>
+        </p>
+        <p>
+          <Link href="/docs/api/openapi.json">OpenAPI 3.1 description (JSON)</Link>
+        </p>
+      </section>
+      <section aria-labelledby="api-endpoints">
+        <h2 id="api-endpoints">Endpoints</h2>
+        <table data-testid="api-endpoints">
+          <thead>
+            <tr>
+              <th scope="col">Path</th>
+              <th scope="col">What it returns</th>
+              <th scope="col">Parameters</th>
+              <th scope="col">Statuses</th>
+            </tr>
+          </thead>
+          <tbody>
+            {list.map((e) => (
+              <tr key={e.path}>
+                <td>
+                  GET <code>{e.path}</code>
+                </td>
+                <td>{e.summary}</td>
+                <td>{e.params.map((p) => `${p.name} (${p.where}${p.required ? "" : ", optional"})`).join(", ") || "none"}</td>
+                <td>{e.statuses.join(", ")}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </section>
+      <section aria-labelledby="api-limits">
+        <h2 id="api-limits">Limits and headers</h2>
+        <table data-testid="api-limits">
+          <tbody>
+            <tr>
+              <th scope="row">Rate limit</th>
+              <td>{REQUESTS_PER_MINUTE} requests a minute per client; 429 with Retry-After beyond it</td>
+            </tr>
+            <tr>
+              <th scope="row">Cache</th>
+              <td>10 minutes fresh, 15 minutes stale while refreshing</td>
+            </tr>
+            <tr>
+              <th scope="row">CORS</th>
+              <td>open, any origin</td>
+            </tr>
+            <tr>
+              <th scope="row">Attribution</th>
+              <td>
+                the <code>attribution</code> list in every answer; sources and licences on <Link href="/sources">Sources</Link>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+    </>
+  );
+}

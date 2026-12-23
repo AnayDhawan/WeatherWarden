@@ -31,7 +31,6 @@ web/legacy-ucip/src/app/api/v1/meta/route.ts:AnayDhawan/UCIP
 web/legacy-ucip/src/app/components/SiteFooter.test.tsx:AnayDhawan/UCIP
 web/legacy-ucip/src/app/components/SiteFooter.tsx:AnayDhawan/UCIP
 web/legacy-ucip/src/app/contribute/page.tsx:AnayDhawan/UCIP
-web/src/lib/openapiSpec.ts:AnayDhawan/UCIP
 
 # The brand kit's own usage rule, quoted from the kit unchanged
 brand/press-kit/press-kit.md:Do not call it UCIP

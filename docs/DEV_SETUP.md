@@ -46,3 +46,7 @@ None is required. The full list, with what each is for, is in `web/.env.example`
 The public API (`/api/v1/...`) limits each client to 120 requests a minute. IPv4 clients are counted by address, IPv6 clients by their /64. Over the limit the answer is `429` with `Retry-After` (seconds). Answers carry `RateLimit-Policy: 120;w=60`; the live count is sent only on a 429, because a cached answer would show someone else's count.
 
 The limit is off until `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` are both set (Upstash Redis, names only in `.env.example`). With them unset every request passes and no rate limit header is sent. If the store is down, requests pass too. Cached answers are served by the CDN and never reach the limiter.
+
+## Where am I: `POST /api/locate`
+
+Body `{ "lat": 19.076, "lon": 72.877 }` (the page rounds to 3 decimals, about 110 m; the server rounds again and keeps nothing). Answer `level` is `ward` (with `ward.id` and `ward.name`), `city` (inside a covered city's search radius but in no ward, or the city has no ward outlines) or `none` (with `nearest.city` and `nearest.distanceKm`). Outlines come from `config/wards/geometry/<city>.json`, made by `node scripts/wards/simplify.mjs <city> <source geojson>` and copied by `npm run sync`; only Mumbai has one. The position is never logged or stored, the answer is never cached, there is no CORS, and the rate limit above applies. The simplified outlines agreed with the originals for 99.55 % of 200,000 random points over the Mumbai box; the rest are within about 50 m of a ward edge.

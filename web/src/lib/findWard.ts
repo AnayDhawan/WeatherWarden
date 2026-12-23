@@ -1,63 +1,26 @@
-/**
- * Find-my-ward plumbing (issue #116): turn the browser's location into a BMC
- * ward id.
- *
- * Two pure, testable steps, wired together by the dashboard's "find my ward"
- * button: geolocation (navigator.geolocation) -> /api/v1/lookup -> ward id.
- * Everything here is deliberately UI-free. The policy decisions that matter to
- * users, only asking for location on a button tap, never on page load, and
- * wording every refusal without blaming the user, live with the caller, which
- * is also where the button's loading/disabled state is owned.
- *
- * Failures are typed as {@link LocateFailure} so the caller can render the
- * right message instead of sniffing strings. {@link LOCATE_ERROR_MESSAGE}
- * keeps that copy in one place.
- */
+// Browser side of "where am I": ask for the position on a tap, round it, and ask POST /api/locate which ward or city it is in.
+// Failures are typed so the caller can word each one; this file holds no copy.
 
-/** Why "where am I" failed, from the user's point of view. */
-export type LocateFailureKind =
-  | "unsupported" // no geolocation API at all
-  | "denied" // user refused the permission prompt
-  | "unavailable" // permission granted, position unknown
-  | "timeout" // position did not arrive in time
-  | "outside" // position resolved, but not inside any BMC ward
-  | "lookup"; // the ward lookup failed for another reason
+export type LocateFailureKind = "unsupported" | "denied" | "unavailable" | "timeout" | "lookup";
 
 export interface LocateFailure {
   kind: LocateFailureKind;
 }
 
-/** Copy for each failure kind, one sentence, no jargon. */
-export const LOCATE_ERROR_MESSAGE: Record<LocateFailureKind, string> = {
-  unsupported: "Location isn't available in this browser.",
-  denied: "Location permission was denied. You can pick your ward from the list instead.",
-  unavailable: "Your location couldn't be determined right now.",
-  timeout: "Finding your location timed out. Try again.",
-  outside: "You're outside the 24 BMC wards, so there's no ward here.",
-  lookup: "Couldn't look up your ward. Try again in a moment.",
-};
+export type LocateAnswer =
+  | { level: "ward"; city: string; ward: { id: string; name: string } }
+  | { level: "city"; city: string; ward: null }
+  | { level: "none"; city: null; ward: null; nearest: { city: string; distanceKm: number } };
 
 export function isLocateFailure(value: unknown): value is LocateFailure {
-  return (
-    typeof value === "object" &&
-    value !== null &&
-    "kind" in value &&
-    typeof (value as LocateFailure).kind === "string"
-  );
+  return typeof value === "object" && value !== null && "kind" in value && typeof (value as LocateFailure).kind === "string";
 }
 
 function positionErrorKind(error: GeolocationPositionError): LocateFailure {
   // GeolocationPositionError codes are 1 (denied), 2 (unavailable), 3 (timeout).
-  switch (error.code) {
-    case 1:
-      return { kind: "denied" };
-    case 2:
-      return { kind: "unavailable" };
-    case 3:
-      return { kind: "timeout" };
-    default:
-      return { kind: "unavailable" };
-  }
+  if (error.code === 1) return { kind: "denied" };
+  if (error.code === 3) return { kind: "timeout" };
+  return { kind: "unavailable" };
 }
 
 export interface LatLng {
@@ -65,16 +28,7 @@ export interface LatLng {
   lng: number;
 }
 
-/**
- * Requests the current position, resolving to coordinates or rejecting with a
- * {@link LocateFailure}. Called from a click handler only, never from an
- * effect, so the browser's permission prompt is tied to a user gesture.
- *
- * The timeout and maximumAge are deliberate: a 10s cap stops a slow fix from
- * hanging the button forever, and maximumAge accepts a cached fix from the
- * last few minutes, still accurate enough for a ward lookup, which only
- * needs to know which of the 24 wards contains the visitor.
- */
+/** Called from a click handler only, so the permission prompt belongs to a user gesture. A cached fix up to 5 minutes old is fine. */
 export function requestLocation(): Promise<LatLng> {
   return new Promise((resolve, reject) => {
     if (typeof navigator === "undefined" || !("geolocation" in navigator)) {
@@ -82,46 +36,32 @@ export function requestLocation(): Promise<LatLng> {
       return;
     }
     navigator.geolocation.getCurrentPosition(
-      (position) =>
-        resolve({ lat: position.coords.latitude, lng: position.coords.longitude }),
+      (position) => resolve({ lat: position.coords.latitude, lng: position.coords.longitude }),
       (error) => reject(positionErrorKind(error)),
       { enableHighAccuracy: false, timeout: 10000, maximumAge: 5 * 60 * 1000 }
     );
   });
 }
 
-export interface WardHit {
-  ward_id: string;
-}
+/** 3 decimals is about 110 m: enough for a ward, and the exact fix never leaves the device. */
+const round3 = (x: number) => Math.round(x * 1000) / 1000;
 
-/**
- * Resolves a coordinate to its containing ward via GET /api/v1/lookup.
- * A 404 means the point is outside the 24 BMC wards; anything else non-OK or
- * malformed is treated as a lookup failure rather than guessed at.
- */
-export async function lookupWard(lat: number, lng: number): Promise<WardHit> {
-  const params = new URLSearchParams({ lat: String(lat), lon: String(lng) });
+/** POST /api/locate. Outside every covered city is an answer (level "none"), not a failure. */
+export async function lookupWard(lat: number, lng: number): Promise<LocateAnswer> {
   let res: Response;
   try {
-    res = await fetch(`/api/v1/lookup?${params.toString()}`);
+    res = await fetch("/api/locate", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ lat: round3(lat), lon: round3(lng) }) });
   } catch {
     throw { kind: "lookup" } satisfies LocateFailure;
   }
-  if (res.status === 404) throw { kind: "outside" } satisfies LocateFailure;
   if (!res.ok) throw { kind: "lookup" } satisfies LocateFailure;
-  const data = (await res.json().catch(() => null)) as {
-    ward?: WardHit;
-  } | null;
-  if (!data?.ward?.ward_id) throw { kind: "lookup" } satisfies LocateFailure;
-  return { ward_id: data.ward.ward_id };
+  const data = (await res.json().catch(() => null)) as (LocateAnswer & { schema?: number }) | null;
+  if (!data || !["ward", "city", "none"].includes(data.level)) throw { kind: "lookup" } satisfies LocateFailure;
+  return data;
 }
 
-/**
- * The whole find-my-ward flow: location fix, then ward lookup. Resolves to the
- * containing ward id, rejects with a {@link LocateFailure}.
- */
-export async function findMyWard(): Promise<string> {
+/** The whole flow: a location fix, then the lookup. Rejects with a {@link LocateFailure}. */
+export async function findMyWard(): Promise<LocateAnswer> {
   const { lat, lng } = await requestLocation();
-  const { ward_id } = await lookupWard(lat, lng);
-  return ward_id;
+  return lookupWard(lat, lng);
 }

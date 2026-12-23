@@ -27,7 +27,8 @@ Files under `data/`. Source and licence text is copied from where the repo recor
 
 | File | Source | Licence | Recorded in |
 |---|---|---|---|
-| `data/bmc_wards.geojson` | Datameet Municipal Spatial Data (BMC wards), https://github.com/datameet/Municipal_Spatial_Data | licence not recorded here: confirm before reuse | `web/src/lib/cities/mumbai.json`, `docs/DATA-DICTIONARY.md` |
+| `data/bmc_wards.geojson` | Datameet Municipal Spatial Data (BMC wards), https://github.com/datameet/Municipal_Spatial_Data/tree/master/Mumbai | CC BY-SA 2.5 India, stated in that folder's Readme (read 2026-12-23); the repository's CC BY 4.0 default does not apply to it | `web/src/lib/cities/mumbai.json`, `docs/DATA-DICTIONARY.md` |
+| `config/wards/geometry/mumbai.json` (and its copy in `web/generated/config/`) | The BMC ward polygons above, simplified to about 50 m by `scripts/wards/simplify.mjs` and used by `POST /api/locate` | CC BY-SA 2.5 India, as an adaptation: it carries the credit and licence in the file itself. Share-alike means the owner must decide how this file is licensed (no licence file was added) | `scripts/wards/simplify.mjs` |
 | `data/slumClusters.geojson` | Datameet slum-cluster polygons (a one-off Mumbai digitisation) | licence not recorded here: confirm before reuse | `web/src/lib/cities/mumbai.json`, `docs/DATA-DICTIONARY.md` |
 | `data/pune_wards.geojson` | Datameet Municipal Spatial Data (PMC admin wards, 2017), https://github.com/datameet/Municipal_Spatial_Data/tree/master/Pune | licence not recorded here: confirm before reuse | `web/src/lib/cities/pune.json` |
 | `data/census2011_ward_age_mumbai.csv` | Census of India 2011, Primary Census Abstract, Greater Mumbai (M Corp.), Census ward level, as redistributed by OpenCity (https://data.opencity.in/dataset/mumbai-ward-wise-census-data) | "Other (Public Domain)", as labelled by OpenCity | `pipeline/build_census_table.py` |

@@ -1,10 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import {
-  findMyWard,
-  LOCATE_ERROR_MESSAGE,
-  lookupWard,
-  requestLocation,
-} from "./findWard";
+import { findMyWard, lookupWard, requestLocation } from "./findWard";
 import type { LocateFailureKind } from "./findWard";
 
 /**
@@ -90,25 +85,26 @@ describe("requestLocation", () => {
 });
 
 describe("lookupWard", () => {
-  it("resolves the ward id from a 200 response", async () => {
-    vi.stubGlobal(
-      "fetch",
-      vi.fn().mockResolvedValue(
-        new Response(JSON.stringify({ ward: { ward_id: "L" } }), { status: 200 })
-      )
-    );
-    await expect(lookupWard(19.076, 72.877)).resolves.toEqual({ ward_id: "L" });
-    const url = String(vi.mocked(fetch).mock.calls[0]?.[0]);
-    expect(url).toContain("/api/v1/lookup?lat=19.076&lon=72.877");
+  const answer = (body: object, status = 200) => vi.fn().mockResolvedValue(new Response(JSON.stringify(body), { status }));
+
+  it("POSTs the position rounded to 3 decimals and returns the answer", async () => {
+    vi.stubGlobal("fetch", answer({ schema: 1, level: "ward", city: "mumbai", ward: { id: "L", name: "L" } }));
+    await expect(lookupWard(19.07612345, 72.87698765)).resolves.toMatchObject({ level: "ward", ward: { id: "L" } });
+    const [url, init] = vi.mocked(fetch).mock.calls[0] as [string, RequestInit];
+    expect(url).toBe("/api/locate");
+    expect(init.method).toBe("POST");
+    expect(JSON.parse(init.body as string)).toEqual({ lat: 19.076, lon: 72.877 });
   });
 
-  it("fails with kind 'outside' on a 404", async () => {
-    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(null, { status: 404 })));
-    await expect(lookupWard(0, 0)).rejects.toEqual({ kind: "outside" });
+  it("outside every covered city is an answer, not a failure", async () => {
+    vi.stubGlobal("fetch", answer({ schema: 1, level: "none", city: null, ward: null, nearest: { city: "mumbai", distanceKm: 120 } }));
+    await expect(lookupWard(18.52, 73.86)).resolves.toMatchObject({ level: "none", nearest: { city: "mumbai" } });
   });
 
-  it("fails with kind 'lookup' on other errors and on network failure", async () => {
+  it("fails with kind 'lookup' on an error status, a malformed answer and a network failure", async () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(null, { status: 503 })));
+    await expect(lookupWard(19.076, 72.877)).rejects.toEqual({ kind: "lookup" });
+    vi.stubGlobal("fetch", answer({ level: "galaxy" }));
     await expect(lookupWard(19.076, 72.877)).rejects.toEqual({ kind: "lookup" });
     vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new TypeError("offline")));
     await expect(lookupWard(19.076, 72.877)).rejects.toEqual({ kind: "lookup" });
@@ -116,46 +112,26 @@ describe("lookupWard", () => {
 });
 
 describe("findMyWard", () => {
-  it("runs geolocation then lookup and returns the ward id", async () => {
-    const restore = stubGeolocation((onOk) => onOk(okPosition(19.076, 72.877)));
+  it("runs geolocation then the lookup", async () => {
+    const restore = stubGeolocation((onOk) => onOk(okPosition(19.0596, 72.8295)));
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(JSON.stringify({ level: "ward", city: "mumbai", ward: { id: "H-W", name: "H/W" } }), { status: 200 })));
     try {
-      vi.stubGlobal(
-        "fetch",
-        vi.fn().mockResolvedValue(
-          new Response(JSON.stringify({ ward: { ward_id: "L" } }), { status: 200 })
-        )
-      );
-      await expect(findMyWard()).resolves.toBe("L");
+      await expect(findMyWard()).resolves.toMatchObject({ ward: { id: "H-W" } });
+      expect(JSON.parse(vi.mocked(fetch).mock.calls[0][1]!.body as string)).toEqual({ lat: 19.06, lon: 72.83 });
     } finally {
       restore();
     }
   });
 
-  it("propagates a permission denial without calling the lookup", async () => {
+  it("does not look up when the location fails", async () => {
+    removeGeolocationStub();
     const restore = stubGeolocation((_ok, onErr) => onErr!(positionError(1)));
-    const fetchMock = vi.fn();
-    vi.stubGlobal("fetch", fetchMock);
+    vi.stubGlobal("fetch", vi.fn());
     try {
       await expect(findMyWard()).rejects.toEqual({ kind: "denied" });
-      expect(fetchMock).not.toHaveBeenCalled();
+      expect(fetch).not.toHaveBeenCalled();
     } finally {
       restore();
-    }
-  });
-});
-
-describe("LOCATE_ERROR_MESSAGE", () => {
-  it("has copy for every failure kind", () => {
-    const kinds: LocateFailureKind[] = [
-      "unsupported",
-      "denied",
-      "unavailable",
-      "timeout",
-      "outside",
-      "lookup",
-    ];
-    for (const kind of kinds) {
-      expect(LOCATE_ERROR_MESSAGE[kind]).toBeTruthy();
     }
   });
 });

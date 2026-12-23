@@ -2,9 +2,9 @@
 
 ## Intent
 
-Temperature for each city is built from reliable local sources for that city plus standard global sources, and the app shows the mean of them. The method is not final.
+Temperature "now" for each city is the median of the quality-checked stations around it, and a model value only where no station passes. The hourly forecast is the equal-weight mean of the Open-Meteo models. The method is provisional: the accuracy harness decides. Full method card: `docs/methods/temp-now.md`.
 
-No source is named yet. `temperature_sources` in each `config/cities/<slug>.yaml` is a stub: `local: []`, `global: []`, `blend: mean`, all marked TODO.
+`temperature_sources` in each `config/cities/<slug>.yaml` is still a stub (`local: []`, `global: []`, `blend: mean`); the sources per city are set in code (`adapterIdsFor`, below), not in that field.
 
 ## Display rule
 
@@ -12,12 +12,13 @@ No source is named yet. `temperature_sources` in each `config/cities/<slug>.yaml
 - A blended value can show the spread: the lowest to the highest source.
 - A blended value is never described as "measured at your ward" unless a source is physically inside that ward.
 
-## Open questions
+## Answered questions (W1-19, 2026-12-23)
 
-- One source disagrees badly with the rest: use the mean, the median or a trimmed mean?
-- How stale may a reading be before it is dropped from the blend?
-- Which local and global sources does each city use?
-- What is shown when only one source is available?
+- One source disagrees badly with the rest: the median (a mean of five moves by a fifth of the bad value, the median does not). Spread over 3 C sets `sources-disagree`.
+- How stale may a reading be before it is dropped from "now": 60 minutes, for every source (Decisions, Berlin).
+- Which local and global sources does each city use: the table below, "Which sources serve which city".
+- What is shown when only one source is available: that source, with `single-station` and "n = 1".
+- Why the models are not averaged into "now": a measured and a modelled value are never mixed into one number labelled measured.
 
 ## Source registry (P1-02)
 

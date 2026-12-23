@@ -1,0 +1,61 @@
+# San Francisco ward registry: the 11 supervisor districts (2022 boundaries). No archetype is assigned yet and no areas are listed.
+# Source: DataSF "Current Supervisor Districts" (cqbw-m5m3), San Francisco Redistricting Task Force, read 2026-12-23. docs/wards/san-francisco.md has the decision.
+# id is the district number. The supervisors' names are in the dataset and are deliberately not copied: a ward is a place, not a person.
+city: san-francisco
+source: DataSF cqbw-m5m3 (Current Supervisor Districts)
+wards:
+  - id: "district-1"
+    name: "District 1"
+    gid: 1
+    areas: []
+    archetype: TODO
+  - id: "district-2"
+    name: "District 2"
+    gid: 2
+    areas: []
+    archetype: TODO
+  - id: "district-3"
+    name: "District 3"
+    gid: 3
+    areas: []
+    archetype: TODO
+  - id: "district-4"
+    name: "District 4"
+    gid: 4
+    areas: []
+    archetype: TODO
+  - id: "district-5"
+    name: "District 5"
+    gid: 5
+    areas: []
+    archetype: TODO
+  - id: "district-6"
+    name: "District 6"
+    gid: 6
+    areas: []
+    archetype: TODO
+  - id: "district-7"
+    name: "District 7"
+    gid: 7
+    areas: []
+    archetype: TODO
+  - id: "district-8"
+    name: "District 8"
+    gid: 8
+    areas: []
+    archetype: TODO
+  - id: "district-9"
+    name: "District 9"
+    gid: 9
+    areas: []
+    archetype: TODO
+  - id: "district-10"
+    name: "District 10"
+    gid: 10
+    areas: []
+    archetype: TODO
+  - id: "district-11"
+    name: "District 11"
+    gid: 11
+    areas: []
+    archetype: TODO

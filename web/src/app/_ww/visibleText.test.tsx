@@ -42,6 +42,13 @@ describe("no TODO and no raw codes on public pages", () => {
     }
   });
 
+  it("ward pages of the other cities with a registry", async () => {
+    for (const [city, ward] of [["singapore", "ang-mo-kio"], ["new-york-city", "staten-island-3"], ["san-francisco", "district-11"]]) {
+      const { container } = render(await WardPage({ params: Promise.resolve({ city, ward }) }));
+      check(`${city}/${ward}`, container);
+    }
+  });
+
   it("methodology and dashboard", async () => {
     check("methodology", render(<MethodologyPage />).container);
     check("dashboard", render(await DashboardPage()).container);

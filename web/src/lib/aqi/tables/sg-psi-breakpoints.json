@@ -1,0 +1,20 @@
+{
+  "id": "sg-psi/2014-03",
+  "standard": "Singapore PSI sub-index breakpoints",
+  "source": {
+    "url": "http://www.haze.gov.sg/docs/default-source/faq/computation-of-the-pollutant-standards-index-%28psi%29.pdf",
+    "readFrom": "https://web.archive.org/web/2023id_/http://www.haze.gov.sg/docs/default-source/faq/computation-of-the-pollutant-standards-index-%28psi%29.pdf",
+    "title": "Computation of the Pollutant Standards Index (PSI), NEA, last updated March 2014, 2 pages",
+    "checked": "2026-12-23"
+  },
+  "index": [0, 50, 100, 200, 300, 400, 500],
+  "pollutants": {
+    "pm25": { "unit": "ug/m3", "averaging": "24h", "conc": [0, 12, 55, 150, 250, 350, 500] },
+    "pm10": { "unit": "ug/m3", "averaging": "24h", "conc": [0, 50, 150, 350, 420, 500, 600] },
+    "so2": { "unit": "ug/m3", "averaging": "24h", "conc": [0, 80, 365, 800, 1600, 2100, 2620] },
+    "co": { "unit": "mg/m3", "averaging": "8h", "conc": [0, 5, 10, 17, 34, 46, 57.5] },
+    "o3": { "unit": "ug/m3", "averaging": "8h", "conc": [0, 118, 157, 235, 785, 980, 1180], "useOneHourAbove": 785 },
+    "no2": { "unit": "ug/m3", "averaging": "1h", "index": [200, 300, 400, 500], "conc": [1130, 2260, 3000, 3750], "reportedFrom": 1130 }
+  },
+  "worked": { "pm25_24h": 40, "subIndex": 83 }
+}

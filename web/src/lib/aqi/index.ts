@@ -8,4 +8,5 @@ export * from "./eaqi";
 export * from "./daqi";
 export * from "./qld";
 export * from "./psi";
+export * from "./nsw";
 export * from "./health";

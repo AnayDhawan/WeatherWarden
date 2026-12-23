@@ -53,6 +53,9 @@ const HOUR = 3600_000;
 const FRESH_MS = 3 * HOUR;
 const HOURS = 24;
 
+/** Two stations of different sources closer than this are one physical site. */
+const COLOCATED_KM = 0.3;
+
 export function haversineKm(lat1: number, lon1: number, lat2: number, lon2: number): number {
   const rad = (d: number) => (d * Math.PI) / 180;
   const a =
@@ -136,19 +139,31 @@ export function buildCityAq(input: readonly Observation[], opts: BuildAqOptions)
   }
 
   // 3. Radius and freshness
-  const stations = new Map<string, { source: string; id: string; km: number; fresh: boolean }>();
+  const stations = new Map<string, { source: string; id: string; km: number; fresh: boolean; lat: number; lon: number }>();
   const inRadius: Observation[] = [];
   for (const o of pool) {
     const km = haversineKm(opts.city.lat, opts.city.lon, o.lat, o.lon);
     if (km > opts.city.radiusKm) continue;
     inRadius.push(o);
     const k = `${o.source}|${o.stationId}`;
-    const s = stations.get(k) ?? { source: o.source, id: o.stationId, km, fresh: false };
+    const s = stations.get(k) ?? { source: o.source, id: o.stationId, km, fresh: false, lat: o.lat, lon: o.lon };
     const age = nowMs - Date.parse(o.validAt);
     if (age <= FRESH_MS) s.fresh = true;
     stations.set(k, s);
   }
-  const freshKeys = new Set([...stations.entries()].filter(([, s]) => s.fresh).map(([k]) => k));
+  // The same monitor can arrive from two sources (a US consulate monitor from AirNow and again through OpenAQ). Within 0.3 km of one already kept, a
+  // station of another source is the same site and counts once; the direct source wins over the aggregator.
+  const freshKeys = new Set<string>();
+  const kept: Array<{ source: string; lat: number; lon: number }> = [];
+  const fresh = [...stations.entries()].filter(([, s]) => s.fresh).sort((a, b) => Number(a[1].source === "openaq") - Number(b[1].source === "openaq") || a[1].km - b[1].km);
+  for (const [k, s] of fresh) {
+    if (kept.some((x) => x.source !== s.source && haversineKm(x.lat, x.lon, s.lat, s.lon) < COLOCATED_KM)) {
+      addFlag("colocated-collapsed");
+      continue;
+    }
+    freshKeys.add(k);
+    kept.push(s);
+  }
   const used = inRadius.filter((o) => freshKeys.has(`${o.source}|${o.stationId}`));
 
   let kind: "observed" | "modelled" | "none";

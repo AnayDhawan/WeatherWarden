@@ -87,7 +87,7 @@ To relax it later, pass a per-source `staleAfterMin` to `qcTemperature` in `web/
 
 ## Which sources serve which city
 
-`adapterIdsFor(slug)` in `web/src/lib/data/sources/stations.ts` is the table. Open-Meteo forecast and air quality, and OpenAQ (skipped without a key), serve every city. Added per city: Singapore NEA; Berlin DWD and METAR EDDB; New York and San Francisco NWS and AirNow; Mumbai, Delhi and Bengaluru CPCB and METAR; London Defra and METAR; the rest METAR. METAR is left out where NWS serves the same airport reports or NEA serves dense stations, so a site is never counted twice. Sydney and Melbourne use models plus METAR only (BoM is blocked). Rio de Janeiro: SBGL and SBRJ METAR. McMurdo Station: NZCM METAR (Williams Field) only.
+`adapterIdsFor(slug)` in `web/src/lib/data/sources/stations.ts` is the table. Open-Meteo forecast and air quality, and OpenAQ (skipped without a key), serve every city. Added per city: Singapore NEA; Berlin DWD and METAR EDDB; New York and San Francisco NWS and AirNow; Mumbai and Delhi also AirNow (the US consulate and embassy monitors, one each; probed live for all 16 cities on 2026-12-23 and only these two answer outside the US, and the same monitor reaching us again through OpenAQ is counted once); Mumbai, Delhi and Bengaluru CPCB and METAR; London Defra and METAR; the rest METAR. METAR is left out where NWS serves the same airport reports or NEA serves dense stations, so a site is never counted twice. Sydney and Melbourne use models plus METAR only (BoM is blocked). Rio de Janeiro: SBGL and SBRJ METAR. McMurdo Station: NZCM METAR (Williams Field) only.
 
 ## Reference stations (W1-15)
 

@@ -38,6 +38,9 @@ type Row = { Latitude?: unknown; Longitude?: unknown; UTC?: unknown; Parameter?:
 
 /** Least stations that must have both the newest hour and the one before it for a repeat to count as a copy. */
 const COPY_MIN_STATIONS = 4;
+/** AirNow's FAQ: the previous hour is generally there 10 to 30 minutes past the hour. */
+const SETTLE_MS = 30 * 60_000;
+
 /** Share of those stations repeating their last value at which the newest hour is called a carried-forward copy. */
 const COPY_SHARE = 0.5;
 
@@ -52,6 +55,9 @@ export function dropProvisionalHours(observations: Observation[], now?: Date): {
   const pairs = rows.filter((o) => o.validAt === newest && before.has(key(o)));
   const copies = pairs.filter((o) => before.get(key(o)) === o.value).length;
   if (newest && pairs.length >= COPY_MIN_STATIONS && copies / pairs.length > COPY_SHARE) rows = rows.filter((o) => o.validAt !== newest);
+  // Too few stations to tell a copy by the share (one consulate monitor in Mumbai or Delhi): in the first half hour after the hour ends, when the real
+  // value has not necessarily arrived, a newest value identical to the one before is not trusted. It costs one hour of lag at worst.
+  else if (newest && now && pairs.length > 0 && copies === pairs.length && now.getTime() - Date.parse(newest) < SETTLE_MS) rows = rows.filter((o) => o.validAt !== newest);
   return { kept: rows, dropped: observations.length - rows.length };
 }
 

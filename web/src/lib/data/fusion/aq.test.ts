@@ -51,6 +51,31 @@ describe("buildCityAq: station aggregation", () => {
     expect(r.flags).not.toContain("single-station");
   });
 
+  it("the same monitor from two sources counts once, and the direct source wins over the aggregator", () => {
+    const o = make([
+      { station: "consulate-via-openaq", source: "openaq", dLat: 0.01, values: wobble(40) },
+      { station: "consulate", source: "airnow", dLat: 0.0101, values: wobble(41) },
+      { station: "other", source: "openaq", dLat: 0.08, values: wobble(60) },
+    ]);
+    const r = buildCityAq(o, { now: NOW, city: CITY });
+    expect(r.aq.stationsUsed).toBe(2);
+    expect(r.flags).toContain("colocated-collapsed");
+    expect(r.aq.pm25).toBeCloseTo(50.5, 0); // median of the AirNow value (41.x) and the other station (60.x), not 3 stations
+    const solo = buildCityAq(make([{ station: "a", source: "openaq", values: wobble(40) }, { station: "b", source: "airnow", dLat: 0.0101, values: wobble(42) }]), { now: NOW, city: CITY });
+    expect(solo.aq.stationsUsed).toBe(1);
+    expect(solo.flags).toContain("single-station");
+  });
+
+  it("two different sites of different sources stay two", () => {
+    const o = make([
+      { station: "a", source: "openaq", dLat: 0.01, values: wobble(40) },
+      { station: "b", source: "airnow", dLat: 0.03, values: wobble(50) },
+    ]);
+    const r = buildCityAq(o, { now: NOW, city: CITY });
+    expect(r.aq.stationsUsed).toBe(2);
+    expect(r.flags).not.toContain("colocated-collapsed");
+  });
+
   it("fusion of identical inputs returns that input", () => {
     const o = make([
       { station: "A", values: wobble(25) },

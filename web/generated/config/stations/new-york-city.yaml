@@ -2,6 +2,7 @@
 # type: airport | urban | rural | unclassified. "airport" is set only where the official name or a matching airport station record says so (aviationweather.gov lists EDDB = Berlin/Brandenburg Intl).
 # Everything else is "unclassified" until a human reviews it ([HUMAN]); no type is guessed.
 # Airport vs urban-core bias is NOT asserted here: the harness (P4) measures it per station and writes it to web/generated/accuracy.
+# centre_km is the distance from the city reference point in config/cities (km, 0.1); a test recomputes it.
 # elev_m is null where the official feed does not publish station height; the lapse-rate adjustment then reports "station elevation unknown".
 city: new-york-city
 stations:
@@ -11,6 +12,7 @@ stations:
     type: unclassified
     lat: 40.78333
     lon: -73.96667
+    centre_km: 8.4
     elev_m: 46.9
     checked: 2026-11-26
     from: https://api.weather.gov/stations/KNYC
@@ -20,6 +22,7 @@ stations:
     type: airport
     lat: 40.77917
     lon: -73.88
+    centre_km: 12.8
     elev_m: 6.1
     checked: 2026-11-26
     from: https://api.weather.gov/stations/KLGA
@@ -29,6 +32,7 @@ stations:
     type: airport
     lat: 40.63915
     lon: -73.76393
+    centre_km: 22.1
     elev_m: 3.0
     checked: 2026-11-26
     from: https://api.weather.gov/stations/KJFK
@@ -38,6 +42,17 @@ stations:
     type: airport
     lat: 40.6825
     lon: -74.16944
+    centre_km: 14.2
     elev_m: 4.9
     checked: 2026-11-26
     from: https://api.weather.gov/stations/KEWR
+  - id: "KTEB"
+    source: nws
+    name: "Teterboro, Teterboro Airport"
+    type: airport
+    lat: 40.85889
+    lon: -74.05667
+    centre_km: 16.6
+    elev_m: 2.1
+    checked: 2026-12-23
+    from: https://api.weather.gov/stations/KTEB

@@ -19,6 +19,8 @@ export type StationRef = {
   lon: number;
   /** Undefined when the official feed does not publish station height. */
   elevM?: number;
+  /** Distance from the city reference point, km, as written in the config (a test recomputes it). */
+  centreKm?: number;
   /** Date the entry was checked against its source (YYYY-MM-DD). */
   checked: string;
   /** Official URL the entry was taken from. */
@@ -60,6 +62,7 @@ export function parseStations(slug: string, text: string): StationRef[] {
       lat: num("lat", -90, 90),
       lon: num("lon", -180, 180),
       elevM: typeof elev === "number" ? elev : undefined,
+      centreKm: typeof r.centre_km === "number" ? r.centre_km : undefined,
       checked: str("checked"),
       from: str("from"),
     };

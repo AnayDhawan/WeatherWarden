@@ -2,11 +2,13 @@
 # type: airport | urban | rural | unclassified. "airport" is set only where the official name or a matching airport station record says so (aviationweather.gov lists EDDB = Berlin/Brandenburg Intl).
 # Everything else is "unclassified" until a human reviews it ([HUMAN]); no type is guessed.
 # Airport vs urban-core bias is NOT asserted here: the harness (P4) measures it per station and writes it to web/generated/accuracy.
+# centre_km is the distance from the city reference point in config/cities (km, 0.1); a test recomputes it.
 # elev_m is null where the official feed does not publish station height; the lapse-rate adjustment then reports "station elevation unknown".
 city: mumbai
-# TODO: no free, licensed Indian station feed is confirmed yet (BUILD_PLAN section 9 open item: IMD vs others).
-# The one entry below is an ICAO METAR site from aviationweather.gov station info, listed only so the METAR adapter has a reference.
-# It must not be used until the adapter licence check (P1) clears it.
+# Three METAR airports report now (aviationweather.gov station search 55 km around the city, 2026-12-23): VABB, VAJJ Juhu (1 m) and VANM Navi Mumbai (56 m).
+# No free, licensed Indian station feed is confirmed yet (BUILD_PLAN section 9 open item: IMD vs others), so every Mumbai reading is an airport reading
+# and there is no urban-core station to compare with. Airport sites read differently from the urban core and from each other: the harness measures that, not this file.
+# Licence of METAR for non-US airports is unclear: docs/DATA_SOURCES.md, Decisions.
 stations:
   - id: "VABB"
     source: metar
@@ -14,6 +16,27 @@ stations:
     type: airport
     lat: 19.1
     lon: 72.859
+    centre_km: 3.9
     elev_m: 14
     checked: 2026-11-26
     from: https://aviationweather.gov/api/data/stationinfo?ids=VABB&format=json
+  - id: "VAJJ"
+    source: metar
+    name: "Mumbai/Juhu Arpt"
+    type: airport
+    lat: 19.098
+    lon: 72.834
+    centre_km: 5.8
+    elev_m: 1
+    checked: 2026-12-23
+    from: https://aviationweather.gov/api/data/stationinfo?ids=VAJJ&format=json
+  - id: "VANM"
+    source: metar
+    name: "Navi Mumbai Intl"
+    type: airport
+    lat: 18.984597
+    lon: 73.065253
+    centre_km: 21.6
+    elev_m: 56
+    checked: 2026-12-23
+    from: https://aviationweather.gov/api/data/stationinfo?ids=VANM&format=json

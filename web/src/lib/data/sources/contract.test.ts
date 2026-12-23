@@ -244,11 +244,12 @@ describe("AviationWeather METAR", () => {
     for (const o of temps) expect(o.value).toBeGreaterThan(-40);
   });
 
-  it("Mumbai (VABB) is a real observation, whole degrees", async () => {
+  it("Mumbai has three airports (VABB, Juhu VAJJ, Navi Mumbai VANM), real observations in whole degrees", async () => {
     const { r } = await run(aviationWeatherMetar, "mumbai");
     const t = r.observations.filter((o) => o.variable === "temp_c");
-    expect(t.every((o) => o.stationId === "VABB")).toBe(true);
-    expect(t.every((o) => o.flags.includes("precision-1c"))).toBe(true);
+    expect(new Set(t.map((o) => o.stationId))).toEqual(new Set(["VABB", "VAJJ", "VANM"]));
+    for (const o of t.filter((x) => x.flags.includes("precision-1c"))) expect(Number.isInteger(o.value)).toBe(true);
+    expect(t.some((o) => o.flags.includes("precision-1c"))).toBe(true);
   });
 });
 

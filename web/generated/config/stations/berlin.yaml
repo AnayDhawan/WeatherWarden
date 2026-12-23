@@ -2,6 +2,7 @@
 # type: airport | urban | rural | unclassified. "airport" is set only where the official name or a matching airport station record says so (aviationweather.gov lists EDDB = Berlin/Brandenburg Intl).
 # Everything else is "unclassified" until a human reviews it ([HUMAN]); no type is guessed.
 # Airport vs urban-core bias is NOT asserted here: the harness (P4) measures it per station and writes it to web/generated/accuracy.
+# centre_km is the distance from the city reference point in config/cities (km, 0.1); a test recomputes it.
 # elev_m is null where the official feed does not publish station height; the lapse-rate adjustment then reports "station elevation unknown".
 city: berlin
 stations:
@@ -11,6 +12,7 @@ stations:
     type: unclassified
     lat: 52.631
     lon: 13.5021
+    centre_km: 13.4
     elev_m: 60.0
     checked: 2026-11-26
     from: https://opendata.dwd.de/climate_environment/CDC/observations_germany/climate/hourly/air_temperature/recent/TU_Stundenwerte_Beschreibung_Stationen.txt
@@ -20,6 +22,7 @@ stations:
     type: unclassified
     lat: 52.4537
     lon: 13.3017
+    centre_km: 10.8
     elev_m: 51.0
     checked: 2026-11-26
     from: https://opendata.dwd.de/climate_environment/CDC/observations_germany/climate/hourly/air_temperature/recent/TU_Stundenwerte_Beschreibung_Stationen.txt
@@ -29,6 +32,7 @@ stations:
     type: unclassified
     lat: 52.5447
     lon: 13.5598
+    centre_km: 10.3
     elev_m: 61.0
     checked: 2026-11-26
     from: https://opendata.dwd.de/climate_environment/CDC/observations_germany/climate/hourly/air_temperature/recent/TU_Stundenwerte_Beschreibung_Stationen.txt
@@ -38,6 +42,7 @@ stations:
     type: airport
     lat: 52.3805
     lon: 13.5304
+    centre_km: 17.9
     elev_m: 46.0
     checked: 2026-11-26
     from: https://opendata.dwd.de/climate_environment/CDC/observations_germany/climate/hourly/air_temperature/recent/TU_Stundenwerte_Beschreibung_Stationen.txt
@@ -47,6 +52,17 @@ stations:
     type: unclassified
     lat: 52.4676
     lon: 13.402
+    centre_km: 6.3
     elev_m: 48.0
     checked: 2026-11-26
     from: https://opendata.dwd.de/climate_environment/CDC/observations_germany/climate/hourly/air_temperature/recent/TU_Stundenwerte_Beschreibung_Stationen.txt
+  - id: "EDDB"
+    source: metar
+    name: "Berlin/Brandenburg Intl"
+    type: airport
+    lat: 52.38068
+    lon: 13.53064
+    centre_km: 17.9
+    elev_m: 48
+    checked: 2026-12-23
+    from: https://aviationweather.gov/api/data/stationinfo?ids=EDDB&format=json

@@ -171,6 +171,27 @@ export function loadWard(citySlug: string, wardId: string): Ward | null {
   return loadWards(citySlug).find((w) => w.id === wardId) ?? null;
 }
 
+export type WardGeometry = { id: string; polygons: number[][][][] };
+
+const geometryCache = new Map<string, WardGeometry[]>();
+
+/** Simplified ward outlines for a city (config/wards/geometry/<slug>.json), or [] when the city has none. */
+export function loadWardGeometry(citySlug: string): WardGeometry[] {
+  if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(citySlug)) return [];
+  const file = path.join(configDir(), "wards", "geometry", `${citySlug}.json`);
+  const hit = geometryCache.get(file);
+  if (hit) return hit;
+  if (!fs.existsSync(file)) return [];
+  const raw = JSON.parse(fs.readFileSync(file, "utf-8")) as { features?: Array<{ properties?: { id?: unknown }; geometry?: { type?: unknown; coordinates?: unknown } }> };
+  if (!Array.isArray(raw.features)) throw new Error(`${file}: "features" must be a list`);
+  const out = raw.features.map((f) => {
+    if (typeof f.properties?.id !== "string" || f.geometry?.type !== "MultiPolygon" || !Array.isArray(f.geometry.coordinates)) throw new Error(`${file}: every feature needs a string id and a MultiPolygon`);
+    return { id: f.properties.id, polygons: f.geometry.coordinates as number[][][][] };
+  });
+  geometryCache.set(file, out);
+  return out;
+}
+
 /** Group cities by wave, keeping the plan order inside each wave. */
 export function citiesByWave(): Array<{ wave: number; cities: City[] }> {
   const waves = new Map<number, City[]>();

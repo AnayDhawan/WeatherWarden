@@ -43,7 +43,7 @@ describe("city data block from the recorded replay", () => {
     }
     const r = await axe.run(container, { rules: { "color-contrast": { enabled: false } } });
     expect(r.violations.map((v) => v.id)).toEqual([]);
-  });
+  }, 20_000); // axe over a whole city page took over the 5 s default in a loaded full run
 
   it("units setting changes the page at once", async () => {
     show("mumbai", await data("mumbai"));

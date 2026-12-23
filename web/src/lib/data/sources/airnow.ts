@@ -1,6 +1,7 @@
-// US EPA AirNow hourly observations by bounding box. Keyed: AIRNOW_API_KEY. Field names follow the public service description,
-// so the first live call must confirm them ([VERIFY]). Concentrations only (dataType=C), last 12 UTC hours for the NowCast.
-// AirNow stamps the hour start, so validAt moves to the window end. Gas rows in ppb/ppm are skipped until unit conversion lands.
+// US EPA AirNow hourly observations by bounding box. Keyed: AIRNOW_API_KEY. Field names confirmed on a live call 2026-12-23 (live-keyed fixtures).
+// Concentrations only (dataType=C), last 12 UTC hours for the NowCast. AirNow stamps the hour start, so validAt moves to the window end.
+// The hour in progress comes back as a copy of the previous hour (live, 2026-12-23: 15 of 16 stations repeated their last value, against 0 to 2
+// of 17 in any real hour), so the newest stamp is dropped when its hour is not over or when most stations repeat. Gas rows are skipped until unit conversion lands.
 import { alignToWindowEnd } from "../time";
 import type { AdapterResult, CityQuery, FetchContext, Observation, SourceAdapter, Variable } from "../types";
 import { getSource } from "../registry/sources";
@@ -34,6 +35,25 @@ export function airnowUrl(city: CityQuery, now: Date, key: string): string {
 }
 
 type Row = { Latitude?: unknown; Longitude?: unknown; UTC?: unknown; Parameter?: unknown; Unit?: unknown; Value?: unknown; SiteName?: unknown; FullAQSCode?: unknown };
+
+/** Least stations that must have both the newest hour and the one before it for a repeat to count as a copy. */
+const COPY_MIN_STATIONS = 4;
+/** Share of those stations repeating their last value at which the newest hour is called a carried-forward copy. */
+const COPY_SHARE = 0.5;
+
+/** Drops the hour in progress and a newest hour that is a copy of the one before. `now` absent: nothing is dropped. */
+export function dropProvisionalHours(observations: Observation[], now?: Date): { kept: Observation[]; dropped: number } {
+  let rows = observations;
+  if (now) rows = rows.filter((o) => Date.parse(o.validAt) <= now.getTime());
+  const newest = rows.reduce((m, o) => (o.validAt > m ? o.validAt : m), "");
+  const prev = new Date(Date.parse(newest) - 3_600_000).toISOString();
+  const key = (o: Observation) => `${o.stationId}|${o.variable}`;
+  const before = new Map(rows.filter((o) => o.validAt === prev).map((o) => [key(o), o.value]));
+  const pairs = rows.filter((o) => o.validAt === newest && before.has(key(o)));
+  const copies = pairs.filter((o) => before.get(key(o)) === o.value).length;
+  if (newest && pairs.length >= COPY_MIN_STATIONS && copies / pairs.length > COPY_SHARE) rows = rows.filter((o) => o.validAt !== newest);
+  return { kept: rows, dropped: observations.length - rows.length };
+}
 
 export function parseAirnow(rows: unknown): { observations: Observation[]; skippedGas: number } {
   const out: Observation[] = [];
@@ -85,6 +105,8 @@ export const airnow: SourceAdapter = {
     if (!j.ok) return failure(SOURCE, ctx, "invalid JSON", { requestUrls: [r.url] });
     const p = parseAirnow(j.value);
     if (p.observations.length === 0) return failure(SOURCE, ctx, "no PM rows in response", { requestUrls: [r.url] });
-    return success(SOURCE, ctx, p.observations, { requestUrls: [r.url] });
+    const { kept, dropped } = dropProvisionalHours(p.observations, ctx.now());
+    if (kept.length === 0) return failure(SOURCE, ctx, "only the hour in progress so far", { requestUrls: [r.url] });
+    return success(SOURCE, ctx, kept, { requestUrls: [r.url], ...(dropped > 0 ? { notes: [`${dropped} rows of the hour in progress or carried forward from the previous hour were dropped`] } : {}) });
   },
 };

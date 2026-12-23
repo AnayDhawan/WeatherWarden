@@ -1,0 +1,7 @@
+{
+  "url": "https://api.openaq.org/v3/locations/6945/latest?limit=100",
+  "fetchedAt": "2026-12-23T17:34:08.019Z",
+  "kind": "recorded",
+  "status": 200,
+  "contentType": "application/json"
+}

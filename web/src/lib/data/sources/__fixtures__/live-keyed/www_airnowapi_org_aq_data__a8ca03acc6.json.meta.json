@@ -1,0 +1,7 @@
+{
+  "url": "https://www.airnowapi.org/aq/data/?startDate=2026-12-23T05&endDate=2026-12-23T17&parameters=PM25%2CPM10&BBOX=-74.3023%2C40.4897%2C-73.7097%2C40.9388&dataType=C&format=application%2Fjson&verbose=1&monitorType=0&includerawconcentrations=0&API_KEY=REDACTED",
+  "fetchedAt": "2026-12-23T17:34:06.042Z",
+  "kind": "recorded",
+  "status": 200,
+  "contentType": "application/json;charset=UTF-8"
+}

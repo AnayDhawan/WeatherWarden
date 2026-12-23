@@ -154,7 +154,7 @@ export const SOURCES: readonly SourceMeta[] = [
     termsUrl: "https://docs.airnowapi.org/faq",
     checkedOn: CHECKED,
     notes:
-      "Data are preliminary and unvalidated by AirNow's own statement, so they are never described as official regulatory data. Concentrations come from the hourly bounding-box service with dataType=C; each row has UTC, Parameter, Unit, Value, SiteName. AirNow stamps the START of the observed hour (hour-beginning): [VERIFY with a live key]. Parameter units are UG/M3 or PPB: ppb gases are skipped until agency-specific conversion lands (P3-07). The detailed web-service docs sit behind the AirNow login, so field names were written from the public description: [VERIFY] on first live call.",
+      "Data are preliminary and unvalidated by AirNow's own statement, so they are never described as official regulatory data. Concentrations come from the hourly bounding-box service with dataType=C; each row has UTC, Parameter, Unit, Value, SiteName. AirNow stamps the START of the observed hour (hour-beginning), confirmed on a live call 2026-12-23: the hour in progress comes back as a copy of the previous hour (15 of 16 New York stations repeated their last value, against 0 to 2 of 17 in any real hour), so the newest stamp is dropped when its hour is not over or when most stations repeat. Field names confirmed live (UTC, Parameter, Unit, Value, SiteName, FullAQSCode, Latitude, Longitude); PM2.5 arrives in UG/M3. Gases in ppb are skipped until agency-specific conversion lands (P3-07).",
   },
   {
     id: "openaq",
@@ -174,7 +174,7 @@ export const SOURCES: readonly SourceMeta[] = [
     termsUrl: "https://docs.openaq.org/about/faq",
     checkedOn: CHECKED,
     notes:
-      "Aggregator, tier 1 only for official stations (isMonitor). The adapter drops any location whose licence says redistributionAllowed=false and records how many. Latest values come from /v3/locations/{id}/latest, sensor to parameter via the locations response. Timestamps are the provider's (utc field); averaging window is per sensor and treated as 60 min.",
+      "Aggregator, tier 1 only for official stations (isMonitor). The adapter drops any location whose licence says redistributionAllowed=false and records how many. Latest values come from /v3/locations/{id}/latest, sensor to parameter via the locations response. Timestamps are the provider's (utc field); averaging window is per sensor and treated as 60 min. Live 2026-12-23 (Mumbai): field names match; licences are null for 38 of 39 locations, so the licence filter rarely applies; only 1 of 39 monitors had reported within 3 h (CPCB stations arrive 6 h late through OpenAQ, some are silent for years), so locations with no reading in the stale limit are skipped before their latest call.",
   },
   {
     id: "cpcb-data-gov-in",

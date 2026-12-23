@@ -108,9 +108,10 @@ describe("city config", () => {
     expect(loadCity("nairobi")?.geo.elevation_m).toBeGreaterThan(1500);
   });
 
-  it("keeps ward_unit as TODO everywhere and the temperature sources empty", () => {
+  it("names the ward unit only where a registry exists, and keeps the temperature sources empty", () => {
     for (const c of cities) {
-      expect(c.ward_unit).toBe("TODO");
+      if (loadWards(c.slug).length > 0) expect(c.ward_unit, c.slug).not.toBe("TODO");
+      else expect(c.ward_unit, c.slug).toBe("TODO");
       expect(c.temperature_sources).toEqual({ local: [], global: [], blend: "mean" });
     }
   });
@@ -150,6 +151,37 @@ describe("ward registry", () => {
     expect(new Set(wards.map((w) => w.id)).size).toBe(24);
     for (const w of wards) expect(w.id).toMatch(/^[A-Za-z0-9]+(-[A-Za-z0-9]+)*$/);
     expect(loadWard("mumbai", "F-S")?.areas).toContain("Parel");
+  });
+
+  // Official units, read 2026-12-23 (docs/wards/): counts are the datasets' own, ids are unique URL-safe slugs, no ward invents an area or an archetype.
+  it.each([
+    ["singapore", 55, "planning area"],
+    ["new-york-city", 59, "community district"],
+    ["san-francisco", 11, "supervisor district"],
+    ["mumbai", 24, "ward"],
+  ])("%s has its %i official %s", (slug, count, unit) => {
+    const wards = loadWards(slug);
+    expect(wards).toHaveLength(count);
+    expect(new Set(wards.map((w) => w.id)).size).toBe(count);
+    for (const w of wards) expect(w.id).toMatch(/^[A-Za-z0-9]+(-[A-Za-z0-9]+)*$/);
+    expect(loadCity(slug)?.ward_unit).toBe(unit);
+    if (slug !== "mumbai") for (const w of wards) expect(w.areas, w.id).toEqual([]);
+  });
+
+  it("the New York registry is the 59 community districts: borough counts 12, 12, 18, 14, 3, official BoroCD codes, no joint interest area", () => {
+    const w = loadWards("new-york-city");
+    const per = (prefix: string) => w.filter((x) => x.id.startsWith(prefix)).length;
+    expect([per("manhattan-"), per("bronx-"), per("brooklyn-"), per("queens-"), per("staten-island-")]).toEqual([12, 12, 18, 14, 3]);
+    expect(loadWard("new-york-city", "manhattan-1")?.gid).toBe(101);
+    expect(loadWard("new-york-city", "staten-island-3")?.gid).toBe(503);
+    const joint = [164, 226, 227, 228, 355, 356, 480, 481, 482, 483, 484, 595];
+    expect(w.filter((x) => joint.includes(x.gid!))).toEqual([]);
+  });
+
+  it("Singapore's names are the official planning areas, and San Francisco copies no person's name", () => {
+    expect(loadWard("singapore", "ang-mo-kio")?.name).toBe("Ang Mo Kio");
+    expect(loadWard("singapore", "north-eastern-islands")?.name).toBe("North-Eastern Islands");
+    expect(loadWards("san-francisco").map((x) => x.name)).toEqual(Array.from({ length: 11 }, (_, i) => `District ${i + 1}`));
   });
 
   it("returns no wards for a city without a registry or an unsafe slug", () => {

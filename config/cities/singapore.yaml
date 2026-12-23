@@ -5,7 +5,7 @@ country: Singapore
 country_code: SG
 wave: 1
 timezone: Asia/Singapore
-ward_unit: TODO  # official wards, boroughs, planning areas or neighborhoods; decided in W1
+ward_unit: planning area  # decided in W1, see docs/wards/ (Mumbai: the 24 BMC wards)
 languages: [en]  # [PROPOSED] content languages, not yet used
 geo:
   lat: 1.28967  # Open-Meteo geocoding (GeoNames), checked 2026-11-26, see docs/DATA_SOURCES.md

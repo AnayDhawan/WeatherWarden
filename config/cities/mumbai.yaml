@@ -5,7 +5,7 @@ country: India
 country_code: IN
 wave: 1
 timezone: Asia/Kolkata
-ward_unit: TODO  # official wards, boroughs, planning areas or neighborhoods; decided in W1
+ward_unit: ward  # the 24 BMC administrative wards, config/wards/mumbai.yaml
 languages: [en, hi, mr]  # [PROPOSED] content languages, not yet used
 geo:
   lat: 19.07283  # Open-Meteo geocoding (GeoNames), checked 2026-11-26, see docs/DATA_SOURCES.md

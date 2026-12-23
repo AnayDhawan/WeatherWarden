@@ -1,0 +1,302 @@
+# New York City ward registry: the 59 community districts. The 12 joint interest areas (major parks and airports, BoroCD 164, 226, 227, 228, 355, 356, 480 to 484 and 595)
+# belong to no community district and are not listed. No neighbourhood names per district and no archetype are assigned yet.
+# Source: NYC Open Data "Community Districts" (5crt-au7u), Department of City Planning, read 2026-12-23. docs/wards/new-york-city.md has the decision.
+# id is the borough name and district number. gid is the official BoroCD code (borough digit, then the two digit district number).
+city: new-york-city
+source: NYC Open Data 5crt-au7u (DCP Community Districts)
+wards:
+  - id: "manhattan-1"
+    name: "Manhattan Community District 1"
+    gid: 101
+    areas: []
+    archetype: TODO
+  - id: "manhattan-2"
+    name: "Manhattan Community District 2"
+    gid: 102
+    areas: []
+    archetype: TODO
+  - id: "manhattan-3"
+    name: "Manhattan Community District 3"
+    gid: 103
+    areas: []
+    archetype: TODO
+  - id: "manhattan-4"
+    name: "Manhattan Community District 4"
+    gid: 104
+    areas: []
+    archetype: TODO
+  - id: "manhattan-5"
+    name: "Manhattan Community District 5"
+    gid: 105
+    areas: []
+    archetype: TODO
+  - id: "manhattan-6"
+    name: "Manhattan Community District 6"
+    gid: 106
+    areas: []
+    archetype: TODO
+  - id: "manhattan-7"
+    name: "Manhattan Community District 7"
+    gid: 107
+    areas: []
+    archetype: TODO
+  - id: "manhattan-8"
+    name: "Manhattan Community District 8"
+    gid: 108
+    areas: []
+    archetype: TODO
+  - id: "manhattan-9"
+    name: "Manhattan Community District 9"
+    gid: 109
+    areas: []
+    archetype: TODO
+  - id: "manhattan-10"
+    name: "Manhattan Community District 10"
+    gid: 110
+    areas: []
+    archetype: TODO
+  - id: "manhattan-11"
+    name: "Manhattan Community District 11"
+    gid: 111
+    areas: []
+    archetype: TODO
+  - id: "manhattan-12"
+    name: "Manhattan Community District 12"
+    gid: 112
+    areas: []
+    archetype: TODO
+  - id: "bronx-1"
+    name: "Bronx Community District 1"
+    gid: 201
+    areas: []
+    archetype: TODO
+  - id: "bronx-2"
+    name: "Bronx Community District 2"
+    gid: 202
+    areas: []
+    archetype: TODO
+  - id: "bronx-3"
+    name: "Bronx Community District 3"
+    gid: 203
+    areas: []
+    archetype: TODO
+  - id: "bronx-4"
+    name: "Bronx Community District 4"
+    gid: 204
+    areas: []
+    archetype: TODO
+  - id: "bronx-5"
+    name: "Bronx Community District 5"
+    gid: 205
+    areas: []
+    archetype: TODO
+  - id: "bronx-6"
+    name: "Bronx Community District 6"
+    gid: 206
+    areas: []
+    archetype: TODO
+  - id: "bronx-7"
+    name: "Bronx Community District 7"
+    gid: 207
+    areas: []
+    archetype: TODO
+  - id: "bronx-8"
+    name: "Bronx Community District 8"
+    gid: 208
+    areas: []
+    archetype: TODO
+  - id: "bronx-9"
+    name: "Bronx Community District 9"
+    gid: 209
+    areas: []
+    archetype: TODO
+  - id: "bronx-10"
+    name: "Bronx Community District 10"
+    gid: 210
+    areas: []
+    archetype: TODO
+  - id: "bronx-11"
+    name: "Bronx Community District 11"
+    gid: 211
+    areas: []
+    archetype: TODO
+  - id: "bronx-12"
+    name: "Bronx Community District 12"
+    gid: 212
+    areas: []
+    archetype: TODO
+  - id: "brooklyn-1"
+    name: "Brooklyn Community District 1"
+    gid: 301
+    areas: []
+    archetype: TODO
+  - id: "brooklyn-2"
+    name: "Brooklyn Community District 2"
+    gid: 302
+    areas: []
+    archetype: TODO
+  - id: "brooklyn-3"
+    name: "Brooklyn Community District 3"
+    gid: 303
+    areas: []
+    archetype: TODO
+  - id: "brooklyn-4"
+    name: "Brooklyn Community District 4"
+    gid: 304
+    areas: []
+    archetype: TODO
+  - id: "brooklyn-5"
+    name: "Brooklyn Community District 5"
+    gid: 305
+    areas: []
+    archetype: TODO
+  - id: "brooklyn-6"
+    name: "Brooklyn Community District 6"
+    gid: 306
+    areas: []
+    archetype: TODO
+  - id: "brooklyn-7"
+    name: "Brooklyn Community District 7"
+    gid: 307
+    areas: []
+    archetype: TODO
+  - id: "brooklyn-8"
+    name: "Brooklyn Community District 8"
+    gid: 308
+    areas: []
+    archetype: TODO
+  - id: "brooklyn-9"
+    name: "Brooklyn Community District 9"
+    gid: 309
+    areas: []
+    archetype: TODO
+  - id: "brooklyn-10"
+    name: "Brooklyn Community District 10"
+    gid: 310
+    areas: []
+    archetype: TODO
+  - id: "brooklyn-11"
+    name: "Brooklyn Community District 11"
+    gid: 311
+    areas: []
+    archetype: TODO
+  - id: "brooklyn-12"
+    name: "Brooklyn Community District 12"
+    gid: 312
+    areas: []
+    archetype: TODO
+  - id: "brooklyn-13"
+    name: "Brooklyn Community District 13"
+    gid: 313
+    areas: []
+    archetype: TODO
+  - id: "brooklyn-14"
+    name: "Brooklyn Community District 14"
+    gid: 314
+    areas: []
+    archetype: TODO
+  - id: "brooklyn-15"
+    name: "Brooklyn Community District 15"
+    gid: 315
+    areas: []
+    archetype: TODO
+  - id: "brooklyn-16"
+    name: "Brooklyn Community District 16"
+    gid: 316
+    areas: []
+    archetype: TODO
+  - id: "brooklyn-17"
+    name: "Brooklyn Community District 17"
+    gid: 317
+    areas: []
+    archetype: TODO
+  - id: "brooklyn-18"
+    name: "Brooklyn Community District 18"
+    gid: 318
+    areas: []
+    archetype: TODO
+  - id: "queens-1"
+    name: "Queens Community District 1"
+    gid: 401
+    areas: []
+    archetype: TODO
+  - id: "queens-2"
+    name: "Queens Community District 2"
+    gid: 402
+    areas: []
+    archetype: TODO
+  - id: "queens-3"
+    name: "Queens Community District 3"
+    gid: 403
+    areas: []
+    archetype: TODO
+  - id: "queens-4"
+    name: "Queens Community District 4"
+    gid: 404
+    areas: []
+    archetype: TODO
+  - id: "queens-5"
+    name: "Queens Community District 5"
+    gid: 405
+    areas: []
+    archetype: TODO
+  - id: "queens-6"
+    name: "Queens Community District 6"
+    gid: 406
+    areas: []
+    archetype: TODO
+  - id: "queens-7"
+    name: "Queens Community District 7"
+    gid: 407
+    areas: []
+    archetype: TODO
+  - id: "queens-8"
+    name: "Queens Community District 8"
+    gid: 408
+    areas: []
+    archetype: TODO
+  - id: "queens-9"
+    name: "Queens Community District 9"
+    gid: 409
+    areas: []
+    archetype: TODO
+  - id: "queens-10"
+    name: "Queens Community District 10"
+    gid: 410
+    areas: []
+    archetype: TODO
+  - id: "queens-11"
+    name: "Queens Community District 11"
+    gid: 411
+    areas: []
+    archetype: TODO
+  - id: "queens-12"
+    name: "Queens Community District 12"
+    gid: 412
+    areas: []
+    archetype: TODO
+  - id: "queens-13"
+    name: "Queens Community District 13"
+    gid: 413
+    areas: []
+    archetype: TODO
+  - id: "queens-14"
+    name: "Queens Community District 14"
+    gid: 414
+    areas: []
+    archetype: TODO
+  - id: "staten-island-1"
+    name: "Staten Island Community District 1"
+    gid: 501
+    areas: []
+    archetype: TODO
+  - id: "staten-island-2"
+    name: "Staten Island Community District 2"
+    gid: 502
+    areas: []
+    archetype: TODO
+  - id: "staten-island-3"
+    name: "Staten Island Community District 3"
+    gid: 503
+    areas: []
+    archetype: TODO

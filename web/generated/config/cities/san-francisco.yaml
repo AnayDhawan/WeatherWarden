@@ -5,7 +5,7 @@ country: United States
 country_code: US
 wave: 3
 timezone: America/Los_Angeles
-ward_unit: TODO  # official wards, boroughs, planning areas or neighborhoods; decided in W1
+ward_unit: supervisor district  # decided in W1, see docs/wards/ (Mumbai: the 24 BMC wards)
 languages: [en]  # [PROPOSED] content languages, not yet used
 geo:
   lat: 37.77493  # Open-Meteo geocoding (GeoNames), checked 2026-11-26, see docs/DATA_SOURCES.md

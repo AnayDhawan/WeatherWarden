@@ -1,0 +1,226 @@
+# Singapore ward registry: the 55 URA planning areas (Master Plan 2019). No areas are listed per ward and no archetype is assigned yet.
+# Source: data.gov.sg "Master Plan 2019 Planning Area Boundary (No Sea)", Urban Redevelopment Authority, read 2026-12-23. docs/wards/singapore.md has the decision.
+# id is the URL slug of the official name. Names are the official names in title case. The official two-letter codes are in docs/wards/singapore.md.
+city: singapore
+source: data.gov.sg dataset d_4765db0e87b9c86336792efe8a1f7a66 (URA Master Plan 2019 Planning Area Boundary, No Sea)
+wards:
+  - id: "ang-mo-kio"
+    name: "Ang Mo Kio"
+    areas: []
+    archetype: TODO
+  - id: "bedok"
+    name: "Bedok"
+    areas: []
+    archetype: TODO
+  - id: "bishan"
+    name: "Bishan"
+    areas: []
+    archetype: TODO
+  - id: "boon-lay"
+    name: "Boon Lay"
+    areas: []
+    archetype: TODO
+  - id: "bukit-batok"
+    name: "Bukit Batok"
+    areas: []
+    archetype: TODO
+  - id: "bukit-merah"
+    name: "Bukit Merah"
+    areas: []
+    archetype: TODO
+  - id: "bukit-panjang"
+    name: "Bukit Panjang"
+    areas: []
+    archetype: TODO
+  - id: "bukit-timah"
+    name: "Bukit Timah"
+    areas: []
+    archetype: TODO
+  - id: "central-water-catchment"
+    name: "Central Water Catchment"
+    areas: []
+    archetype: TODO
+  - id: "changi"
+    name: "Changi"
+    areas: []
+    archetype: TODO
+  - id: "changi-bay"
+    name: "Changi Bay"
+    areas: []
+    archetype: TODO
+  - id: "choa-chu-kang"
+    name: "Choa Chu Kang"
+    areas: []
+    archetype: TODO
+  - id: "clementi"
+    name: "Clementi"
+    areas: []
+    archetype: TODO
+  - id: "downtown-core"
+    name: "Downtown Core"
+    areas: []
+    archetype: TODO
+  - id: "geylang"
+    name: "Geylang"
+    areas: []
+    archetype: TODO
+  - id: "hougang"
+    name: "Hougang"
+    areas: []
+    archetype: TODO
+  - id: "jurong-east"
+    name: "Jurong East"
+    areas: []
+    archetype: TODO
+  - id: "jurong-west"
+    name: "Jurong West"
+    areas: []
+    archetype: TODO
+  - id: "kallang"
+    name: "Kallang"
+    areas: []
+    archetype: TODO
+  - id: "lim-chu-kang"
+    name: "Lim Chu Kang"
+    areas: []
+    archetype: TODO
+  - id: "mandai"
+    name: "Mandai"
+    areas: []
+    archetype: TODO
+  - id: "marina-east"
+    name: "Marina East"
+    areas: []
+    archetype: TODO
+  - id: "marina-south"
+    name: "Marina South"
+    areas: []
+    archetype: TODO
+  - id: "marine-parade"
+    name: "Marine Parade"
+    areas: []
+    archetype: TODO
+  - id: "museum"
+    name: "Museum"
+    areas: []
+    archetype: TODO
+  - id: "newton"
+    name: "Newton"
+    areas: []
+    archetype: TODO
+  - id: "north-eastern-islands"
+    name: "North-Eastern Islands"
+    areas: []
+    archetype: TODO
+  - id: "novena"
+    name: "Novena"
+    areas: []
+    archetype: TODO
+  - id: "orchard"
+    name: "Orchard"
+    areas: []
+    archetype: TODO
+  - id: "outram"
+    name: "Outram"
+    areas: []
+    archetype: TODO
+  - id: "pasir-ris"
+    name: "Pasir Ris"
+    areas: []
+    archetype: TODO
+  - id: "paya-lebar"
+    name: "Paya Lebar"
+    areas: []
+    archetype: TODO
+  - id: "pioneer"
+    name: "Pioneer"
+    areas: []
+    archetype: TODO
+  - id: "punggol"
+    name: "Punggol"
+    areas: []
+    archetype: TODO
+  - id: "queenstown"
+    name: "Queenstown"
+    areas: []
+    archetype: TODO
+  - id: "river-valley"
+    name: "River Valley"
+    areas: []
+    archetype: TODO
+  - id: "rochor"
+    name: "Rochor"
+    areas: []
+    archetype: TODO
+  - id: "seletar"
+    name: "Seletar"
+    areas: []
+    archetype: TODO
+  - id: "sembawang"
+    name: "Sembawang"
+    areas: []
+    archetype: TODO
+  - id: "sengkang"
+    name: "Sengkang"
+    areas: []
+    archetype: TODO
+  - id: "serangoon"
+    name: "Serangoon"
+    areas: []
+    archetype: TODO
+  - id: "simpang"
+    name: "Simpang"
+    areas: []
+    archetype: TODO
+  - id: "singapore-river"
+    name: "Singapore River"
+    areas: []
+    archetype: TODO
+  - id: "southern-islands"
+    name: "Southern Islands"
+    areas: []
+    archetype: TODO
+  - id: "straits-view"
+    name: "Straits View"
+    areas: []
+    archetype: TODO
+  - id: "sungei-kadut"
+    name: "Sungei Kadut"
+    areas: []
+    archetype: TODO
+  - id: "tampines"
+    name: "Tampines"
+    areas: []
+    archetype: TODO
+  - id: "tanglin"
+    name: "Tanglin"
+    areas: []
+    archetype: TODO
+  - id: "tengah"
+    name: "Tengah"
+    areas: []
+    archetype: TODO
+  - id: "toa-payoh"
+    name: "Toa Payoh"
+    areas: []
+    archetype: TODO
+  - id: "tuas"
+    name: "Tuas"
+    areas: []
+    archetype: TODO
+  - id: "western-islands"
+    name: "Western Islands"
+    areas: []
+    archetype: TODO
+  - id: "western-water-catchment"
+    name: "Western Water Catchment"
+    areas: []
+    archetype: TODO
+  - id: "woodlands"
+    name: "Woodlands"
+    areas: []
+    archetype: TODO
+  - id: "yishun"
+    name: "Yishun"
+    areas: []
+    archetype: TODO

@@ -127,7 +127,7 @@ export const SOURCES: readonly SourceMeta[] = [
     cadenceMin: 30,
     staleAfterMin: 180,
     rateLimit: "100 requests per minute, max 400 entries per response, custom User-Agent requested.",
-    license: "US airports: NWS public domain. Other countries: no licence statement found (DATA_SOURCES.md, Decisions)",
+    license: "US airports: NWS public domain. Other countries: no licence statement found",
     attribution: "Aviation Weather Center, NOAA/NWS (aviationweather.gov); METAR reports by the national aviation authorities",
     commercialUse: "unclear",
     redistribution: "unclear",

@@ -5,6 +5,8 @@ import CityPage from "@/app/[city]/page";
 import WardPage from "@/app/[city]/[ward]/page";
 import MethodologyPage from "@/app/methodology/page";
 import DashboardPage from "@/app/dashboard/page";
+import SourcesPage from "@/app/sources/page";
+import FooterCredits from "./FooterCredits";
 import { loadCities } from "@/lib/ww/config";
 import { LABELLED_CODES, plainCode } from "@/lib/ww/labels";
 import { leaks, textOutsideCode } from "@/lib/ww/visibleText";
@@ -17,6 +19,8 @@ const check = (label: string, el: Element) => {
 describe("no TODO and no raw codes on public pages", () => {
   it("the rule catches what it should and lets English through", () => {
     expect(leaks("note: baseline-model-unavailable")).toEqual(["baseline-model-unavailable"]);
+    expect(leaks("skipped: OPENAQ_API_KEY is not set")).toEqual(["OPENAQ_API_KEY"]);
+    expect(leaks("PM2.5 and PM10, US AQI, O3, NO2, WBGT, CPCB, GODL-India")).toEqual([]);
     expect(leaks("archetype: TODO")).toEqual(["TODO"]);
     expect(leaks("waits for R-8X, see P8-01, QW4 and W1-13")).toEqual(["R-8X", "P8-01", "QW4", "W1-13"]);
     expect(leaks("PM2.5 and PM10, US AQI, O3, NO2")).toEqual([]);
@@ -47,6 +51,18 @@ describe("no TODO and no raw codes on public pages", () => {
       const { container } = render(await WardPage({ params: Promise.resolve({ city, ward }) }));
       check(`${city}/${ward}`, container);
     }
+  });
+
+  it("every city page shows a skipped key as words, never as a setting name (the 11 San Francisco ward pages included)", async () => {
+    const { container } = render(await CityPage({ params: Promise.resolve({ city: "san-francisco" }) }));
+    expect(container.textContent).toContain("skipped: no access key is set");
+    check("san-francisco", container);
+    for (let n = 1; n <= 11; n++) check(`san-francisco/district-${n}`, render(await WardPage({ params: Promise.resolve({ city: "san-francisco", ward: `district-${n}` }) })).container);
+  });
+
+  it("the footer credits and /sources, rendered from the registry, carry no code and no setting name", () => {
+    check("footer credits", render(<FooterCredits />).container);
+    check("sources", render(<SourcesPage />).container);
   });
 
   it("methodology and dashboard", async () => {

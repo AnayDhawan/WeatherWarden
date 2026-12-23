@@ -13,7 +13,7 @@ import { aviationWeatherMetar } from "./aviationweather-metar";
 import { cpcb } from "./cpcb-data-gov-in";
 import { defraUkAir, pickNearest } from "./defra-uk-air";
 import { dwdPoi } from "./dwd-poi";
-import { createNea } from "./nea-data-gov-sg";
+import { createNea, neaGapMs } from "./nea-data-gov-sg";
 import { nwsObs } from "./nws-obs";
 import { openaq } from "./openaq";
 import { openMeteoAq } from "./open-meteo-aq";
@@ -250,6 +250,20 @@ describe("AviationWeather METAR", () => {
     expect(new Set(t.map((o) => o.stationId))).toEqual(new Set(["VABB", "VAJJ", "VANM"]));
     for (const o of t.filter((x) => x.flags.includes("precision-1c"))) expect(Number.isInteger(o.value)).toBe(true);
     expect(t.some((o) => o.flags.includes("precision-1c"))).toBe(true);
+  });
+});
+
+describe("NEA request spacing", () => {
+  it("an empty or blank WW_NEA_MIN_GAP_MS is unset, so the spacing stays on (a copied .env.example has it empty)", () => {
+    expect(neaGapMs("", 1800)).toBe(1800);
+    expect(neaGapMs("   ", 900)).toBe(900);
+    expect(neaGapMs(undefined, 1800)).toBe(1800);
+  });
+  it("a number overrides, including 0 for the tests, and nonsense falls back", () => {
+    expect(neaGapMs("0", 1800)).toBe(0);
+    expect(neaGapMs("250", 1800)).toBe(250);
+    expect(neaGapMs("abc", 1800)).toBe(1800);
+    expect(neaGapMs("-5", 1800)).toBe(1800);
   });
 });
 

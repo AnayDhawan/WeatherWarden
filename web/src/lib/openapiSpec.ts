@@ -263,7 +263,7 @@ export function buildSpec(baseUrl: string, aqSources: readonly string[] = []): S
       "/city/{slug}/hourly": cityOp("getHourly", "The hourly forecast", "Hourly"),
       "/city/{slug}/daily": cityOp("getDaily", "Daily highs and lows", "Daily"),
       "/city/{slug}/aq": cityOp("getAirQuality", "Raw concentrations and the air quality index", "AqAnswer", {
-        parameters: [{ name: "source", in: "query", required: false, description: "Use one source instead of the blend.", schema: { type: "string", enum: ["blend", ...aqSources] } }],
+        parameters: [{ name: "source", in: "query", required: false, description: "Use one station source instead of the blend. If that source has no fresh station near the city, the answer falls back to the air quality model and `aq.kind` is `modelled` with `stationsUsed` 0. Model sources are not accepted.", schema: { type: "string", enum: ["blend", ...aqSources] } }],
         responses: { "400": { $ref: "#/components/responses/BadSource" } },
       }),
       "/city/{slug}/accuracy": cityOp("getAccuracy", "Accuracy summary (not validated yet)", "AccuracyAnswer"),

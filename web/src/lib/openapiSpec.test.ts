@@ -3,6 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { AQ_SOURCES } from "@/lib/api/aqSources";
+import { SOURCES } from "@/lib/data/registry/sources";
 import { apiSpec } from "@/lib/api/endpoints";
 
 type Json = Record<string, unknown>;
@@ -52,6 +53,9 @@ describe("OpenAPI description of v1", () => {
     expect(param.schema.enum).toEqual(["blend", ...AQ_SOURCES]);
     expect(AQ_SOURCES).toContain("openaq");
     expect(AQ_SOURCES).not.toContain("met-office-datahub");
+    // no model source: the fusion cannot narrow to one, so it would answer with the station blend under the model's name
+    expect(AQ_SOURCES).not.toContain("open-meteo-aq");
+    for (const id of AQ_SOURCES) expect(SOURCES.find((x) => x.id === id)?.kind, id).toBe("observation");
   });
 
   it("the server URL is the base URL plus /api/v1", () => {

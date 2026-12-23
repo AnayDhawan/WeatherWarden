@@ -155,7 +155,7 @@ describe("failure behaviour (BUILD_PLAN P9-06 groundwork)", () => {
     const replay = replayFetch();
     let broken = false;
     const f = (async (u: RequestInfo | URL, i?: RequestInit) => (broken ? new Response("down", { status: 500 }) : replay.fetch(u, i))) as typeof fetch;
-    const svc = createCitySnapshotService({ fetch: f, now: () => new Date(t), env: FAST, city: (s) => cityQuery(s), guard: undefined, modelTtlMs: 0 });
+    const svc = createCitySnapshotService({ fetch: f, now: () => new Date(t), env: FAST, city: (s) => cityQuery(s), guard: undefined });
     const first = await svc.get("berlin");
     expect(first.status).toBe("ok");
     broken = true;
@@ -169,7 +169,7 @@ describe("failure behaviour (BUILD_PLAN P9-06 groundwork)", () => {
     expect(third.status).toBe("no-live-data");
   });
 
-  it("calls Open-Meteo once an hour but refreshes stations every 10 minutes (W1-26)", async () => {
+  it("calls Open-Meteo once in 45 minutes but refreshes stations every 10 minutes (W1-26)", async () => {
     let t = Date.parse(RECORDED_AT);
     const replay = replayFetch();
     const svc = createCitySnapshotService({ fetch: replay.fetch, now: () => new Date(t), env: FAST, city: (s) => cityQuery(s) });
@@ -178,17 +178,36 @@ describe("failure behaviour (BUILD_PLAN P9-06 groundwork)", () => {
     await svc.get("berlin");
     const om = omCalls();
     expect(om).toBeGreaterThan(0);
-    for (const minutes of [11, 22, 33, 44, 55]) {
+    for (const minutes of [11, 22, 33, 44]) {
       t = Date.parse(RECORDED_AT) + minutes * 60_000;
       await svc.get("berlin");
       await svc.cache.idle();
     }
     expect(omCalls()).toBe(om);
-    expect(metarCalls()).toBe(6);
-    t = Date.parse(RECORDED_AT) + 70 * 60_000;
+    expect(metarCalls()).toBe(5);
+    t = Date.parse(RECORDED_AT) + 56 * 60_000;
     await svc.get("berlin");
     await svc.cache.idle();
     expect(omCalls()).toBe(om * 2);
+  });
+
+  it("a half result (only the baseline call failed) is not reused: the next refresh asks again and recovers", async () => {
+    let t = Date.parse(RECORDED_AT);
+    const replay = replayFetch();
+    let failBaselineOnce = true;
+    const f = (async (u: RequestInfo | URL, i?: RequestInit) => {
+      if (failBaselineOnce && String(u).includes("api.open-meteo.com") && String(u).includes("models=best_match")) {
+        failBaselineOnce = false;
+        return new Response("down", { status: 500 });
+      }
+      return replay.fetch(u, i);
+    }) as typeof fetch;
+    const svc = createCitySnapshotService({ fetch: f, now: () => new Date(t), env: FAST, city: (s) => cityQuery(s) });
+    const first = await svc.get("berlin");
+    expect(first.status).toBe("no-live-data"); // no baseline run, no snapshot
+    t += 60_000;
+    const second = await svc.get("berlin");
+    expect(second.status).toBe("ok");
   });
 
   it("unknown city", async () => {

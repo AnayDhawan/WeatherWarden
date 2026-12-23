@@ -71,11 +71,11 @@ Options weighed:
 | Customer API | not limited | yes | money, and a licence change; needed anyway if the site ever becomes commercial |
 | Fewer models (8 to 4) | about 14,700 at 10 min | no | less accuracy, which is not yet measured |
 | Snapshot cache 30 min | about 8,000 | no | station "now" values 3 times older |
-| Reuse Open-Meteo results for 60 min, stations still every 10 min | about 4,000 | yes | none found |
+| Reuse Open-Meteo results for 45 min, stations still every 10 min | about 5,300 | yes | none found |
 
-Decision: the last row. Open-Meteo returns model output that changes hourly at most (the air quality model every 3 hours), so a second call within the hour returns the same numbers. `createResultCache` in `web/src/lib/data/cache/results.ts` keeps the last good Open-Meteo result per city for 60 minutes (`modelTtlMs` in the snapshot service). Stations (NEA, NWS, DWD, METAR, AirNow and the others) still refresh every 10 minutes. A failed call is never cached, and the provenance `fetchedAt` stays the time of the real call, so the age of the model data is visible.
+Decision: the last row. Open-Meteo returns model output that changes hourly at most (the air quality model every 3 hours), so a second call within 45 minutes returns the same numbers. `createResultCache` in `web/src/lib/data/cache/results.ts` keeps the last good Open-Meteo result per city for 45 minutes (`modelTtlMs` in the snapshot service). Stations (NEA, NWS, DWD, METAR, AirNow and the others) still refresh every 10 minutes. A failed call, and a partial one (one of its two requests failed, marked `partial:`), is never cached, and a clock that moves backwards makes an entry unusable, and the provenance `fetchedAt` stays the time of the real call, so the age of the model data is visible. The reuse time is under the 60 minute stale limit on purpose: when the refresh at the edge fails there is still a last good snapshot to serve. At 60 minutes (the first version of this decision) every city went to "no live data" at that edge.
 
-The new ceiling is 24 refreshes a city a day: about 250 calls a city and about 4,000 for all 16 cities, 40 percent of the free limit and 57 percent of the guard. A cold start of all 16 cities in one minute costs about 166 against 600 a minute. `snapshot.test.ts` checks the call counts. If traffic grows, the next levers stay as before: cut the temperature models to 4, then the commercial licence.
+The new ceiling is 32 refreshes a city a day: about 333 calls a city and about 5,300 for all 16 cities, 53 percent of the free limit and 76 percent of the guard. A cold start of all 16 cities in one minute costs about 166 against 600 a minute, and the busiest hour about 222 against 3,500. `snapshot.test.ts` checks the call counts. If traffic grows, the next levers stay as before: cut the temperature models to 4, then the commercial licence.
 
 ### Berlin freshness and the DWD 60 minute rule (QA1)
 
@@ -120,7 +120,7 @@ Measured, not assumed: on 2026-12-23 at 09:00 UTC they read 31, 29 and 33 C, a 4
 
 ## Request costs and budgets (P1-05)
 
-- Open-Meteo cost per request = max(1, variables / 10, days / 14) x models x locations (response header `X-RateLimit-Cost`; 13 variables x 4 models = 5.2). One snapshot refresh: 8 models x temperature (cost 8) + best_match x 14 variables over 4 days (cost 1.4) + air quality 7 variables (cost 1.0) = about 10.4 per city. Free tier is under 10,000/day, 5,000/h, 600/min per IP, and shared hosts can be limited earlier. At a 10 min cache that would be about 1,500 per city per day, so all 16 cities visited all day would not fit; the budget guard (70 % soft limit) refuses calls and the snapshot degrades to the last good one. Decided 2026-12-23 (see Decisions): Open-Meteo results are reused for 60 min, which brings 16 busy cities to about 4,000 a day.
+- Open-Meteo cost per request = max(1, variables / 10, days / 14) x models x locations (response header `X-RateLimit-Cost`; 13 variables x 4 models = 5.2). One snapshot refresh: 8 models x temperature (cost 8) + best_match x 14 variables over 4 days (cost 1.4) + air quality 7 variables (cost 1.0) = about 10.4 per city. Free tier is under 10,000/day, 5,000/h, 600/min per IP, and shared hosts can be limited earlier. At a 10 min cache that would be about 1,500 per city per day, so all 16 cities visited all day would not fit; the budget guard (70 % soft limit) refuses calls and the snapshot degrades to the last good one. Decided 2026-12-23 (see Decisions): Open-Meteo results are reused for 45 min, which brings 16 busy cities to about 5,300 a day.
 - data.gov.sg real-time: 6 calls per 10 s without a key, 12 with a dev key, 30 with a prod key. One Singapore refresh makes 7 to 8 calls, spaced 1.8 s without a key (about 14 s), 0.9 s with one.
 - OpenAQ free: 60/min, 2,000/h. One refresh: 1 locations call + up to 6 latest calls.
 - UK-AIR: one refresh downloads about 0.5 MB (4 list calls) + 1 POST.
@@ -129,7 +129,7 @@ Measured, not assumed: on 2026-12-23 at 09:00 UTC they read 31, 29 and 33 C, a 4
 ## Stale rules (W1-23)
 
 - A snapshot is fresh for 10 minutes. After that the last good one is served at once while a new one is built in the background (stale-while-revalidate), for as long as the OLDEST data inside it is at most 60 minutes old. Then the answer is "no live data" (503 from the API) with the list of sources tried. No number is sent.
-- "Oldest data" matters because Open-Meteo results are reused for 60 minutes (see Decisions): a snapshot rebuilt from a 50 minute old Open-Meteo result is not 0 minutes old, and stops being served 10 minutes later.
+- "Oldest data" matters because Open-Meteo results are reused for 45 minutes (see Decisions): a snapshot rebuilt from a 40 minute old Open-Meteo result is not 0 minutes old, and stops being served 20 minutes later.
 - A source that fails is dropped and named in provenance. Stations down with the weather model up: "now" is the model and says `modelled`. Weather model down: no snapshot, because sun times and the weather code come from it.
 - Air quality is separate: model down gives `none`, stations down gives a `modelled` index with `stationsUsed` 0, both down gives `none`. Weather is never held back by air quality.
 - Clock skew: a station value stamped in the future is rejected (`qc:future`), an old one is stale after 60 minutes, so a server clock that is hours off turns "now" into a flagged model value, never into an old or future observation passed off as current. A clock that moves backwards makes cached entries unusable, not fresh.

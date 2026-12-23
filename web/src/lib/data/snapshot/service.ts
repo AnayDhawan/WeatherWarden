@@ -19,7 +19,7 @@ export type ServiceDeps = {
   city: (slug: string) => CityQuery | null;
   freshMs?: number;
   staleMs?: number;
-  /** How long a good Open-Meteo result is reused. Its models change hourly at most. Default 60 min. */
+  /** How long a good Open-Meteo result is reused. Its models change hourly at most. Default 45 min: under the 60 min stale limit, so a failed refresh still has a last good snapshot. */
   modelTtlMs?: number;
   guard?: ReturnType<typeof createGuard>;
 };
@@ -42,7 +42,7 @@ export function createCitySnapshotService(deps: ServiceDeps) {
   const nowMs = () => (deps.now ? deps.now().getTime() : Date.now());
   const nowDate = () => (deps.now ? deps.now() : new Date());
   const guard = deps.guard ?? createGuard({ now: nowMs });
-  const models = createResultCache({ now: nowMs, ttlMs: deps.modelTtlMs ?? 60 * 60_000 });
+  const models = createResultCache({ now: nowMs, ttlMs: deps.modelTtlMs ?? 45 * 60_000 });
   const cache = createSwrCache<{ snapshot: CitySnapshot; diagnostics: BuildResult["diagnostics"]; dataAt: number }>({
     now: nowMs,
     dataAtOf: (v) => v.dataAt,

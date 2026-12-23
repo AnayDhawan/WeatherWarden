@@ -3,6 +3,7 @@ import "../../tokens.css";
 import "../styles/fonts.css";
 import "./globals.css";
 import AnalyticsLazy from "./_ww/AnalyticsLazy";
+import FooterCredits from "./_ww/FooterCredits";
 import WwShell from "./_ww/WwShell";
 import { SITE_DESCRIPTION, SITE_TITLE, shareCard } from "@/lib/metadata";
 import { SITE_NAME, SITE_URL } from "@/lib/ww/site";
@@ -63,7 +64,7 @@ export default function RootLayout({
         />
       </head>
       <body className="min-h-full flex flex-col">
-        <WwShell>{children}</WwShell>
+        <WwShell credits={<FooterCredits />}>{children}</WwShell>
         <AnalyticsLazy />
       </body>
     </html>

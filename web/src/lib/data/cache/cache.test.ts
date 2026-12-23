@@ -66,6 +66,27 @@ describe("swr cache", () => {
     await expect(cache.get("k", failing)).rejects.toThrow("down");
   });
 
+  it("never serves a value whose oldest data is past the stale limit, even if the value itself is new", async () => {
+    const c = clock();
+    const dataAt = c.now() - 50 * 60_000; // built now from a 50 min old part
+    const cache = createSwrCache<number>({ now: c.now, freshMs: 10 * 60_000, staleMs: 60 * 60_000, dataAtOf: () => dataAt });
+    let calls = 0;
+    await cache.get("k", async () => ++calls);
+    c.advance(5 * 60_000);
+    expect((await cache.get("k", async () => ++calls)).state).toBe("fresh");
+    c.advance(6 * 60_000); // the old part is now 61 min old
+    const r = await cache.get("k", async () => ++calls);
+    expect(r).toMatchObject({ value: 2, state: "miss" });
+  });
+
+  it("a clock that moves backwards never makes an entry look fresh", async () => {
+    const c = clock();
+    const cache = createSwrCache<number>({ now: c.now, freshMs: 10 * 60_000, staleMs: 60 * 60_000 });
+    await cache.get("k", async () => 1);
+    c.advance(-3 * 3_600_000);
+    expect(await cache.get("k", async () => 2)).toMatchObject({ value: 2, state: "miss" });
+  });
+
   it("reports the age of what it serves", async () => {
     const c = clock();
     const cache = createSwrCache<number>({ now: c.now, freshMs: 10 * 60_000, staleMs: 60 * 60_000 });

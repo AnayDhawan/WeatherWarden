@@ -43,8 +43,9 @@ export function createCitySnapshotService(deps: ServiceDeps) {
   const nowDate = () => (deps.now ? deps.now() : new Date());
   const guard = deps.guard ?? createGuard({ now: nowMs });
   const models = createResultCache({ now: nowMs, ttlMs: deps.modelTtlMs ?? 60 * 60_000 });
-  const cache = createSwrCache<{ snapshot: CitySnapshot; diagnostics: BuildResult["diagnostics"] }>({
+  const cache = createSwrCache<{ snapshot: CitySnapshot; diagnostics: BuildResult["diagnostics"]; dataAt: number }>({
     now: nowMs,
+    dataAtOf: (v) => v.dataAt,
     freshMs: deps.freshMs ?? 10 * 60_000,
     staleMs: deps.staleMs ?? 60 * 60_000,
   });
@@ -62,7 +63,8 @@ export function createCitySnapshotService(deps: ServiceDeps) {
     if (!built.snapshot) throw new NoLiveData(built.reason ?? "unknown", buildProvenance(results));
     const v = validateSnapshot(built.snapshot);
     if (!v.ok) throw new NoLiveData(`invalid snapshot: ${v.errors.slice(0, 3).join("; ")}`, buildProvenance(results));
-    return { snapshot: v.value, diagnostics: built.diagnostics };
+    const fetched = results.filter((r) => r.ok).map((r) => Date.parse(r.fetchedAt));
+    return { snapshot: v.value, diagnostics: built.diagnostics, dataAt: Math.min(...fetched) };
   }
 
   return {

@@ -100,6 +100,15 @@ To relax it later, pass a per-source `staleAfterMin` to `qcTemperature` in `web/
 - UK-AIR: one refresh downloads about 0.5 MB (4 list calls) + 1 POST.
 - Circuit breaker per source: 3 consecutive failures open it for 5 min, doubling on a failed probe up to 30 min.
 
+## Stale rules (W1-23)
+
+- A snapshot is fresh for 10 minutes. After that the last good one is served at once while a new one is built in the background (stale-while-revalidate), for as long as the OLDEST data inside it is at most 60 minutes old. Then the answer is "no live data" (503 from the API) with the list of sources tried. No number is sent.
+- "Oldest data" matters because Open-Meteo results are reused for 60 minutes (see Decisions): a snapshot rebuilt from a 50 minute old Open-Meteo result is not 0 minutes old, and stops being served 10 minutes later.
+- A source that fails is dropped and named in provenance. Stations down with the weather model up: "now" is the model and says `modelled`. Weather model down: no snapshot, because sun times and the weather code come from it.
+- Air quality is separate: model down gives `none`, stations down gives a `modelled` index with `stationsUsed` 0, both down gives `none`. Weather is never held back by air quality.
+- Clock skew: a station value stamped in the future is rejected (`qc:future`), an old one is stale after 60 minutes, so a server clock that is hours off turns "now" into a flagged model value, never into an old or future observation passed off as current. A clock that moves backwards makes cached entries unusable, not fresh.
+- Tests: `web/src/lib/data/snapshot/fallback.test.ts` (each rule above, all four anchor cities with every source down) and `web/src/lib/data/cache/cache.test.ts`.
+
 ## Data lags that matter for "now" temperature
 
 Measured 2026-11-26. DWD POI newest row is the last full hour, available about 40 min later (40 to 100 min old). DWD 10-minute newest row was 55 to 67 min old. Both exceed the 60 min freshness rule of BUILD_PLAN P2-02, so Berlin "now" leans on the EDDB METAR (20 to 40 min old, whole degrees); see Decisions above. NWS about 10 to 60 min, NEA about 1 to 6 min, UK-AIR hourly values appear within about 1 h.

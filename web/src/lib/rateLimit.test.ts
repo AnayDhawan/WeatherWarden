@@ -1,13 +1,4 @@
-/**
- * Tests for API rate limiting (issue #101).
- *
- * Two things matter here. The limiter must not be bypassable by a client
- * rotating addresses inside its own IPv6 prefix, which is the bug found in
- * tourneyradar-api (#30 there) and fixed here before it could ship. And it must
- * be inert until credentials exist, because the code lands before the store
- * does and a half-configured limiter rejecting real traffic would be worse than
- * no limiter at all.
- */
+// Rate limiting: IPv6 clients cannot reset the count by rotating addresses in their /64, and the limiter is inert without Upstash credentials.
 
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 

@@ -1,35 +1,12 @@
-/**
- * Per-IP rate limiting for the public API (issue #101).
- *
- * The API is unauthenticated by design, read-only, and sits on free-tier
- * Vercel and Supabase. Without a ceiling one careless loop exhausts the quota
- * for everyone, and the dashboard goes down with it, because they share a
- * backend.
- *
- * Cache headers do most of the work. Every route carries a one-hour s-maxage
- * with a day of stale-while-revalidate, so repeated requests for the same thing
- * are served at the edge and never reach this code at all. The limiter is for
- * the traffic that defeats caching: a crawler walking every ward, or a script
- * varying a query parameter in a loop.
- *
- * Ships disabled. With no Upstash credentials configured, every request passes.
- * That is the same pattern tourneyradar-api uses, and it is what lets the code
- * land and be reviewed before the store exists, rather than a half-configured
- * limiter rejecting real traffic.
- */
+// Per-client rate limit for the public API, backed by Upstash Redis.
+// With no UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN every request passes. A store outage also lets requests through.
+// Cache headers do most of the work: a cached answer never reaches this code. IPv6 clients are counted by their /64.
 
 import { Ratelimit } from "@upstash/ratelimit";
 import { Redis } from "@upstash/redis";
 
-/**
- * 120 requests a minute per client.
- *
- * Above anything a human browsing the dashboard produces, and above a
- * reasonable script pulling the 24 wards one at a time. A consumer who wants
- * the whole dataset should be calling /export once, which this deliberately
- * leaves room for.
- */
-const REQUESTS_PER_MINUTE = 120;
+/** Requests a minute per client, above anything a person browsing produces. */
+export const REQUESTS_PER_MINUTE = 120;
 
 let limiter: Ratelimit | null | undefined;
 
@@ -111,19 +88,7 @@ function expandIpv6(addr: string): number[] | null {
   return [...head, ...Array(gap).fill(0), ...tail];
 }
 
-/**
- * The key a request is counted against.
- *
- * IPv6 clients are keyed on their /64 rather than their full address. An ISP
- * hands a residential line a whole /64 and the client can pick any address
- * inside it per request, so keying on the full address means the same real
- * client lands in a fresh bucket every time and the limit never binds. This is
- * the same bug tourneyradar-api had, found and fixed there first.
- *
- * An address that does not parse keys on itself rather than on a shared
- * fallback, so a malformed header cannot drop unrelated callers into one
- * bucket and rate-limit them collectively.
- */
+/** The key a request is counted against: the IPv4 address, or the /64 of an IPv6 one (a client can pick any address inside its /64). */
 export function rateLimitKey(headers: Headers): string {
   const forwardedFor = headers.get("x-forwarded-for");
   const raw = forwardedFor
@@ -161,14 +126,7 @@ export type RateLimitResult = {
   retryAfterSeconds: number;
 };
 
-/**
- * Checks a request against the limit.
- *
- * Fails open. A store outage should not take down a read-only public API: the
- * worst case of letting requests through is the quota pressure that existed
- * before this file, and the worst case of failing closed is a total outage
- * caused by the thing meant to prevent one.
- */
+/** Null means no opinion (no store configured, or the store failed): the request proceeds. */
 export async function checkRateLimit(headers: Headers): Promise<RateLimitResult | null> {
   const ratelimit = getLimiter();
   if (!ratelimit) return null;

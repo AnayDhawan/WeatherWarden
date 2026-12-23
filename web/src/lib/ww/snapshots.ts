@@ -4,11 +4,13 @@
 import fs from "node:fs";
 import path from "node:path";
 import { cityQuery } from "../data/cityQuery";
-import type { LocalIndex } from "../data/fusion/aq";
 import { FIXTURE_DIR, replayFetch } from "../data/sources/testing";
 import { createCitySnapshotService } from "../data/snapshot/service";
 import type { CitySnapshot, Provenance } from "../data/types";
 import { loadCity } from "./config";
+import { localIndexFor } from "./localIndex";
+
+export { localIndexFor };
 
 export type CityData =
   | {
@@ -24,14 +26,6 @@ export type CityData =
   | { status: "no-live-data"; reason: string; provenance: Provenance[]; clock: string; replay: boolean };
 
 export const RECORDED_AT: string = JSON.parse(fs.readFileSync(path.join(FIXTURE_DIR, "RECORDED_AT.json"), "utf8")).iso;
-
-// Local index per country, from BUILD_PLAN section 6 (CPCB NAQI for India, EAQI for the EU cities, UK DAQI for London).
-const LOCAL_INDEX: Record<string, LocalIndex> = { IN: "cpcb", DE: "eaqi", FR: "eaqi", SE: "eaqi", GB: "daqi" };
-
-export function localIndexFor(slug: string): LocalIndex | undefined {
-  const c = loadCity(slug);
-  return c ? LOCAL_INDEX[c.country_code] : undefined;
-}
 
 /** A snapshot service over the fixture replay. `wrap` lets the /design drills break some sources on purpose. */
 export function replayService(wrap?: (f: typeof fetch) => typeof fetch) {

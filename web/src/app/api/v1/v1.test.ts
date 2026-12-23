@@ -1,0 +1,171 @@
+// @vitest-environment node
+// Contract tests for the whole /api/v1 set, run on the recorded fixtures: shape, open CORS, cache, attribution on every answer.
+import fs from "node:fs";
+import path from "node:path";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { cityQuery } from "@/lib/data/cityQuery";
+import { createCitySnapshotService } from "@/lib/data/snapshot/service";
+import { FIXTURE_DIR, replayFetch } from "@/lib/data/sources/testing";
+
+const T: string = JSON.parse(fs.readFileSync(path.join(FIXTURE_DIR, "RECORDED_AT.json"), "utf8")).iso;
+let fetchImpl: typeof fetch;
+const limit = vi.fn();
+
+vi.mock("@/lib/rateLimit", () => ({ checkRateLimit: (...a: unknown[]) => limit(...a), REQUESTS_PER_MINUTE: 120 }));
+vi.mock("@/lib/data/snapshot/server", () => ({
+  getSnapshotService: () =>
+    createCitySnapshotService({
+      fetch: (...a) => fetchImpl(...a),
+      now: () => new Date(T),
+      env: { WW_NEA_MIN_GAP_MS: "0" },
+      city: (s) => (["berlin", "singapore", "mumbai"].includes(s) ? cityQuery(s) : null),
+    }),
+}));
+
+import * as city from "./city/[slug]/route";
+import * as hourly from "./city/[slug]/hourly/route";
+import * as daily from "./city/[slug]/daily/route";
+import * as aq from "./city/[slug]/aq/route";
+import * as accuracy from "./city/[slug]/accuracy/route";
+import * as ward from "./city/[slug]/ward/[ward]/route";
+import * as cities from "./cities/route";
+
+const get = (h: (r: Request, c: never) => Response | Promise<Response>, url: string, params: Record<string, string> = {}) =>
+  h(new Request(`http://localhost${url}`), { params: Promise.resolve(params) } as never);
+
+const OK_ROUTES: Array<[string, () => Response | Promise<Response>]> = [
+  ["city", () => get(city.GET, "/api/v1/city/berlin", { slug: "berlin" })],
+  ["hourly", () => get(hourly.GET, "/api/v1/city/berlin/hourly", { slug: "berlin" })],
+  ["daily", () => get(daily.GET, "/api/v1/city/berlin/daily", { slug: "berlin" })],
+  ["aq", () => get(aq.GET, "/api/v1/city/berlin/aq", { slug: "berlin" })],
+  ["accuracy", () => get(accuracy.GET, "/api/v1/city/berlin/accuracy", { slug: "berlin" })],
+  ["ward", () => get(ward.GET, "/api/v1/city/mumbai/ward/A", { slug: "mumbai", ward: "A" })],
+  ["cities", () => get(cities.GET, "/api/v1/cities")],
+];
+
+describe("every v1 endpoint", () => {
+  beforeEach(() => {
+    fetchImpl = replayFetch().fetch;
+    limit.mockReset();
+    limit.mockResolvedValue(null);
+  });
+
+  it.each(OK_ROUTES)("%s: 200, open CORS, an attribution list, a cache header", async (_name, call) => {
+    const res = await call();
+    expect(res.status).toBe(200);
+    expect(res.headers.get("access-control-allow-origin")).toBe("*");
+    expect(res.headers.get("access-control-expose-headers")).toContain("Retry-After");
+    expect(res.headers.get("x-ww-attribution")).toMatch(/\/sources$/);
+    expect(res.headers.get("cache-control")).toMatch(/s-maxage=\d+/);
+    const body = await res.json();
+    expect(body.schema).toBe(1);
+    expect(Array.isArray(body.attribution)).toBe(true);
+    expect(body.attribution.length).toBeGreaterThan(0);
+    for (const a of body.attribution) expect(typeof a).toBe("string");
+  });
+
+  it("hourly and daily carry the forecast arrays", async () => {
+    const h = await (await get(hourly.GET, "/x", { slug: "berlin" })).json();
+    const d = await (await get(daily.GET, "/x", { slug: "berlin" })).json();
+    expect(h.hourly.length).toBeGreaterThan(24);
+    expect(h.hourly[0]).toEqual(expect.objectContaining({ t: expect.any(String), tempC: expect.any(Number) }));
+    expect(d.daily.length).toBeGreaterThanOrEqual(3);
+    expect(d.hourly).toBeUndefined();
+  });
+
+  it("every answer credits the sources it used, taken from the snapshot's own provenance", async () => {
+    const full = await (await get(city.GET, "/x", { slug: "berlin" })).json();
+    const used = full.provenance.filter((p: { ok: boolean }) => p.ok).map((p: { attribution: string }) => p.attribution);
+    expect(new Set(full.attribution)).toEqual(new Set(used));
+    const h = await (await get(hourly.GET, "/x", { slug: "berlin" })).json();
+    expect(new Set(h.attribution)).toEqual(new Set(used));
+  });
+
+  it("aq: raw concentrations and both indexes, the local one only where the country has one", async () => {
+    const m = await (await get(aq.GET, "/x", { slug: "mumbai" })).json();
+    expect(m.localIndex).toBe("cpcb");
+    expect(m.source).toBe("blend");
+    expect(m.aq).toEqual(expect.objectContaining({ kind: expect.any(String), stationsUsed: expect.any(Number) }));
+    const s = await (await get(aq.GET, "/x", { slug: "singapore" })).json();
+    expect(s.localIndex).toBeNull();
+    expect(s.aq.pm25).toEqual(expect.any(Number));
+    expect(s.aq.usAqi.value).toEqual(expect.any(Number));
+  });
+
+  it("aq: ?source picks one source, an unknown source is a 400 that still has CORS", async () => {
+    const one = await get(aq.GET, "/api/v1/city/singapore/aq?source=nea-data-gov-sg", { slug: "singapore" });
+    expect(one.status).toBe(200);
+    expect((await one.json()).source).toBe("nea-data-gov-sg");
+    const bad = await get(aq.GET, "/api/v1/city/singapore/aq?source=nope", { slug: "singapore" });
+    expect(bad.status).toBe(400);
+    expect(bad.headers.get("access-control-allow-origin")).toBe("*");
+    expect((await bad.json()).allowed).toContain("blend");
+  });
+
+  it("accuracy is a stub that says not-validated, for a known city only", async () => {
+    const a = await (await get(accuracy.GET, "/x", { slug: "berlin" })).json();
+    expect(a).toEqual(expect.objectContaining({ status: "not-validated", accuracy: null, city: "berlin" }));
+    expect((await get(accuracy.GET, "/x", { slug: "atlantis" })).status).toBe(404);
+  });
+
+  it("ward: says the values are city level and never invents ward numbers", async () => {
+    const w = await (await get(ward.GET, "/x", { slug: "mumbai", ward: "A" })).json();
+    expect(w.level).toBe("city");
+    expect(w.ward).toEqual({ id: "A", name: "A", areas: expect.arrayContaining(["Colaba"]) });
+    expect(JSON.stringify(w)).not.toMatch(/TODO|hvi/i);
+    for (const [slug, id] of [["mumbai", "Z9"], ["berlin", "A"], ["mumbai", "../x"]]) expect((await get(ward.GET, "/x", { slug, ward: id })).status).toBe(404);
+  });
+
+  it("cities lists all 16 with their slug", async () => {
+    const c = await (await get(cities.GET, "/x")).json();
+    expect(c.cities).toHaveLength(16);
+    expect(c.cities.find((x: { slug: string }) => x.slug === "mumbai")).toEqual(expect.objectContaining({ wards: 24, countryCode: "IN" }));
+  });
+
+  it.each(["city", "hourly", "daily", "aq"] as const)("%s: unknown or malformed city is a 404 with CORS", async (name) => {
+    const h = { city: city.GET, hourly: hourly.GET, daily: daily.GET, aq: aq.GET }[name];
+    for (const slug of ["atlantis", "../etc", "Berlin"]) {
+      const res = await get(h, "/x", { slug });
+      expect(res.status).toBe(404);
+      expect(res.headers.get("access-control-allow-origin")).toBe("*");
+      expect((await res.json()).attribution.length).toBeGreaterThan(0);
+    }
+  });
+
+  it("503 when every source fails: the source list, no numbers, CORS, attribution", async () => {
+    fetchImpl = (async () => new Response("down", { status: 503 })) as typeof fetch;
+    for (const [h, slug] of [[hourly.GET, "singapore"], [daily.GET, "singapore"], [aq.GET, "singapore"]] as const) {
+      const res = await get(h, "/x", { slug });
+      expect(res.status).toBe(503);
+      expect(res.headers.get("retry-after")).toBe("60");
+      expect(res.headers.get("access-control-allow-origin")).toBe("*");
+      const body = await res.json();
+      expect(body.error).toBe("no-live-data");
+      expect(body.attribution.length).toBeGreaterThan(0);
+      expect(JSON.stringify(body)).not.toMatch(/tempC|pm25"/);
+    }
+  });
+
+  it.each(OK_ROUTES)("%s: 429 over the limit, with CORS and Retry-After", async (_name, call) => {
+    limit.mockResolvedValue({ ok: false, limit: 120, remaining: 0, retryAfterSeconds: 12 });
+    const res = await call();
+    expect(res.status).toBe(429);
+    expect(res.headers.get("retry-after")).toBe("12");
+    expect(res.headers.get("access-control-allow-origin")).toBe("*");
+    expect(res.headers.get("cache-control")).toBe("no-store");
+  });
+
+  it("every route answers the CORS preflight", () => {
+    for (const m of [city, hourly, daily, aq, accuracy, ward, cities]) {
+      const res = m.OPTIONS();
+      expect(res.status).toBe(204);
+      expect(res.headers.get("access-control-allow-origin")).toBe("*");
+      expect(res.headers.get("access-control-allow-methods")).toContain("GET");
+    }
+  });
+
+  it("states the rate limit policy on data answers when a limiter is on", async () => {
+    limit.mockResolvedValue({ ok: true, limit: 120, remaining: 100, retryAfterSeconds: 30 });
+    for (const [, call] of OK_ROUTES) expect((await call()).headers.get("ratelimit-policy")).toBe("120;w=60");
+  });
+});

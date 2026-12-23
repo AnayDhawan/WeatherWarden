@@ -13,7 +13,7 @@ This is an early public build. The site says plainly on every page what it does 
 **Working**
 - 16 city pages, each with its own scene: the landmarks drawn as a program, not an image, with day, dusk, night and dawn from the sun's real position, and a little motion (boats on the water, traffic on the roads, birds, clouds). Scene motion stops with reduced motion or with animations turned off in settings.
 - The data layer in `web/src/lib/data/`: source adapters (Open-Meteo forecast and air quality, OpenAQ, AirNow, NWS, METAR, DWD, UK-AIR, India CPCB, Singapore NEA and more), quality checks, a merge into one snapshot per city, air quality indices (US AQI, India NAQI, European AQI, UK DAQI) and a heat-stress estimate (WBGT).
-- A JSON endpoint: `GET /api/v1/city/<slug>` returns the snapshot for one city, with every source tried and why any failed.
+- A JSON API under `/api/v1`: `cities`, and per city the snapshot, `hourly`, `daily`, `aq` (raw concentrations and the index), `accuracy` (not validated yet) and `ward/<id>` (city-level values, labelled as such). Open CORS, cache headers, a rate limit, and the credit lines of the sources used on every answer.
 - Ward pages for Mumbai's 24 wards, with city-level numbers only (see the honesty rule).
 - Settings stored only on your device: units, air quality index and source, animations. Day and night themes.
 

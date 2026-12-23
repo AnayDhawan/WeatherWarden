@@ -20,6 +20,13 @@ describe("web/.env.example", () => {
     for (const l of lines) expect(l, l).toMatch(/^[A-Z][A-Z0-9_]*=$/);
   });
 
+  it("leaves the tuning and test switches commented out, because an empty value is not unset for every reader (WW_NEA_MIN_GAP_MS= used to turn the NEA spacing off)", () => {
+    for (const n of ["WW_NEA_MIN_GAP_MS", "WEATHERWARDEN_CONFIG_DIR", "WW_LIVE"]) {
+      expect(names, n).not.toContain(n);
+      expect(text, n).toContain(`# ${n}=`);
+    }
+  });
+
   it("names nothing that would reach the browser or add a tracker", () => {
     for (const n of names) expect(n).not.toMatch(/^NEXT_PUBLIC_|POSTHOG|SUPABASE/);
   });

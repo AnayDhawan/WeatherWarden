@@ -38,6 +38,14 @@ export const NEA_WBGT_URL = neaUrl("weather?api=wbgt");
 
 export type NeaOptions = { minGapMs?: number };
 
+/** The spacing between calls: the env value when it is a number, else the default. An empty or blank value counts as unset (Number("") is 0, which would turn the spacing off). */
+export function neaGapMs(envValue: string | undefined, fallbackMs: number): number {
+  const raw = envValue?.trim();
+  if (!raw) return fallbackMs;
+  const n = Number(raw);
+  return Number.isFinite(n) && n >= 0 ? n : fallbackMs;
+}
+
 export function createNea(opts: NeaOptions = {}): SourceAdapter {
   return {
     meta: getSource(SOURCE),
@@ -45,8 +53,7 @@ export function createNea(opts: NeaOptions = {}): SourceAdapter {
       const key = ctx.env.DATA_GOV_SG_API_KEY;
       const headers: Record<string, string> = key ? { "x-api-key": key } : {};
       // Spacing keeps us inside 6 calls / 10 s (no key) or 12 / 10 s (dev key). WW_NEA_MIN_GAP_MS overrides (tests set 0).
-      const envGap = Number(ctx.env.WW_NEA_MIN_GAP_MS);
-      const gap = Number.isFinite(envGap) && ctx.env.WW_NEA_MIN_GAP_MS !== undefined ? envGap : (opts.minGapMs ?? (key ? 900 : 1800));
+      const gap = neaGapMs(ctx.env.WW_NEA_MIN_GAP_MS, opts.minGapMs ?? (key ? 900 : 1800));
       const observations: Observation[] = [];
       const urls: string[] = [];
       const notes: string[] = [];

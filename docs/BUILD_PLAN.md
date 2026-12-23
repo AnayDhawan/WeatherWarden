@@ -306,7 +306,7 @@ Goal: an AQI that is right, explainable, and honest about when it is modelled.
 - [x] P3-08 **Health text** is the agency's wording or a neutral paraphrase with a link. CC writes no medical advice of its own. `[VERIFY]` each band's text. — 2026-11-26
 - [x] P3-09 **Events**: smoke, dust, Diwali spikes, wildfire → flag in snapshot; never smooth an event away. — 2026-11-26
 - [x] P3-10 **AQ forecast** = CAMS only, labelled "forecast, modelled". — 2026-11-26
-- [ ] **PHASE GATE — done when:** US AQI, NowCast, CPCB, EAQI calculators pass §8 fixtures and property tests (monotonic, continuous at breakpoints, rounding rule documented); every anchor city yields `observed` or an explicit `modelled`/`none`; raw values visible in provenance.
+- [x] **PHASE GATE — done when:** US AQI, NowCast, CPCB, EAQI calculators pass §8 fixtures and property tests (monotonic, continuous at breakpoints, rounding rule documented); every anchor city yields `observed` or an explicit `modelled`/`none`; raw values visible in provenance. — 2026-12-23
 
 ### P4 — Validation harness, accuracy page, CI gates (D8–D22) — Track A
 - [ ] P4-01 `eval/` CLI: `npm run eval -- --city singapore --from 2026-… --to 2026-…`. Deterministic, seeded, writes `web/generated/accuracy/<city>.json` + CSV.

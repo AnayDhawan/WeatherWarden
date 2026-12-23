@@ -70,7 +70,7 @@ async function checkPage(browser, route, theme, width) {
 
   // a visitor never reads a TODO or a raw code (same rule as web/src/lib/ww/visibleText.ts; text in <code> and <pre> is a shown identifier)
   const leaked = await page.evaluate(() => {
-    const ok = ["multi-model", "real-time", "fair-use", "sea-facing", "off-white", "low-cost", "built-up"];
+    const ok = ["multi-model", "real-time", "fair-use", "sea-facing", "off-white", "low-cost", "built-up", "site-specific", "non-exclusive", "non-transferable"];
     const clone = document.body.cloneNode(true);
     clone.querySelectorAll("code, pre, script, style, [hidden]").forEach((n) => n.remove());
     const parts = [];
@@ -81,6 +81,7 @@ async function checkPage(browser, route, theme, width) {
     for (const m of text.match(/(?<![\w/.@#:-])[a-z][a-z0-9]*(?:-[a-z0-9]+)+(?![\w/-])/g) ?? []) if (!ok.includes(m)) out.push(m);
     // plan, release and ticket ids (R-8X, P8-01, QW4, QK41, W1-13)
     for (const m of text.match(/\b(?:R-\d+X?|P\d+X?-\d+|P\d+X|QW\d+|QK\d+|W\d-\d+)\b/g) ?? []) out.push(m);
+    for (const m of text.match(/\b[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+\b/g) ?? []) out.push(m);
     return [...new Set(out)];
   });
   if (leaked.length) fail(`${label}: visible TODO or raw code: ${leaked.slice(0, 8).join(", ")}`);

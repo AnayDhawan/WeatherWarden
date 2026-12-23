@@ -1,7 +1,7 @@
 import { getSource } from "@/lib/data/registry/sources";
 import type { CitySnapshot, Provenance } from "@/lib/data/types";
 import { failedSources } from "@/lib/ww/cityView";
-import { plainCode } from "@/lib/ww/labels";
+import { plainCode, plainNote } from "@/lib/ww/labels";
 import Placeholder from "../Placeholder";
 import { formatAge, formatDataDate } from "../kit/states";
 
@@ -30,7 +30,7 @@ export default function ProvenanceList({ provenance, snapshot, clock }: { proven
               <p className="ww-prov__meta">
                 licence {p.license}. {p.attribution}
               </p>
-              {p.note ? <p className="ww-prov__meta">note: {plainCode(p.note)}</p> : null}
+              {p.note ? <p className="ww-prov__meta">note: {plainNote(p.note)}</p> : null}
             </li>
           );
         })}

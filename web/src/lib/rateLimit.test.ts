@@ -174,4 +174,38 @@ describe("checkRateLimit", () => {
     expect(mockLimit).toHaveBeenCalledTimes(2);
     expect(mockLimit.mock.calls[0][0]).toBe(mockLimit.mock.calls[1][0]);
   });
+
+  it("stores a keyed hash, never the address: 64 hex characters, no part of the address, different under another token", async () => {
+    process.env.UPSTASH_REDIS_REST_URL = "https://example.upstash.io";
+    process.env.UPSTASH_REDIS_REST_TOKEN = "token-one";
+    mockLimit.mockResolvedValue({ success: true, limit: 120, remaining: 119, reset: Date.now() + 60_000 });
+    const { checkRateLimit, _resetRateLimitForTests } = await load();
+    await checkRateLimit(headers({ "x-forwarded-for": "203.0.113.4" }));
+    await checkRateLimit(headers({ "x-forwarded-for": "2001:db8:85a3:8d3:1319:8a2e:370:7348" }));
+    const [v4, v6] = mockLimit.mock.calls.map((c) => c[0] as string);
+    for (const k of [v4, v6]) {
+      expect(k).toMatch(/^[0-9a-f]{64}$/);
+      expect(k).not.toContain("203");
+      expect(k).not.toContain("2001");
+    }
+    expect(v4).not.toBe(v6);
+    process.env.UPSTASH_REDIS_REST_TOKEN = "token-two";
+    _resetRateLimitForTests();
+    await checkRateLimit(headers({ "x-forwarded-for": "203.0.113.4" }));
+    expect(mockLimit.mock.calls[2][0]).not.toBe(v4);
+  });
+
+  it("logs only the error name when the store fails, never its text (which carries the key)", async () => {
+    process.env.UPSTASH_REDIS_REST_URL = "https://example.upstash.io";
+    process.env.UPSTASH_REDIS_REST_TOKEN = "test-token";
+    const err = Object.assign(new Error("EVAL ... weatherwarden-api:203.0.113.4:1700000000"), { name: "UpstashError" });
+    mockLimit.mockRejectedValue(err);
+    const spy = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const { checkRateLimit } = await load();
+    await checkRateLimit(headers({ "x-forwarded-for": "203.0.113.4" }));
+    expect(spy).toHaveBeenCalledTimes(1);
+    expect(JSON.stringify(spy.mock.calls)).toContain("UpstashError");
+    expect(JSON.stringify(spy.mock.calls)).not.toContain("203.0.113.4");
+    spy.mockRestore();
+  });
 });

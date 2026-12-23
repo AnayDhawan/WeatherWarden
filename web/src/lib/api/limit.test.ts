@@ -33,7 +33,7 @@ describe("applyRateLimit", () => {
     expect(res.headers.get("retry-after")).toBe("17");
     expect(res.headers.get("cache-control")).toBe("no-store");
     expect(res.headers.get("ratelimit-remaining")).toBe("0");
-    expect(await res.json()).toEqual({ error: "rate-limited", retryAfterSeconds: 17, limitPerMinute: 120 });
+    expect(await res.json()).toEqual({ error: "rate-limited", retryAfterSeconds: 17, limitPerMinute: 120, attribution: ["WeatherWarden, https://weatherwarden.vercel.app"] });
   });
 
   it("never reports a zero Retry-After", async () => {

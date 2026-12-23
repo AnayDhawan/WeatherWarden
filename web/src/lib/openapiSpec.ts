@@ -185,7 +185,7 @@ const schemas: Record<string, Schema> = {
   Cities: obj({ schema: { type: "integer", const: 1 }, cities: { type: "array", items: ref("CityItem") }, attribution: ref("Attribution") }, ["schema", "cities", "attribution"]),
   Error: obj({ error: { ...str, description: "A short code: `unknown-city`, `unknown-ward`, `bad-source`, `no-live-data`, `rate-limited`." }, allowed: { ...strings, description: "With `bad-source`: the values `source` accepts." }, attribution: ref("Attribution") }, ["error", "attribution"]),
   NoLiveData: obj({ error: { type: "string", const: "no-live-data" }, reason: str, sources: { type: "array", items: ref("Provenance"), description: "Every source tried and why it failed." }, attribution: ref("Attribution") }, ["error", "reason", "sources", "attribution"]),
-  RateLimited: obj({ error: { type: "string", const: "rate-limited" }, retryAfterSeconds: int, limitPerMinute: int, attribution: ref("Attribution") }, ["error", "retryAfterSeconds", "limitPerMinute"]),
+  RateLimited: obj({ error: { type: "string", const: "rate-limited" }, retryAfterSeconds: int, limitPerMinute: int, attribution: ref("Attribution") }, ["error", "retryAfterSeconds", "limitPerMinute", "attribution"]),
 };
 
 const jsonBody = (schema: string): Schema => ({ "application/json": { schema: ref(schema) } });

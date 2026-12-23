@@ -3,10 +3,12 @@ import { getSnapshotService } from "@/lib/data/snapshot/server";
 import type { BuildAqOptionsLite } from "@/lib/data/snapshot/settings";
 import type { CitySnapshot, Provenance } from "@/lib/data/types";
 import { SITE_URL } from "@/lib/ww/site";
+import { SITE_CREDIT } from "./credit";
 import { applyRateLimit } from "./limit";
 
+export { SITE_CREDIT };
+
 export const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
-export const SITE_CREDIT = `WeatherWarden, ${SITE_URL}`;
 export const CACHE_DATA = "public, s-maxage=600, stale-while-revalidate=900";
 export const CACHE_STATIC = "public, s-maxage=3600, stale-while-revalidate=86400";
 

@@ -1,6 +1,9 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
 import { loadStations, parseStations, stationsByDistance } from "./stations";
+import { loadCity } from "../ww/config";
+import { distanceKm } from "./fusion/temp-now";
+import { DWD_STATIONS, METAR_STATIONS, NWS_STATIONS } from "./sources/stations";
 
 describe("parseStations", () => {
   const ok = `
@@ -66,9 +69,9 @@ describe("generated station config (anchor cities)", () => {
       for (const st of s) expect(["airport", "unclassified"]).toContain(st.type);
     }
   });
-  it("NYC lists the four NWS stations with the published heights", () => {
+  it("NYC lists the five NWS stations with the published heights", () => {
     const s = loadStations("new-york-city");
-    expect(s.map((x) => x.id).sort()).toEqual(["KEWR", "KJFK", "KLGA", "KNYC"]);
+    expect(s.map((x) => x.id).sort()).toEqual(["KEWR", "KJFK", "KLGA", "KNYC", "KTEB"]);
     expect(s.find((x) => x.id === "KNYC")?.elevM).toBeCloseTo(46.9, 1);
     expect(s.find((x) => x.id === "KLGA")?.type).toBe("airport");
   });
@@ -79,5 +82,49 @@ describe("generated station config (anchor cities)", () => {
   });
   it("a city with no file returns an empty list", () => {
     expect(loadStations("atlantis")).toEqual([]);
+  });
+});
+
+describe("station config matches what the adapters read (W1-15)", () => {
+  const ANCHORS = ["new-york-city", "berlin", "singapore", "mumbai"];
+  const ids = (slug: string, source: string) => loadStations(slug).filter((x) => x.source === source).map((x) => x.id).sort();
+
+  it("every NWS, METAR and DWD station an anchor city reads is listed, and nothing else is", () => {
+    expect(ids("new-york-city", "nws")).toEqual([...NWS_STATIONS["new-york-city"]].sort());
+    expect(ids("mumbai", "metar")).toEqual([...METAR_STATIONS.mumbai].sort());
+    expect(ids("berlin", "metar")).toEqual([...METAR_STATIONS.berlin].sort());
+    // DWD numbers its hourly and 10-minute feeds differently, so match by place: every station read (not Tegel, which delivers no data)
+    // has one config entry within 1 km, and the counts agree.
+    const read = DWD_STATIONS.berlin.filter((d) => d.poiId !== "10382");
+    const listed = loadStations("berlin").filter((x) => x.source === "dwd");
+    expect(listed).toHaveLength(read.length);
+    for (const d of read) expect(listed.some((x) => distanceKm(d.lat, d.lon, x.lat, x.lon) < 1), d.name).toBe(true);
+  });
+
+  it("every station has a distance to the centre, and it is the real one", () => {
+    for (const slug of ANCHORS) {
+      const c = loadCity(slug)!;
+      const list = stationsByDistance(loadStations(slug), c.geo.lat, c.geo.lon);
+      for (const s of list) {
+        expect(s.centreKm, `${slug}/${s.id}`).toBeDefined();
+        expect(Math.abs(s.centreKm! - s.distanceKm), `${slug}/${s.id}`).toBeLessThanOrEqual(0.06);
+      }
+    }
+  });
+
+  it("every station says where it was read and when, and has a height unless the feed gives none", () => {
+    for (const slug of ANCHORS)
+      for (const s of loadStations(slug)) {
+        expect(s.from, `${slug}/${s.id}`).toMatch(/^https:\/\//);
+        expect(s.checked, `${slug}/${s.id}`).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+        if (s.source !== "nea") expect(s.elevM, `${slug}/${s.id}`).toBeDefined();
+      }
+  });
+
+  it("Mumbai lists the three airports, all typed airport, the only temperature sites found", () => {
+    const m = loadStations("mumbai");
+    expect(m.map((x) => x.id)).toEqual(["VABB", "VAJJ", "VANM"]);
+    expect(m.every((x) => x.type === "airport")).toBe(true);
+    expect(m.find((x) => x.id === "VANM")?.elevM).toBe(56);
   });
 });

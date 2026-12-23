@@ -119,11 +119,12 @@ describe("anchor specifics", () => {
     expect(m.snapshot.now.basis?.temp).toBe("modelled");
   });
 
-  it("Mumbai: temperature is the airport METAR (single station), flagged as such", async () => {
+  it("Mumbai: the two fresh airport METARs (Juhu's newest is 1 h 45 min old and is dropped), so a median of two, not a single station", async () => {
     const r = await service("mumbai", true).svc.get("mumbai");
     if (r.status !== "ok") throw new Error("expected ok");
-    expect(r.snapshot.now.temp.n).toBe(1);
-    expect(r.snapshot.now.temp.flags).toContain("single-station");
+    expect(r.snapshot.now.temp.n).toBe(2);
+    expect(r.snapshot.now.temp.method).toBe("obs-median/1");
+    expect(r.snapshot.now.temp.flags).not.toContain("single-station");
     expect(r.snapshot.now.condition.precip).not.toBe("snow");
   });
 });

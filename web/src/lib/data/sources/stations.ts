@@ -18,7 +18,8 @@ export type DwdStation = {
 // 10-minute feed (POI is 40-100 min old) and POI supplies the rest. Berlin-Tegel (10382) has no data since the airport closed.
 export const DWD_STATIONS: Record<string, DwdStation[]> = {
   berlin: [
-    { id: "10381", name: "Berlin-Dahlem", lat: 52 + 28 / 60, lon: 13 + 18 / 60, elevM: 58, poiId: "10381" },
+    // Dahlem: the MOSMIX catalogue only has minutes (52 28, 13 18), 1.5 km off; the hourly station list (00403, Berlin-Dahlem FU) has decimals.
+    { id: "10381", name: "Berlin-Dahlem", lat: 52.4537, lon: 13.3017, elevM: 51, poiId: "10381" },
     { id: "10384", name: "Berlin-Tempelhof", lat: 52.4676, lon: 13.402, elevM: 48, poiId: "10384", tenMinId: "00433" },
     { id: "10385", name: "Berlin Brandenburg", lat: 52.3805, lon: 13.5304, elevM: 46, poiId: "10385", tenMinId: "00427" },
     { id: "00400", name: "Berlin-Buch", lat: 52.631, lon: 13.5021, elevM: 60, tenMinId: "00400" },
@@ -35,7 +36,8 @@ export const NWS_STATIONS: Record<string, string[]> = {
 
 /** ICAO ids for METAR (aviationweather.gov). All verified to return reports on 2026-11-26 (Rio de Janeiro and McMurdo: 2026-11-28; NZCM is Williams Field). */
 export const METAR_STATIONS: Record<string, string[]> = {
-  mumbai: ["VABB"],
+  // VAJJ (Juhu) and VANM (Navi Mumbai) added 2026-12-23: both report METAR now (stationinfo and metar API).
+  mumbai: ["VABB", "VAJJ", "VANM"],
   "delhi-ncr": ["VIDP"],
   bengaluru: ["VOBL"],
   singapore: ["WSSS"],

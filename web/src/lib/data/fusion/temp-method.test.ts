@@ -41,10 +41,10 @@ describe("the shipping 'now' temperature method on the anchor cities", () => {
     }
   });
 
-  it("Mumbai: only the airport METAR, so one station and it says so", async () => {
+  it("Mumbai: the fresh airport METARs (VABB and Navi Mumbai; Juhu's report is too old), so a median of two", async () => {
     const t = await now("mumbai");
-    expect(t.method).toBe("obs-single/1");
-    expect(t.flags).toContain("single-station");
+    expect(t.method).toBe("obs-median/1");
+    expect(t.n).toBe(2);
   });
 
   it("never reports a method outside the three the methodology page lists", async () => {

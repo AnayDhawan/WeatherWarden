@@ -89,6 +89,31 @@ To relax it later, pass a per-source `staleAfterMin` to `qcTemperature` in `web/
 
 `adapterIdsFor(slug)` in `web/src/lib/data/sources/stations.ts` is the table. Open-Meteo forecast and air quality, and OpenAQ (skipped without a key), serve every city. Added per city: Singapore NEA; Berlin DWD and METAR EDDB; New York and San Francisco NWS and AirNow; Mumbai, Delhi and Bengaluru CPCB and METAR; London Defra and METAR; the rest METAR. METAR is left out where NWS serves the same airport reports or NEA serves dense stations, so a site is never counted twice. Sydney and Melbourne use models plus METAR only (BoM is blocked). Rio de Janeiro: SBGL and SBRJ METAR. McMurdo Station: NZCM METAR (Williams Field) only.
 
+## Reference stations (W1-15)
+
+`config/stations/<city>.yaml` lists, for the four anchor cities, every station an adapter may read, with `type`, `elev_m`, `centre_km` (distance from the city reference point in `config/cities`) and where and when it was checked. A test (`web/src/lib/data/stations.test.ts`) fails if a station an adapter reads is missing from the file, if `centre_km` is not the real distance, or if a source URL or date is missing.
+
+Types are only `airport` (the official record says so) or `unclassified`. Nothing is called urban or rural without a source for it. Airport against urban-core bias is not asserted anywhere: the harness (P4) measures it per station.
+
+| City | Stations | Sources | Notes |
+|---|---|---|---|
+| Singapore | 16 | NEA (data.gov.sg) | no heights published; no type given by NEA |
+| Berlin | 5 DWD + EDDB | DWD 10-minute and POI, METAR | Brandenburg (DWD 00427) and EDDB are the same site, under 0.1 km apart, and count once; Tegel is read but delivers nothing and is not listed |
+| New York City | 5 | NWS (KNYC Central Park, KLGA, KJFK, KEWR, KTEB) | KNYC is the only non-airport; KTEB was read by the adapter but missing from the file |
+| Mumbai | 3 | METAR | the open one, below |
+
+### Mumbai
+
+No free, licensed Indian station feed is confirmed (BUILD_PLAN section 9: IMD against others). Searching aviationweather.gov within 55 km of the city on 2026-12-23 found three airports that report METAR now (the adapter used only the first):
+
+| ICAO | Name | Height | From the centre | Type |
+|---|---|---|---|---|
+| VABB | Mumbai/Shivaji Intl | 14 m | 3.9 km | airport |
+| VAJJ | Mumbai/Juhu Arpt | 1 m | 5.8 km | airport |
+| VANM | Navi Mumbai Intl | 56 m | 21.6 km | airport |
+
+Measured, not assumed: on 2026-12-23 at 09:00 UTC they read 31, 29 and 33 C, a 4 C spread inside one metro area, and in the recording of 2026-11-26 (14:00 UTC) VABB read 30 and VANM 27. So the number for Mumbai depends on which airports are fresh. At the recording time Juhu's newest report was 1 h 45 min old and the 60 minute rule dropped it, leaving a median of two (VABB, VANM). Mumbai "now" is therefore always an airport reading; there is no urban-core station to compare with, and the harness has nothing to measure airport bias against until one exists. Open for a person: a licensed Mumbai urban-core feed (IMD or a municipal network).
+
 ## Timestamp convention (P1-07)
 
 `Observation.validAt` is the END of the averaging window, UTC; window start = validAt - windowMin. Source stamps are converted in `web/src/lib/data/time.ts` and nowhere else: NEA and NWS carry `+08:00`/`+00:00` offsets, DWD is UTC in `dd.mm.yy HH:MM` or `yyyymmddHHMM`, CPCB is IST wall time (converted with the zone rules), AirNow is hour-beginning UTC (moved +60 min), Open-Meteo is unix seconds. DST edge cases (ambiguous and nonexistent local times) are tested for New York and Berlin.

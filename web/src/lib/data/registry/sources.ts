@@ -127,14 +127,14 @@ export const SOURCES: readonly SourceMeta[] = [
     cadenceMin: 30,
     staleAfterMin: 180,
     rateLimit: "100 requests per minute, max 400 entries per response, custom User-Agent requested.",
-    license: "NOAA/NWS Aviation Weather Center service; no licence text on the API page",
+    license: "US airports: NWS public domain. Other countries: no licence statement found (DATA_SOURCES.md, Decisions)",
     attribution: "Aviation Weather Center, NOAA/NWS (aviationweather.gov); METAR reports by the national aviation authorities",
     commercialUse: "unclear",
     redistribution: "unclear",
     termsUrl: "https://aviationweather.gov/data/api/",
-    checkedOn: CHECKED,
+    checkedOn: "2026-12-23",
     notes:
-      "Worldwide airport observations, used where no national open API exists (Mumbai VABB, Delhi, Dubai, Nairobi...). Temperatures are whole degrees (flag precision-1c). Airport sites read differently from the urban core. Licence for non-US stations is not stated on the page: [VERIFY] before commercial use; the site is non-commercial until D20.",
+      "Worldwide airport observations, used where no national open API exists (Mumbai VABB, Delhi, Dubai, Nairobi...). Temperatures are whole degrees (flag precision-1c). Airport sites read differently from the urban core. US reports are public domain (weather.gov/disclaimer). No licence statement exists for other countries, so both fields stay unclear: only fused values are shown, never raw METAR text, and a written answer from AWC is needed before commercial use (DATA_SOURCES.md, Decisions).",
   },
   {
     id: "airnow",

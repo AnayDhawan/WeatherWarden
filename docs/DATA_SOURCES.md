@@ -30,7 +30,7 @@ Source of truth: `web/src/lib/data/registry/sources.ts` (typed, with a test that
 | nea-data-gov-sg | NEA Singapore: temp, RH, wind, rain, PM2.5 by region, WBGT | optional key | instant; rain 5 min total; wind 10 min mean; PM2.5 hourly | 1 to 15 min, PM2.5 hourly | Singapore Open Data Licence v1.0 | yes | yes |
 | dwd-poi | DWD Germany: POI hourly + 10-minute temperature | none | instant; precip/gust last hour | hourly, 10 min (both lag 40-100 min) | CC BY 4.0 / GeoNutzV | yes | yes |
 | nws-obs | NWS US stations | User-Agent | instant | about hourly | US Government, public domain | yes | yes |
-| aviationweather-metar | METAR airports worldwide | none | instant | 30-60 min | NOAA AWC, no licence text found | unclear | unclear |
+| aviationweather-metar | METAR airports worldwide | none | instant | 30-60 min | US stations: NWS public domain. Other countries: no licence text, see Decisions | unclear | unclear |
 | airnow | US EPA AirNow hourly concentrations | key | hour-beginning (to verify with a key) | hourly, 10-30 min late | AirNow Data Use Guidelines | unclear | yes |
 | openaq | OpenAQ v3 aggregator | key | instant | hourly | per provider (flags per location) | unclear | unclear |
 | cpcb-data-gov-in | India CPCB real-time | key | 1 h average (to verify) | hourly | GODL-India | yes | yes |
@@ -39,6 +39,33 @@ Source of truth: `web/src/lib/data/registry/sources.ts` (typed, with a test that
 | bom-au | Australian BoM | n/a | n/a | n/a | BoM copyright | no | no |
 
 `met-office-datahub` is planned, not built. `bom-au` is blocked and never gets an adapter.
+
+## Decisions (W1-25, 2026-12-23)
+
+Written for the owner (Yash) to confirm or flip. Each one says what the evidence was and what the code does now.
+
+### METAR licence (QA3)
+
+What was read, 2026-12-23:
+
+- `https://aviationweather.gov/data/api/` states a rate limit (100 requests a minute, 400 entries a response) and no data licence.
+- `https://www.weather.gov/disclaimer`: NWS information "is in the public domain, unless specifically noted otherwise, and may be used without charge for any lawful purpose", provided you do not claim it as your own, imply NOAA or NWS endorsement, or present modified content as official. That covers METARs for US airports.
+- METARs for other countries are written by that country's aviation authority and relayed by AWC. The WMO Unified Data Policy (Resolution 1, Cg-Ext(2021)) makes core observational data "free and unrestricted: available for use, re-use and sharing without charge and with no conditions on use", but its Annex 1 points to the WIGOS manual (WMO-No. 1160) for the list, and no page read says a given airport's METAR is on it. So no source states a licence for non-US METARs.
+
+Decision:
+
+- US airports: public domain, commercial use and redistribution allowed, with the credit already in the registry.
+- Other airports: the registry stays `unclear` for `commercialUse` and `redistribution`. The site is non-commercial, so showing a derived temperature, wind and dew point with the credit "METAR reports by the national aviation authorities" is kept. We never publish raw METAR text or per-airport METAR values: the snapshot and the API carry only the fused number and the provenance line.
+- Before any commercial use, or if raw METAR is ever exposed, ask AWC through the contact form on aviationweather.gov for a written statement and record the answer here. That step needs a person to send it.
+- `sources.test.ts` pins the `unclear` values, so flipping them means editing a test and reading this section.
+
+### Berlin freshness and the DWD 60 minute rule (QA1)
+
+Measured 2026-12-23 at 08:50 UTC: the newest DWD POI row for Dahlem (10381), Tempelhof (10384) and Berlin Brandenburg (10385) was stamped 08:00 UTC, 50 minutes old, and the file had been replaced only minutes before, so the same files read 40 to 100 minutes old over an hour. The EDDB METAR was stamped 08:20 UTC (30 minutes old) and reads whole degrees: 0 C where DWD stations read -0.3 and -0.5 C.
+
+Decision: keep the 60 minute "now" rule for every source. A temperature that is 70 to 100 minutes old is not "now", and the rule is one number the pages can state. Berlin "now" therefore uses the EDDB METAR (flagged `single-station`, whole degrees) and DWD stations join when their newest row is under 60 minutes old. DWD is still fetched for wind, gusts, precipitation and QC history. The cost is the whole-degree rounding of the METAR (at most 0.5 C). That is accepted for a value that is honest about its age; no accuracy run has compared the two choices yet, so the harness (P4) can overturn this.
+
+To relax it later, pass a per-source `staleAfterMin` to `qcTemperature` in `web/src/lib/data/snapshot/build.ts` and change this section in the same pull request. `snapshot.test.ts` pins the current behaviour: Berlin "now" is never older than 60 minutes.
 
 ## Which sources serve which city
 
@@ -58,7 +85,7 @@ Source of truth: `web/src/lib/data/registry/sources.ts` (typed, with a test that
 
 ## Data lags that matter for "now" temperature
 
-Measured 2026-11-26. DWD POI newest row is the last full hour, available about 40 min later (40 to 100 min old). DWD 10-minute newest row was 55 to 67 min old. Both exceed the 60 min freshness rule of BUILD_PLAN P2-02, so Berlin "now" leans on the EDDB METAR (20 to 40 min old, whole degrees). NWS about 10 to 60 min, NEA about 1 to 6 min, UK-AIR hourly values appear within about 1 h.
+Measured 2026-11-26. DWD POI newest row is the last full hour, available about 40 min later (40 to 100 min old). DWD 10-minute newest row was 55 to 67 min old. Both exceed the 60 min freshness rule of BUILD_PLAN P2-02, so Berlin "now" leans on the EDDB METAR (20 to 40 min old, whole degrees); see Decisions above. NWS about 10 to 60 min, NEA about 1 to 6 min, UK-AIR hourly values appear within about 1 h.
 
 ## Verification log
 

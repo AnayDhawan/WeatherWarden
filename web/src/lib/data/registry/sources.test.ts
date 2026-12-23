@@ -41,6 +41,13 @@ describe("source registry licence check (BUILD_PLAN hard rule 8)", () => {
     expect(getSource("open-meteo-aq").attribution).toContain("CAMS ENSEMBLE");
   });
 
+  it("keeps METAR unclear until AWC states a licence for non-US airports (DATA_SOURCES.md, Decisions)", () => {
+    const m = getSource("aviationweather-metar");
+    expect(m.commercialUse).toBe("unclear");
+    expect(m.redistribution).toBe("unclear");
+    expect(m.checkedOn).toBe("2026-12-23");
+  });
+
   it("carries the DWD attribution line from the terms of use", () => {
     expect(getSource("dwd-poi").attribution).toContain("Quelle: Deutscher Wetterdienst");
   });

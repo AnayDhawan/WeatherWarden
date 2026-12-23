@@ -139,7 +139,7 @@ describe("failure behaviour (BUILD_PLAN P9-06 groundwork)", () => {
     const replay = replayFetch();
     let broken = false;
     const f = (async (u: RequestInfo | URL, i?: RequestInit) => (broken ? new Response("down", { status: 500 }) : replay.fetch(u, i))) as typeof fetch;
-    const svc = createCitySnapshotService({ fetch: f, now: () => new Date(t), env: FAST, city: (s) => cityQuery(s), guard: undefined });
+    const svc = createCitySnapshotService({ fetch: f, now: () => new Date(t), env: FAST, city: (s) => cityQuery(s), guard: undefined, modelTtlMs: 0 });
     const first = await svc.get("berlin");
     expect(first.status).toBe("ok");
     broken = true;
@@ -151,6 +151,28 @@ describe("failure behaviour (BUILD_PLAN P9-06 groundwork)", () => {
     t += 45 * 60_000; // 65 min since the good snapshot
     const third = await svc.get("berlin");
     expect(third.status).toBe("no-live-data");
+  });
+
+  it("calls Open-Meteo once an hour but refreshes stations every 10 minutes (W1-26)", async () => {
+    let t = Date.parse(RECORDED_AT);
+    const replay = replayFetch();
+    const svc = createCitySnapshotService({ fetch: replay.fetch, now: () => new Date(t), env: FAST, city: (s) => cityQuery(s) });
+    const omCalls = () => replay.calls.filter((u) => u.includes("open-meteo.com")).length;
+    const metarCalls = () => replay.calls.filter((u) => u.includes("aviationweather.gov")).length;
+    await svc.get("berlin");
+    const om = omCalls();
+    expect(om).toBeGreaterThan(0);
+    for (const minutes of [11, 22, 33, 44, 55]) {
+      t = Date.parse(RECORDED_AT) + minutes * 60_000;
+      await svc.get("berlin");
+      await svc.cache.idle();
+    }
+    expect(omCalls()).toBe(om);
+    expect(metarCalls()).toBe(6);
+    t = Date.parse(RECORDED_AT) + 70 * 60_000;
+    await svc.get("berlin");
+    await svc.cache.idle();
+    expect(omCalls()).toBe(om * 2);
   });
 
   it("unknown city", async () => {

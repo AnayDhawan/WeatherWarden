@@ -1,6 +1,7 @@
 // Snapshot service: guarded adapters -> builder -> validator -> SWR cache. Server only, everything external is injected.
 // A failing source is dropped and noted in provenance. If nothing can be built the last good snapshot is served until `staleMs`, then "no live data".
 import { createGuard } from "../cache/guard";
+import { createResultCache } from "../cache/results";
 import { createSwrCache } from "../cache/swr";
 import { adapterIdsFor } from "../sources/stations";
 import { ADAPTERS } from "../sources";
@@ -18,6 +19,8 @@ export type ServiceDeps = {
   city: (slug: string) => CityQuery | null;
   freshMs?: number;
   staleMs?: number;
+  /** How long a good Open-Meteo result is reused. Its models change hourly at most. Default 60 min. */
+  modelTtlMs?: number;
   guard?: ReturnType<typeof createGuard>;
 };
 
@@ -39,6 +42,7 @@ export function createCitySnapshotService(deps: ServiceDeps) {
   const nowMs = () => (deps.now ? deps.now().getTime() : Date.now());
   const nowDate = () => (deps.now ? deps.now() : new Date());
   const guard = deps.guard ?? createGuard({ now: nowMs });
+  const models = createResultCache({ now: nowMs, ttlMs: deps.modelTtlMs ?? 60 * 60_000 });
   const cache = createSwrCache<{ snapshot: CitySnapshot; diagnostics: BuildResult["diagnostics"] }>({
     now: nowMs,
     freshMs: deps.freshMs ?? 10 * 60_000,
@@ -49,7 +53,10 @@ export function createCitySnapshotService(deps: ServiceDeps) {
     const ids = adapterIdsFor(slug).filter((id) => ADAPTERS[id]);
     const ctx = { fetch: deps.fetch, now: nowDate, env: deps.env };
     const results: AdapterResult[] = await Promise.all(
-      ids.map((id) => guard.wrap(ADAPTERS[id].adapter, ADAPTERS[id].cost(slug)).fetch(q, ctx))
+      ids.map((id) => {
+        const guarded = guard.wrap(ADAPTERS[id].adapter, ADAPTERS[id].cost(slug));
+        return (ADAPTERS[id].adapter.meta.kind === "model" ? models.wrap(guarded) : guarded).fetch(q, ctx);
+      })
     );
     const built = buildSnapshot({ now: nowDate(), city: { slug, tz: q.tz, lat: q.lat, lon: q.lon, elevM: q.elevM, radiusKm: q.radiusKm }, results, aq });
     if (!built.snapshot) throw new NoLiveData(built.reason ?? "unknown", buildProvenance(results));

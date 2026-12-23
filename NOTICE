@@ -15,3 +15,12 @@ No trademark rights are granted.
 
 Weather and air quality data come from third-party sources under their
 own terms, listed with the fonts in THIRD_PARTY.md.
+
+The ward outlines in config/wards/geometry/ (and their copies in
+web/generated/config/) are adapted from the Municipal Spatial Data of the
+DataMeet India community, Brihanmumbai Municipal Corporation wards
+(https://github.com/datameet/Municipal_Spatial_Data/tree/master/Mumbai),
+simplified by WeatherWarden. They are licensed under Creative Commons
+Attribution-ShareAlike 2.5 India
+(https://creativecommons.org/licenses/by-sa/2.5/in/), not under the
+licences above.

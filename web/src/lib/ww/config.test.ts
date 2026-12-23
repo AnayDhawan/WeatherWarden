@@ -184,6 +184,11 @@ describe("ward registry", () => {
     expect(loadWards("san-francisco").map((x) => x.name)).toEqual(Array.from({ length: 11 }, (_, i) => `District ${i + 1}`));
   });
 
+  it("the four cities with a registry carry an extent that holds their outlines (computed from the official datasets, 2026-12-23)", () => {
+    expect(["singapore", "new-york-city", "san-francisco", "mumbai"].map((s) => loadCity(s)?.extent_km)).toEqual([30, 32, 11, 24]);
+    expect(loadCity("berlin")?.extent_km).toBeUndefined();
+  });
+
   it("returns no wards for a city without a registry or an unsafe slug", () => {
     expect(loadWards("berlin")).toEqual([]);
     expect(loadWards("../etc")).toEqual([]);

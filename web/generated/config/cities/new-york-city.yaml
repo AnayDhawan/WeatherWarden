@@ -14,6 +14,7 @@ geo:
   elevation_dem_m: 51  # Open-Meteo elevation API (DEM), cross-check
 default_units: us  # metric = degC, km/h; us = degF, mph
 station_radius_km: 25  # [PROPOSED] station search radius for obs aggregation
+extent_km: 32  # farthest ward outline vertex from geo, rounded up: DCP community districts and joint interest areas, 31.7 km to the south-west tip of Staten Island; scripts/wards/extent.mjs
 theme:
   scene_seed: 3
   tint: null

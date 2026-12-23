@@ -196,6 +196,11 @@
       "exclusiveMinimum": 0,
       "maximum": 100,
       "description": "[PROPOSED] Radius for the station search around geo."
+    },
+    "extent_km": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "description": "Radius of the circle around geo that holds every official ward outline, rounded up to the km. Used by POST /api/locate to tell the city from outside it. When absent the station radius stands in."
     }
   }
 }

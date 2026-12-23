@@ -19,6 +19,10 @@ describe("source registry licence check (BUILD_PLAN hard rule 8)", () => {
     expect(s.cadenceMin).toBeGreaterThan(0);
   });
 
+  it("every source that provides data has a real credit line, never a placeholder", () => {
+    for (const s of SOURCES.filter((x) => (x.status ?? "active") === "active")) expect(s.attribution, s.id).not.toMatch(/^n\/a|TODO/i);
+  });
+
   it("never lists a secret value, only env var names", () => {
     for (const s of SOURCES) for (const v of s.envVars) expect(v).toMatch(/^[A-Z][A-Z0-9_]+$/);
   });

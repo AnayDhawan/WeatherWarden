@@ -155,6 +155,12 @@
   .ww-footer__list a { min-height: 44px; }
 }
 .ww-footer__prefs { display: flex; flex-direction: column; align-items: flex-start; }
+.ww-footer__credits { grid-column: 1 / -1; border-top: 1px solid var(--ww-border); padding-top: var(--ww-space-3); }
+.ww-footer__creditlist { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--ww-space-1) var(--ww-space-4); font-size: var(--ww-fs-small); color: var(--ww-dim); }
+.ww-footer__creditlist li { margin: 0; overflow-wrap: anywhere; }
+@media (min-width: 64rem) {
+  .ww-footer__creditlist { grid-template-columns: repeat(2, 1fr); }
+}
 @media (min-width: 40rem) {
   .ww-footer__inner { grid-template-columns: repeat(2, 1fr); }
 }

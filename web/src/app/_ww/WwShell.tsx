@@ -88,11 +88,11 @@ function ThemeSwitch({ theme, testId }: { theme: Theme; testId: string }) {
 
 /**
  * The frame every route shares: skip link, a sticky header with the wordmark, nav and theme switch, main, and a footer with
- * explore, data and preference columns. Night by default; day is a toggle.
+ * explore, data and preference columns, then the data credits. Night by default; day is a toggle.
  * On the home page the header stays hidden at the top (the hero carries the logo) and shows solid once the visitor starts scrolling;
  * tabbing into it brings it into view too.
  */
-export default function WwShell({ children }: { children: ReactNode }) {
+export default function WwShell({ children, credits }: { children: ReactNode; credits?: ReactNode }) {
   const theme = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
   const scrolled = useSyncExternalStore(subscribeScroll, getScrolled, getScrolledServer);
   const pathname = usePathname() ?? "/";
@@ -162,9 +162,6 @@ export default function WwShell({ children }: { children: ReactNode }) {
           <nav className="ww-footer__col" aria-label="Footer: data">
             <p className="ww-footer__head">data</p>
             <ul className="ww-footer__list">
-              <li>
-                <a href="https://open-meteo.com/">Weather data by Open-Meteo.com</a>
-              </li>
               {FOOTER_ROUTES.map(({ path, label }) => (
                 <li key={path}>
                   <Link href={path}>{label}</Link>
@@ -176,6 +173,7 @@ export default function WwShell({ children }: { children: ReactNode }) {
             <p className="ww-footer__head">theme</p>
             <ThemeSwitch theme={theme} testId="theme-toggle-footer" />
           </div>
+          {credits}
         </div>
       </footer>
     </div>

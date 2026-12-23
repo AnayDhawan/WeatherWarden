@@ -35,10 +35,10 @@ Source of truth: `web/src/lib/data/registry/sources.ts` (typed, with a test that
 | openaq | OpenAQ v3 aggregator | key | instant | hourly | per provider (flags per location) | unclear | unclear |
 | cpcb-data-gov-in | India CPCB real-time | key | 1 h average (to verify) | hourly | GODL-India | yes | yes |
 | defra-uk-air | UK-AIR hourly | none | hour-ending (inferred) | hourly | OGL v3.0 | yes | yes |
-| met-office-datahub | Met Office | key | n/a | n/a | OGL v3.0, fair use | yes | yes |
+| met-office-datahub | Met Office Weather DataHub site-specific spot data (planned) | key | instant | hourly | DataHub licence for use in your application, not OGL | yes | unclear |
 | bom-au | Australian BoM | n/a | n/a | n/a | BoM copyright | no | no |
 
-`met-office-datahub` is planned, not built. `bom-au` is blocked and never gets an adapter.
+`met-office-datahub` is planned, not built: it needs a key to record a real response (BUILD_STATUS, HUMAN tasks). `bom-au` is blocked and never gets an adapter.
 
 ## Decisions (W1-25, 2026-12-23)
 
@@ -142,7 +142,9 @@ Each `[VERIFY]` from BUILD_PLAN is resolved here against the official source, wi
 - 2026-11-26 | AirNow (P1-04) | FAQ read: per-key hourly limits, hourly observations available 10-30 min past the hour, data are preliminary and not for regulatory use. The `aq/data` web-service page requires login, so request and response field names are from the public description and need a live check with a key. Hour-beginning stamp is the documented AirNow convention but unconfirmed here. | https://docs.airnowapi.org/faq
 - 2026-11-26 | CPCB via data.gov.in (P1-04) | Resource id 3b01bcb8-0b14-4abf-b6f2-c1bfd384ba69, record fields station, city, last_update (dd-mm-yyyy HH:MM:SS IST), latitude, longitude, pollutant_id, min_value, max_value, avg_value. NOT verified live (no key); adapter and fixture are synthetic-from-docs. Whether avg_value is a 1 h or a 24 h average is open. | https://data.gov.in
 - 2026-11-26 | Defra UK-AIR (P1-04) | 52North SOS timeseries API at `https://uk-air.defra.gov.uk/sos-ukair/api/v1`, keyless. Pollutant `phenomenon` ids: 6001 PM2.5, 5 PM10, 8 NO2, 7 O3. The `near` parameter is ignored (all UK stations returned), station coordinates are [lat, lon], 37 of 182 PM2.5 timeseries have no position. POST `/timeseries/getData` with `{timeseries:[ids], timespan:"PT24H/<end>"}` returns hourly values with epoch-ms stamps. Hour-ending inferred from publication timing. | https://uk-air.defra.gov.uk/sos-ukair/api/v1/
-- 2026-11-26 | Met Office DataPoint | NOT resolved: which product is current and free is still [VERIFY]. No adapter. | https://www.metoffice.gov.uk/services/data/datapoint/terms-and-conditions---datapoint
+- 2026-11-26 | Met Office DataPoint | Superseded, see the 2026-12-23 entries below.
+- 2026-12-23 | Met Office product (W1-27) | Weather DataHub replaces DataPoint. The product for London is site-specific spot data (hourly 2 days, 3-hourly and daily 7 days, updated hourly, nearest of 45,000 sites). Free plan exists; quota is per day (FAQ example: 10,000 a month = 360 a day, reset 00:00 UTC, one location per call); the exact free quota is on the pricing page behind sign-in. The licence is the DataHub one (perpetual, worldwide, non-exclusive, non-transferable, for use in your application, commercial use yes), NOT the Open Government Licence as the plan assumed. Attribution text: "Powered by Met Office data". No adapter and no fixture: a key is needed to see a real response. An unkeyed call to `https://data.hub.api.metoffice.gov.uk/sitespecific/v0/point/hourly` answers 401, so the host and path exist. | https://datahub.metoffice.gov.uk/support/faqs
+- 2026-12-23 | Defra UK-AIR recheck (W1-27) | Live, keyless, London: the four list calls answered 200 (PM2.5 184 timeseries, 145 with a position, 12 within 25 km of the centre; PM10 13, NO2 12, O3 8). `getData` still returns epoch-ms stamps. Hour-ending holds: at 08:55Z the newest value was stamped 08:00Z, which an hour-beginning stamp could not be yet. NEW FINDING: missing values are `-99` (Marylebone Road PM10 is all -99); the adapter read them as concentrations. It now skips them and says how many in the provenance note. Fixtures were not re-recorded (a re-record replaces every anchor city and moves the shared recording time); the existing London fixtures match the live shape. | https://uk-air.defra.gov.uk/sos-ukair/api/v1/
 ### A-aqi verification entries (P3), continued
 
 - 2026-11-26 | AQ health text (P3-08) | CPCB per-band impact wording quoted unchanged from the sources above. US, EAQI, DAQI, PSI: link only, no text written (`web/src/lib/aqi/health.ts`). | see health.ts

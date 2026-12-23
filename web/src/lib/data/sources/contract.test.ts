@@ -282,6 +282,23 @@ describe("Defra UK-AIR (London)", () => {
     expect(pickNearest(list, cityQuery("london")).map((x) => x.id)).toEqual(["1", "5"]);
   });
 
+  it("skips the -99 no-value marker instead of reading it as a concentration", async () => {
+    const replay = replayFetch();
+    const f = (async (input: RequestInfo | URL, init?: RequestInit) => {
+      const res = await replay.fetch(input, init);
+      if (!String(input).includes("/timeseries/getData")) return res;
+      const body = (await res.json()) as Record<string, { values: Array<{ timestamp: number; value: number }> }>;
+      const first = Object.values(body)[0];
+      first.values[0].value = -99;
+      first.values[1].value = -99;
+      return new Response(JSON.stringify(body), { status: 200 });
+    }) as typeof fetch;
+    const r = await defraUkAir.fetch(cityQuery("london"), testContext(f, RECORDED_AT, {}));
+    assertContract(defraUkAir, r);
+    expect(r.observations.some((o) => o.value < 0)).toBe(false);
+    expect(r.extras?.notes?.some((n) => n.includes("-99"))).toBe(true);
+  });
+
   it("only London is covered", async () => {
     const { r } = await run(defraUkAir, "berlin");
     expect(r.ok).toBe(false);

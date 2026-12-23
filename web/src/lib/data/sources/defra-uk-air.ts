@@ -80,11 +80,17 @@ export const defraUkAir: SourceAdapter = {
     if (!j.ok || typeof j.value !== "object" || j.value === null) return failure(SOURCE, ctx, "getData: invalid JSON", { requestUrls: urls, notes });
     const data = j.value as Record<string, { values?: Array<{ timestamp?: unknown; value?: unknown }> }>;
     const observations: Observation[] = [];
+    let noValue = 0;
     for (const [id, meta] of chosen) {
       for (const v of data[id]?.values ?? []) {
         const t = num(v.timestamp);
         const x = num(v.value);
         if (t === null || x === null) continue;
+        // UK-AIR writes -99 for "no value" (seen at Marylebone Road PM10, 2026-12-23). A concentration is never negative.
+        if (x < 0) {
+          noValue += 1;
+          continue;
+        }
         observations.push(
           obs({
             variable: meta.variable,
@@ -101,6 +107,7 @@ export const defraUkAir: SourceAdapter = {
         );
       }
     }
+    if (noValue > 0) notes.push(`${noValue} hourly values marked no value (-99) skipped`);
     if (observations.length === 0) return failure(SOURCE, ctx, "getData returned no values", { requestUrls: urls, notes });
     return success(SOURCE, ctx, observations, { requestUrls: urls, notes });
   },

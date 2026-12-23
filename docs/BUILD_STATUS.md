@@ -420,6 +420,7 @@ Decide: build both as written, change them, or hold. Default if no answer: build
 
 - [ ] (Yash) Create free API keys: OpenAQ, AirNow, data.gov.sg (optional). Put them in `web/.env.local` (names in `web/.env.example`). Add `WW_CONTACT` (contact string for the NWS User-Agent). Never paste values in chat.
 - [ ] `[HUMAN]` local-person glance at each city scene before it is called done. Ready now: Mumbai, New York City, Singapore, Berlin (`_shots/scenes/<slug>/contact.png`, `matrix-day.png`, `matrix-night.png`, `season.png`). Landmarks: Gateway of India and Sea Link; Empire State, Brooklyn Bridge, Statue of Liberty; Marina Bay Sands, Supertrees, Merlion; Brandenburg Gate, TV tower.
+- [ ] (Yash) Subscribe to the free Met Office Weather DataHub plan (site-specific spot data), put the key in `web/.env.local` as `MET_OFFICE_API_KEY`, then record one London response so the adapter and fixture can be written (W1-27). Never paste the key in chat.
 - [x] (Yash) METAR licence check, Berlin freshness decision (see Owner decisions). Recorded 2026-12-23 in `docs/DATA_SOURCES.md`, Decisions: METAR stays unclear for non-US airports, Berlin keeps the 60 min rule. Flip either in a pull request if you disagree.
 - [ ] `[HUMAN]` landmark swaps, if wanted.
 - [ ] `[HUMAN]` (owner) approve or reject the ragged look. The 12 `brand/social` banners wait on it (QK48).

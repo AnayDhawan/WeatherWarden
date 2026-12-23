@@ -14,6 +14,7 @@ geo:
   elevation_dem_m: 18  # Open-Meteo elevation API (DEM), cross-check
 default_units: us  # metric = degC, km/h; us = degF, mph
 station_radius_km: 30  # [PROPOSED] station search radius for obs aggregation
+extent_km: 11  # farthest ward outline vertex from geo, rounded up: the supervisor districts trimmed to land (DataSF hcgx-vtsb), 10.4 km; the untrimmed ones run 66 km out to sea; scripts/wards/extent.mjs
 theme:
   scene_seed: 9
   tint: null

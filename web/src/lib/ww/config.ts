@@ -25,6 +25,8 @@ export type City = {
   default_units: "metric" | "us";
   /** Station search radius around geo, km. */
   station_radius_km: number;
+  /** Radius that holds every official ward outline, km; the station radius stands in when absent. */
+  extent_km?: number;
   theme: { scene_seed: number; tint: string | null; hazard_emphasis: HazardEmphasis };
   scene: {
     status: "proposed" | "confirmed";
@@ -93,6 +95,7 @@ function toCity(file: string, raw: Record<string, unknown>): City {
     },
     default_units: units,
     station_radius_km: need<number>(file, raw, "station_radius_km", "number"),
+    ...(typeof raw.extent_km === "number" ? { extent_km: raw.extent_km } : {}),
     theme: {
       scene_seed: need<number>(file, theme, "scene_seed", "number"),
       tint: (theme.tint as string | null) ?? null,

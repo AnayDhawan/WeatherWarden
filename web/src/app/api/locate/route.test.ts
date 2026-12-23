@@ -32,6 +32,23 @@ describe("POST /api/locate", () => {
     expect(await (await post({ lat: 19.0, lon: 72.7 })).json()).toMatchObject({ level: "city", city: "mumbai", ward: null });
   });
 
+  it.each([
+    ["Woodlands", 1.4369, 103.7865],
+    ["Sembawang", 1.4491, 103.8185],
+    ["Changi", 1.3644, 103.9915],
+    ["Jurong West", 1.3404, 103.709],
+    ["Boon Lay", 1.3386, 103.706],
+    ["Choa Chu Kang", 1.384, 103.747],
+    ["Tuas", 1.319, 103.635],
+  ])("%s is in Singapore, not outside it (the extent comes from the planning areas, not the station radius)", async (_n, lat, lon) => {
+    expect(await (await post({ lat, lon })).json()).toMatchObject({ level: "city", city: "singapore" });
+  });
+
+  it("Tottenville is in New York City, and Oakland is outside San Francisco", async () => {
+    expect(await (await post({ lat: 40.5075, lon: -74.2446 })).json()).toMatchObject({ level: "city", city: "new-york-city" });
+    expect(await (await post({ lat: 37.8044, lon: -122.2712 })).json()).toMatchObject({ level: "none", nearest: { city: "san-francisco" } });
+  });
+
   it("a city with no ward registry is city only", async () => {
     expect(await (await post({ lat: 52.52, lon: 13.405 })).json()).toMatchObject({ level: "city", city: "berlin", ward: null });
   });

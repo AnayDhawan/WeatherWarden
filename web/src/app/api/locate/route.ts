@@ -11,7 +11,7 @@ const NO_STORE = { "Cache-Control": "no-store" };
 
 function data(): LocateData {
   return {
-    cities: loadCities().map((c) => ({ slug: c.slug, lat: c.geo.lat, lon: c.geo.lon, radiusKm: c.station_radius_km })),
+    cities: loadCities().map((c) => ({ slug: c.slug, lat: c.geo.lat, lon: c.geo.lon, radiusKm: c.extent_km ?? c.station_radius_km })),
     wards: (slug) => loadWardGeometry(slug).map((g) => ({ id: g.id, name: loadWard(slug, g.id)?.name ?? g.id, polygons: g.polygons })),
   };
 }

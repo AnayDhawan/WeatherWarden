@@ -14,6 +14,7 @@ geo:
   elevation_dem_m: 8  # Open-Meteo elevation API (DEM), cross-check
 default_units: metric  # metric = degC, km/h; us = degF, mph
 station_radius_km: 25  # [PROPOSED] station search radius for obs aggregation
+extent_km: 24  # farthest ward outline vertex from geo, rounded up: BMC wards, 23.7 km to the north; scripts/wards/extent.mjs
 theme:
   scene_seed: 4
   tint: null

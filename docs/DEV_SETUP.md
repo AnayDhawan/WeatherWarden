@@ -39,3 +39,9 @@ From the repo root: `bash scripts/check-rebrand.sh` fails if an old name or old 
 ## Environment variables
 
 None is required. Optional: `WEATHERWARDEN_CONFIG_DIR`, `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`, and `BASE_URL`, `WARDS`, `PW_CHANNEL` for `npm run check:print` only.
+
+## API rate limit
+
+The public API (`/api/v1/...`) limits each client to 120 requests a minute. IPv4 clients are counted by address, IPv6 clients by their /64. Over the limit the answer is `429` with `Retry-After` (seconds). Answers carry `RateLimit-Policy: 120;w=60`; the live count is sent only on a 429, because a cached answer would show someone else's count.
+
+The limit is off until `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` are both set (Upstash Redis, names only in `.env.example`). With them unset every request passes and no rate limit header is sent. If the store is down, requests pass too. Cached answers are served by the CDN and never reach the limiter.

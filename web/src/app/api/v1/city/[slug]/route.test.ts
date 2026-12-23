@@ -8,6 +8,9 @@ import { FIXTURE_DIR, replayFetch } from "@/lib/data/sources/testing";
 
 const T: string = JSON.parse(fs.readFileSync(path.join(FIXTURE_DIR, "RECORDED_AT.json"), "utf8")).iso;
 let fetchImpl: typeof fetch;
+const limit = vi.fn();
+
+vi.mock("@/lib/rateLimit", () => ({ checkRateLimit: (...a: unknown[]) => limit(...a), REQUESTS_PER_MINUTE: 120 }));
 
 vi.mock("@/lib/data/snapshot/server", () => ({
   getSnapshotService: () =>
@@ -26,6 +29,8 @@ const call = (slug: string) => GET(new Request(`http://localhost/api/v1/city/${s
 describe("GET /api/v1/city/[slug]", () => {
   beforeEach(() => {
     fetchImpl = replayFetch().fetch;
+    limit.mockReset();
+    limit.mockResolvedValue(null);
   });
 
   it("returns the snapshot with s-maxage and stale-while-revalidate", async () => {
@@ -52,5 +57,30 @@ describe("GET /api/v1/city/[slug]", () => {
     expect(body.error).toBe("no-live-data");
     expect(Array.isArray(body.sources)).toBe(true);
     expect(JSON.stringify(body)).not.toMatch(/tempC/);
+  });
+
+  it("answers 429 before touching any source when the client is over the limit", async () => {
+    limit.mockResolvedValue({ ok: false, limit: 120, remaining: 0, retryAfterSeconds: 20 });
+    let called = false;
+    fetchImpl = (async () => {
+      called = true;
+      return new Response("x");
+    }) as typeof fetch;
+    const res = await call("berlin");
+    expect(res.status).toBe(429);
+    expect(res.headers.get("retry-after")).toBe("20");
+    expect(called).toBe(false);
+  });
+
+  it("works with no limiter configured and adds no rate limit headers", async () => {
+    const res = await call("berlin");
+    expect(res.status).toBe(200);
+    expect(res.headers.get("ratelimit-policy")).toBeNull();
+  });
+
+  it("states the policy on answers when a limiter is on", async () => {
+    limit.mockResolvedValue({ ok: true, limit: 120, remaining: 100, retryAfterSeconds: 30 });
+    const res = await call("berlin");
+    expect(res.headers.get("ratelimit-policy")).toBe("120;w=60");
   });
 });

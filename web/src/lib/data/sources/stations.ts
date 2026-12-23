@@ -63,7 +63,8 @@ export const CPCB_CITY: Record<string, string> = {
 };
 
 /** Cities served by AirNow (US only). */
-export const AIRNOW_CITIES: readonly string[] = ["new-york-city", "san-francisco"];
+// AirNow also carries the US consulate and embassy monitors abroad. Probed live 2026-12-23 for all 16 cities: only Mumbai (consulate) and Delhi (embassy) answer.
+export const AIRNOW_CITIES: readonly string[] = ["new-york-city", "san-francisco", "mumbai", "delhi-ncr"];
 
 /** Singapore is the only city covered by NEA / data.gov.sg. */
 export const NEA_CITIES: readonly string[] = ["singapore"];

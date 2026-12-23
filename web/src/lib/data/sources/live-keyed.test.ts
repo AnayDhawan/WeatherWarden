@@ -61,6 +61,14 @@ describe("AirNow, real response (New York, 2026-12-23 17:34 UTC)", () => {
     expect(kept.reduce((m, o) => (o.validAt > m ? o.validAt : m), "")).toBe("2026-12-23T17:00:00.000Z");
   });
 
+  it("one monitor only (the Mumbai and Delhi consulate and embassy): a newest value equal to the one before is not trusted for the first half hour after the hour ends", () => {
+    const one = (v: number, at: string) => ({ variable: "pm25_ugm3" as const, value: v, validAt: at, windowMin: 60, source: "airnow", stationId: "m", lat: 19, lon: 72.8, flags: [] as string[] });
+    const same = [one(80, "2026-12-23T16:00:00.000Z"), one(80, "2026-12-23T17:00:00.000Z")];
+    expect(dropProvisionalHours(same, new Date("2026-12-23T17:20:00Z")).dropped).toBe(1);
+    expect(dropProvisionalHours(same, new Date("2026-12-23T17:40:00Z")).dropped).toBe(0);
+    expect(dropProvisionalHours([one(80, "2026-12-23T16:00:00.000Z"), one(83, "2026-12-23T17:00:00.000Z")], new Date("2026-12-23T17:20:00Z")).dropped).toBe(0);
+  });
+
   it("a genuine newest hour is kept", () => {
     const { observations } = parseAirnow(raw);
     const real = observations.map((o) => (o.validAt === "2026-12-23T18:00:00.000Z" ? { ...o, value: o.value + 1.5 } : o));

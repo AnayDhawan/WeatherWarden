@@ -35,7 +35,8 @@ describe("city data block from the recorded replay", () => {
     expect(screen.getByTestId("verdict-line")).toHaveTextContent("no verdict level");
     expect(screen.getByTestId("hourly-strip").querySelectorAll("li")).toHaveLength(24);
     expect(screen.getByTestId("daily-list").querySelectorAll("li").length).toBeGreaterThan(1);
-    expect(screen.getByTestId("heat-band")).toHaveTextContent("unclassified");
+    // Singapore has an official advisory scheme (heat/bands.ts), so its estimated heat gets a band from it; no other city has one yet
+    expect(screen.getByTestId("heat-band")).toHaveTextContent(slug === "singapore" ? /heat band: (low|moderate|high), estimated/ : "unclassified");
     for (const stat of screen.getAllByTestId("stat")) {
       const hasNumber = stat.querySelector(".ww-stat__num") !== null;
       expect(stat.querySelector("time") !== null).toBe(hasNumber);

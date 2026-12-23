@@ -9,6 +9,7 @@ import { fuseForecast, type SourceForecast } from "../fusion/temp-forecast";
 import { fuseNowTemperature } from "../fusion/temp-now";
 import { applyBand, getBand, leadBucket, seasonOf } from "../fusion/temp-uncertainty";
 import { feelsLike } from "../../heat/feelslike";
+import { wbgtSchemeFor } from "../../heat/bands";
 import { estimateWbgt } from "../../heat/wbgt";
 import { getSource } from "../registry/sources";
 import { localDate } from "../time";
@@ -207,7 +208,7 @@ export function buildSnapshot(opts: BuildOptions): BuildResult {
   const pressure = model("pressure_hpa")?.value;
   const wbgt =
     rhPct !== undefined && ghi !== undefined && pressure !== undefined
-      ? estimateWbgt({ at: now, latDeg: city.lat, lonDeg: city.lon, tempC, rhPct, pressureHPa: pressure, wind10Ms: windKmh / 3.6, ghiWm2: ghi })
+      ? estimateWbgt({ at: now, latDeg: city.lat, lonDeg: city.lon, tempC, rhPct, pressureHPa: pressure, wind10Ms: windKmh / 3.6, ghiWm2: ghi }, wbgtSchemeFor(city.slug))
       : undefined;
 
   const asOfMs = Math.max(

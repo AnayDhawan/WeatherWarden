@@ -1,5 +1,5 @@
 // City WBGT estimate for `snapshot.wbgt`: Liljegren from weather plus solar geometry, always kind "estimated" here (observed WBGT is built elsewhere).
-// Bands need an official scheme and none is wired yet (docs/BUILD_STATUS.md), so the band is "unclassified" and no numbers are invented.
+// The band comes from an official scheme (bands.ts, one per country); with none the band is "unclassified" and no numbers are invented.
 import type { CitySnapshot } from "../data/types";
 import { liljegrenWbgt } from "./liljegren";
 import { directFraction, solarPosition } from "./solar";

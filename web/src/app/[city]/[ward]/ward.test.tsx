@@ -20,9 +20,9 @@ describe("ward page", () => {
     );
     expect(screen.getByTestId("sample-label")).toHaveTextContent("sample data");
     expect(screen.getByTestId("station-line")).toHaveTextContent("city level");
-    // the temperature station distance is not in the snapshot: a placeholder slot, never a made-up number
-    expect(screen.getByTestId("station-line")).not.toHaveTextContent(/temperature station \d/);
-    expect(container.querySelector('[data-copy-slot="ward.temperature-station"]')).not.toBeNull();
+    // the snapshot carries the temperature station distance (Mumbai: the airport METAR), so the page prints it instead of the placeholder
+    expect(container.textContent).toMatch(/nearest temperature station \d+(\.\d)? km/);
+    expect(container.querySelector('[data-copy-slot="ward.temperature-station"]')).toBeNull();
     expect(screen.getByTestId("ward-banner")).toBeInTheDocument();
     expect(screen.getByTestId("hourly-strip")).toBeInTheDocument();
     const r = await axe.run(container, { rules: { "color-contrast": { enabled: false } } });

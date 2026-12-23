@@ -66,6 +66,16 @@ export function validateSnapshot(input: unknown): ValidationResult {
       num("now.temp.ageMin", t.ageMin, 0, 100000);
       str("now.temp.method", t.method);
       if (!Array.isArray(t.flags) || !t.flags.every((f) => typeof f === "string")) err("now.temp.flags", "must be string[]");
+      num("now.temp.nearestStationKm", t.nearestStationKm, 0, 20000, true);
+    }
+    if (n.basis !== undefined) {
+      if (!isObj(n.basis)) err("now.basis", "must be an object");
+      else
+        for (const k of ["temp", "wind", "rh"]) {
+          const v = (n.basis as Record<string, unknown>)[k];
+          if (v === undefined && k === "rh") continue;
+          if (v !== "observed" && v !== "modelled") err(`now.basis.${k}`, "must be observed or modelled");
+        }
     }
   }
 

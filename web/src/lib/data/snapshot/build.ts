@@ -145,8 +145,10 @@ export function buildSnapshot(opts: BuildOptions): BuildResult {
     const xs = newestPerStation(v);
     return xs.length ? median(xs) : undefined;
   };
-  const rhPct = stationMedian("rh_pct") ?? model("rh_pct")?.value;
-  const windKmh = stationMedian("wind_kmh") ?? model("wind_kmh")?.value;
+  const rhStation = stationMedian("rh_pct");
+  const windStation = stationMedian("wind_kmh");
+  const rhPct = rhStation ?? model("rh_pct")?.value;
+  const windKmh = windStation ?? model("wind_kmh")?.value;
   const gustKmh = stationMedian("gust_kmh") ?? model("gust_kmh")?.value;
   const dirs = newestPerStation("wind_dir_deg");
   let windDir: number | undefined;
@@ -232,7 +234,19 @@ export function buildSnapshot(opts: BuildOptions): BuildResult {
       sunrise: sun.sunrise,
       sunset: sun.sunset,
       condition,
-      temp: { n: nowTemp.n, spreadC: nowTemp.spreadC, ageMin: nowTemp.ageMin, method: nowTemp.method, flags: nowTemp.flags },
+      temp: {
+        n: nowTemp.n,
+        spreadC: nowTemp.spreadC,
+        ageMin: nowTemp.ageMin,
+        method: nowTemp.method,
+        flags: nowTemp.flags,
+        ...(nowTemp.used.length > 0 ? { nearestStationKm: Math.min(...nowTemp.used.map((u) => u.distanceKm)) } : {}),
+      },
+      basis: {
+        temp: nowTemp.kind === "observed" ? "observed" : "modelled",
+        wind: windStation !== undefined ? "observed" : "modelled",
+        ...(rhPct !== undefined ? { rh: rhStation !== undefined ? ("observed" as const) : ("modelled" as const) } : {}),
+      },
     },
     hourly,
     daily,

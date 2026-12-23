@@ -104,6 +104,21 @@ describe("anchor specifics", () => {
     expect(["observed", "modelled", "none"]).toContain(aq.kind);
   });
 
+  it("says how far the nearest temperature station is and whether each headline value is observed or modelled (QW4)", async () => {
+    const sg = await service("singapore", false).svc.get("singapore");
+    if (sg.status !== "ok") throw new Error("expected ok");
+    expect(sg.snapshot.now.temp.nearestStationKm).toBeGreaterThan(0);
+    expect(sg.snapshot.now.temp.nearestStationKm).toBeLessThan(40);
+    expect(sg.snapshot.now.basis).toMatchObject({ temp: "observed", wind: "observed" });
+    // no station reaches the city: the number is the model's, so no distance and "modelled"
+    const lone = createCitySnapshotService({ fetch: replayFetch().fetch, now: () => new Date(RECORDED_AT), env: FAST, city: (s) => ({ ...cityQuery(s), radiusKm: 0.01 }) });
+    const m = await lone.get("berlin");
+    if (m.status !== "ok") throw new Error("expected ok");
+    expect(m.snapshot.now.temp.method).toMatch(/^model-fill/);
+    expect(m.snapshot.now.temp.nearestStationKm).toBeUndefined();
+    expect(m.snapshot.now.basis?.temp).toBe("modelled");
+  });
+
   it("Mumbai: temperature is the airport METAR (single station), flagged as such", async () => {
     const r = await service("mumbai", true).svc.get("mumbai");
     if (r.status !== "ok") throw new Error("expected ok");

@@ -46,9 +46,11 @@ const schemas: Record<string, Schema> = {
           ageMin: { ...num, description: "Age of the newest contributing observation, minutes." },
           method: { ...str, description: "Method id, e.g. `obs-median/1` or `model-fill/best_match`." },
           flags: strings,
+          nearestStationKm: { ...num, description: "Km from the city reference point to the nearest station behind `tempC`. Absent when it is modelled." },
         },
         ["n", "spreadC", "ageMin", "method", "flags"]
       ),
+      basis: obj({ temp: { type: "string", enum: ["observed", "modelled"] }, wind: { type: "string", enum: ["observed", "modelled"] }, rh: { type: "string", enum: ["observed", "modelled"] } }, ["temp", "wind"]),
     },
     ["tempC", "windKmh", "windDirDeg", "code", "isDay", "sunrise", "sunset", "condition", "temp"]
   ),
@@ -156,12 +158,28 @@ const schemas: Record<string, Schema> = {
       generatedAt: str,
       tz: str,
       ward: obj({ id: str, name: str, areas: strings }, ["id", "name", "areas"]),
-      level: { type: "string", enum: ["city"], description: "`city`: the numbers are for the whole city. No ward-level values exist yet." },
-      now: ref("Now"),
+      basis: { type: "string", enum: ["city"], description: "`city`: every value is the whole city's. No ward-level values exist yet." },
+      modelled: { ...bool, description: "True when any value shown is a model value, not a station reading." },
+      temperature: obj(
+        {
+          tempC: num,
+          feelsC: num,
+          kind: { type: "string", enum: ["observed", "modelled"] },
+          method: str,
+          n: int,
+          ageMin: num,
+          nearestStationKm: { type: ["number", "null"], description: "Km from the city reference point to the nearest station behind `tempC`; null when it is modelled." },
+        },
+        ["tempC", "kind", "method", "n", "ageMin", "nearestStationKm"]
+      ),
+      wind: obj({ windKmh: num, gustKmh: num, windDirDeg: num, kind: { type: "string", enum: ["observed", "modelled"] } }, ["windKmh", "windDirDeg", "kind"]),
+      humidity: { oneOf: [{ type: "null" }, obj({ rhPct: num, kind: { type: "string", enum: ["observed", "modelled"] } }, ["rhPct", "kind"])] },
       aq: ref("Aq"),
+      condition: ref("SceneCondition"),
+      provenance: { type: "array", items: ref("Provenance") },
       attribution: ref("Attribution"),
     },
-    ["schema", "city", "asOf", "generatedAt", "tz", "ward", "level", "now", "aq", "attribution"]
+    ["schema", "city", "asOf", "generatedAt", "tz", "ward", "basis", "modelled", "temperature", "wind", "humidity", "aq", "condition", "provenance", "attribution"]
   ),
   CityItem: obj({ slug: str, name: str, country: str, countryCode: str, tz: str, lat: num, lon: num, wards: { ...int, description: "Wards with a page; 0 when the city has none yet." } }, ["slug", "name", "country", "countryCode", "tz", "lat", "lon", "wards"]),
   Cities: obj({ schema: { type: "integer", const: 1 }, cities: { type: "array", items: ref("CityItem") }, attribution: ref("Attribution") }, ["schema", "cities", "attribution"]),

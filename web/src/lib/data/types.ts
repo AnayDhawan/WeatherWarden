@@ -14,6 +14,8 @@ export type SceneCondition = {
   flags: string[];
 };
 
+export type Basis = "observed" | "modelled";
+
 export type CitySnapshot = {
   schema: 1;
   /** City slug, e.g. "new-york-city". */
@@ -50,7 +52,11 @@ export type CitySnapshot = {
       /** Method id, e.g. "obs-median/1", "model-fill/best_match". */
       method: string;
       flags: string[];
+      /** Distance from the city reference point to the nearest station behind tempC, km. Absent when tempC is modelled. */
+      nearestStationKm?: number;
     };
+    /** Whether each headline value is a station reading or a model value. */
+    basis?: { temp: Basis; wind: Basis; rh?: Basis };
   };
   hourly: Array<{
     /** UTC ISO, start of the hour. */

@@ -5,7 +5,7 @@
  *
  * Needs a running server (`npm run build && npm start`) and Chrome (uses the installed Chrome channel).
  *
- *   BASE_URL=http://localhost:3000 ROUTES=/design,/ node scripts/shots.mjs
+ *   BASE_URL=http://localhost:3000 ROUTES=/design,/ node e2e/shots.mjs
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -53,7 +53,7 @@ async function checkPage(browser, route, theme, width) {
   const theme_ok = await page.evaluate(() => document.querySelector("[data-testid=ww-shell]").getAttribute("data-theme"));
   if (theme_ok !== theme) fail(`${label}: theme is ${theme_ok}`);
 
-  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   if (overflow > 0) fail(`${label}: page scrolls sideways by ${overflow}px`);
 
   const cls = await page.evaluate(() => window.__cls);

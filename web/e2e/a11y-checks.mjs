@@ -285,7 +285,15 @@ function readMotion() {
     if (c.animationName !== "none" && c.animationIterationCount.includes("infinite") && seconds(c.animationDuration) > 0.001) out.infinite.add(`${selectorOf(el)} ${c.animationName}`);
     if (c.transitionProperty !== "none" && seconds(c.transitionDuration) > 0.001) out.transitions.add(selectorOf(el));
   }
-  for (const canvas of document.querySelectorAll("canvas")) out.canvases.push({ selector: selectorOf(canvas), data: canvas.toDataURL() });
+  for (const canvas of document.querySelectorAll("canvas")) {
+    const ctx = canvas.getContext("2d");
+    const seen = new Set();
+    if (ctx && canvas.width > 0 && canvas.height > 0) {
+      const d = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+      for (let i = 0; i < d.length; i += 4) seen.add((d[i] << 16) | (d[i + 1] << 8) | d[i + 2]);
+    }
+    out.canvases.push({ selector: selectorOf(canvas), readable: Boolean(ctx), data: ctx ? canvas.toDataURL() : "", colours: seen.size, drawn: canvas.classList.contains("ww-drawn") });
+  }
   for (const m of document.querySelectorAll("video, audio")) if (m.autoplay || !m.paused) out.media.push(selectorOf(m));
   for (const img of document.querySelectorAll("img")) if (/\.(gif|apng)(\?|$)/i.test(img.getAttribute("src") ?? "")) out.media.push(selectorOf(img));
   out.smil = document.querySelectorAll("animate, animateTransform, animateMotion").length;
@@ -299,8 +307,14 @@ function readMotion() {
   return { ...out, infinite: [...out.infinite], transitions: [...out.transitions], textHidden: [...out.textHidden] };
 }
 
-/** With prefers-reduced-motion: nothing keeps animating between two reads 1.5 s apart, and the page is still usable. Needs a page opened with reducedMotion. */
-export async function checkReducedMotion(page, errors) {
+// A drawn scene with fewer colours than this is blank; the same limit as web/scripts/shots.mjs (checkDrawnScene).
+const MIN_SCENE_COLOURS = 20;
+
+/**
+ * With prefers-reduced-motion: nothing keeps animating between two reads 1.5 s apart, and the page is still usable. Needs a page opened
+ * with reducedMotion. With scene: true the page must also hold at least one drawn scene that is not blank.
+ */
+export async function checkReducedMotion(page, errors, { scene = false } = {}) {
   const findings = [];
   const add = (check, selector, detail) => findings.push({ check: "motion:" + check, selector, detail });
   await page.evaluate(installHelpers);
@@ -311,9 +325,16 @@ export async function checkReducedMotion(page, errors) {
   for (const name of a.running.filter((n) => b.running.includes(n))) add("running", name.split(" ")[0], `still animating after 1.5 s: ${name}`);
   for (const name of b.infinite) add("infinite", name.split(" ")[0], `infinite CSS animation declared: ${name}`);
   for (const sel of b.transitions) add("transition", sel, "has a CSS transition longer than 1 ms");
-  a.canvases.forEach((c, i) => {
-    if (b.canvases[i] && c.data !== b.canvases[i].data) add("canvas", c.selector, "the picture changed between two reads 1.5 s apart");
-  });
+  if (a.canvases.length !== b.canvases.length) add("canvas", "canvas", `the number of canvases changed from ${a.canvases.length} to ${b.canvases.length}`);
+  else {
+    a.canvases.forEach((c, i) => {
+      if (!c.readable) add("canvas-unreadable", c.selector, "no 2D context, so the picture cannot be compared (WebGL?)");
+      else if (c.data !== b.canvases[i].data) add("canvas", c.selector, "the picture changed between two reads 1.5 s apart");
+    });
+  }
+  const drawn = b.canvases.filter((c) => c.drawn);
+  if (scene && drawn.length === 0) add("no-scene", "canvas.ww-drawn", "the page should show a drawn scene but has none");
+  for (const c of drawn) if (c.colours < MIN_SCENE_COLOURS) add("blank-canvas", c.selector, `the drawn scene holds only ${c.colours} colours`);
   for (const sel of b.media) add("media", sel, "plays by itself or is an animated image");
   if (b.smil > 0) add("smil", "svg", `${b.smil} SVG animate elements`);
 

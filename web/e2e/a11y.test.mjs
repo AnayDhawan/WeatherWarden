@@ -11,7 +11,10 @@ import { THEMES, WIDTHS, launchBrowser, listRoutes, openPage, startServer } from
 
 const KNOWN = JSON.parse(fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), "known-defects.json"), "utf-8"));
 const ONLY = process.env.ROUTES ? process.env.ROUTES.split(",") : null;
-const ROUTES = listRoutes().filter((r) => !ONLY || ONLY.includes(r.path));
+const ALL_ROUTES = listRoutes();
+const UNKNOWN = ONLY ? ONLY.filter((p) => !ALL_ROUTES.some((r) => r.path === p)) : [];
+if (UNKNOWN.length) throw new Error(`ROUTES names no such route: ${UNKNOWN.join(", ")}`);
+const ROUTES = ALL_ROUTES.filter((r) => !ONLY || ONLY.includes(r.path));
 const WORKERS = Number(process.env.E2E_WORKERS ?? Math.min(os.availableParallelism(), 6));
 
 let server;
@@ -55,11 +58,11 @@ async function inFreshPage(route, options, run) {
 }
 
 async function runChecks(route, theme, width) {
-  const o = { theme, width };
+  const o = { theme, width, scene: route.scene };
   const found = [];
   found.push(...(await inFreshPage(route, o, async (page) => [...(await checkAxe(page)), ...(await checkSkipLink(page))])));
   found.push(...(await inFreshPage(route, o, async (page) => [...(await checkKeyboard(page)), ...(await checkControls(page)), ...(await checkAxe(page))])));
-  found.push(...(await inFreshPage(route, { ...o, reducedMotion: true }, (page, errors) => checkReducedMotion(page, errors))));
+  found.push(...(await inFreshPage(route, { ...o, reducedMotion: true }, (page, errors) => checkReducedMotion(page, errors, { scene: route.scene }))));
   const unique = new Map(found.map((f) => [`${f.check}|${f.selector}|${f.detail}`, f]));
   return [...unique.values()];
 }
@@ -130,5 +133,45 @@ describe("the checks themselves", () => {
     const moving = await onPage(html, { reducedMotion: "reduce" }, (page) => checkReducedMotion(page, []));
     assert.ok(checks(moving).includes("motion:infinite"));
     assert.ok(checks(moving).includes("motion:running"));
+  });
+
+  it("refuses a page that does not answer 200", async () => {
+    await assert.rejects(openPage(browser, server.base, "/no-such-page", { theme: "night", width: 1280 }), /expected HTTP 200, got 404/);
+  });
+
+  it("refuses a page in the wrong theme, or without the scene it must have", async () => {
+    // an unknown theme name leaves the site on night, and /about draws no scene, so both waits time out
+    const [wrongTheme, noScene] = await Promise.allSettled([
+      openPage(browser, server.base, "/about", { theme: "dark", width: 1280 }),
+      openPage(browser, server.base, "/about", { theme: "night", width: 1280, scene: true }),
+    ]);
+    assert.equal(wrongTheme.status, "rejected");
+    assert.match(String(wrongTheme.reason), /Timeout/);
+    assert.equal(noScene.status, "rejected");
+    assert.match(String(noScene.reason), /Timeout/);
+  });
+
+  describe("canvas pictures under reduced motion", () => {
+    const canvasPage = (cls, script) => `<h1>x</h1><main><p>text</p><canvas id="c" class="${cls}" width="40" height="40"></canvas></main><script>const g = c.getContext("2d"); ${script}</script>`;
+    const redraw = 'setInterval(() => { g.fillStyle = "#" + Math.floor(Math.random() * 0xffffff).toString(16).padStart(6, "0"); g.fillRect(0, 0, 40, 40); }, 100);';
+    const flat = 'g.fillStyle = "#123456"; g.fillRect(0, 0, 40, 40);';
+    const stripes = 'for (let i = 0; i < 30; i++) { g.fillStyle = "rgb(" + i * 8 + ",50,90)"; g.fillRect(i, 0, 1, 40); }';
+    const still = { reducedMotion: "reduce" };
+
+    it("sees a canvas that keeps redrawing, and accepts one that does not", async () => {
+      const moving = await onPage(canvasPage("", redraw), still, (page) => checkReducedMotion(page, []));
+      assert.ok(checks(moving).includes("motion:canvas"));
+      const calm = await onPage(canvasPage("", stripes), still, (page) => checkReducedMotion(page, []));
+      assert.ok(!checks(calm).includes("motion:canvas"));
+    });
+
+    it("wants a drawn scene that is there and not blank", async () => {
+      const good = await onPage(canvasPage("ww-drawn", stripes), still, (page) => checkReducedMotion(page, [], { scene: true }));
+      assert.deepEqual(checks(good), []);
+      const blank = await onPage(canvasPage("ww-drawn", flat), still, (page) => checkReducedMotion(page, [], { scene: true }));
+      assert.ok(checks(blank).includes("motion:blank-canvas"));
+      const none = await onPage("<h1>x</h1><main><p>text</p></main>", still, (page) => checkReducedMotion(page, [], { scene: true }));
+      assert.ok(checks(none).includes("motion:no-scene"));
+    });
   });
 });

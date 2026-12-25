@@ -20,6 +20,8 @@ const CONFIG = path.join(WEB, "generated", "config");
 const AXE = fs.readFileSync(path.join(WEB, "node_modules", "axe-core", "axe.min.js"), "utf-8");
 // The dynamic pages this file knows how to expand. A new one makes listRoutes throw, so it cannot be missed.
 const DYNAMIC_PAGES = ["[city]", "[city]/[ward]", "docs/[slug]"];
+// The static pages that must show a drawn scene (canvas.ww-drawn). Every city and ward page does too: all 16 cities have a scene.
+const SCENE_PAGES = ["/dashboard", "/design", "/scenes"];
 
 function freePort() {
   return new Promise((resolve, reject) => {
@@ -103,21 +105,21 @@ function readYaml(file) {
 }
 
 /**
- * Every page to test, as { path, kind } with kind static, doc, city or ward. Static pages are the page.tsx folders under src/app,
- * docs are the slugs in src/lib/ww/docs.ts that have no page of their own, cities are generated/config/cities, and each city
- * with a ward file gets its first ward (the ward pages share one template).
+ * Every page to test, as { path, kind, scene }: kind is static, doc, city or ward, and scene is true when the page must draw a scene.
+ * Static pages are the page.tsx folders under src/app, docs are the slugs in src/lib/ww/docs.ts that have no page of their own,
+ * cities are generated/config/cities, and each city with a ward file gets its first ward (the ward pages share one template).
  */
 export function listRoutes() {
   const dirs = pageDirs(APP).filter((d) => !d.split("/").some((s) => s.startsWith("_")));
   const dynamic = dirs.filter((d) => d.includes("["));
   const unknown = dynamic.filter((d) => !DYNAMIC_PAGES.includes(d));
   if (unknown.length) throw new Error(`dynamic page not handled in listRoutes: ${unknown.join(", ")}`);
-  const routes = dirs.filter((d) => !d.includes("[")).map((d) => ({ path: "/" + d, kind: "static" }));
+  const routes = dirs.filter((d) => !d.includes("[")).map((d) => ({ path: "/" + d, kind: "static", scene: SCENE_PAGES.includes("/" + d) }));
 
   const staticPaths = new Set(routes.map((r) => r.path));
   const docsSource = fs.readFileSync(path.join(WEB, "src", "lib", "ww", "docs.ts"), "utf-8");
   for (const m of docsSource.matchAll(/slug: "([a-z0-9-]+)"/g)) {
-    if (!staticPaths.has("/docs/" + m[1])) routes.push({ path: "/docs/" + m[1], kind: "doc" });
+    if (!staticPaths.has("/docs/" + m[1])) routes.push({ path: "/docs/" + m[1], kind: "doc", scene: false });
   }
 
   const cities = fs
@@ -125,45 +127,60 @@ export function listRoutes() {
     .filter((f) => f.endsWith(".yaml"))
     .map((f) => readYaml(path.join(CONFIG, "cities", f)).slug)
     .sort();
-  for (const slug of cities) routes.push({ path: "/" + slug, kind: "city" });
+  for (const slug of cities) routes.push({ path: "/" + slug, kind: "city", scene: true });
   for (const slug of cities) {
     const file = path.join(CONFIG, "wards", slug + ".yaml");
     const wards = fs.existsSync(file) ? readYaml(file).wards : [];
-    if (wards.length > 0) routes.push({ path: `/${slug}/${wards[0].id}`, kind: "ward" });
+    if (wards.length > 0) routes.push({ path: `/${slug}/${wards[0].id}`, kind: "ward", scene: true });
   }
   return routes.sort((a, b) => a.path.localeCompare(b.path));
 }
 
 /**
- * A fresh Chrome context and page at one width and theme, loaded and settled. Requests to other hosts are refused, so a test never
- * touches the network beyond the server. Returns { page, context, errors } where errors holds uncaught page errors.
+ * A fresh Chrome context and page at one width and theme, loaded and settled. Throws unless the page answers 200 in the requested
+ * theme (and, with scene: true, has drawn its scene). Requests to other hosts are refused, so a test never touches the network
+ * beyond the server. Returns { page, context, errors } where errors holds uncaught page errors.
  */
-export async function openPage(browser, base, route, { theme, width, height = 900, reducedMotion = false }) {
+export async function openPage(browser, base, route, { theme, width, height = 900, reducedMotion = false, scene = false }) {
   const context = await browser.newContext({ viewport: { width, height }, reducedMotion: reducedMotion ? "reduce" : "no-preference" });
-  await context.addInitScript((t) => {
-    try {
-      localStorage.setItem("ww-theme", t);
-    } catch {
-      // storage can be blocked
-    }
-  }, theme);
-  const host = new URL(base).host;
-  await context.route((url) => url.protocol.startsWith("http") && url.host !== host, (r) => r.abort());
-  const page = await context.newPage();
-  const errors = [];
-  page.on("pageerror", (e) => errors.push(e.message));
-  await page.goto(base + route, { waitUntil: "networkidle" });
-  await settle(page);
-  return { page, context, errors };
+  try {
+    await context.addInitScript((t) => {
+      try {
+        localStorage.setItem("ww-theme", t);
+      } catch {
+        // storage can be blocked
+      }
+    }, theme);
+    const host = new URL(base).host;
+    await context.route((url) => url.protocol.startsWith("http") && url.host !== host, (r) => r.abort());
+    const page = await context.newPage();
+    const errors = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    const res = await page.goto(base + route, { waitUntil: "networkidle" });
+    if (!res || res.status() !== 200) throw new Error(`${route}: expected HTTP 200, got ${res?.status()}`);
+    await settle(page, theme, scene);
+    return { page, context, errors };
+  } catch (e) {
+    await context.close();
+    throw new Error(`${route} ${theme} ${width}: ${e.message}`);
+  }
 }
 
-/** Wait for fonts and, on a page with a drawn scene, for the scene to be ready; then a short pause for lazy parts. */
-export async function settle(page) {
+/**
+ * Wait until the page is ready: fonts loaded, hydrated in the requested theme (the shell and <html> both say so), and every drawn scene
+ * finished (with scene: true there must be at least one). Throws on a timeout, so a page that never gets ready is an error, not a pass.
+ */
+export async function settle(page, theme, scene = false) {
   await page.evaluate(() => document.fonts.ready);
-  await page
-    .waitForFunction(() => [...document.querySelectorAll("canvas.ww-drawn")].every((c) => c.dataset.ready === "1"), null, { timeout: 8000 })
-    .catch(() => {});
-  await page.waitForTimeout(500);
+  await page.waitForFunction((t) => document.documentElement.dataset.theme === t && document.querySelector("[data-testid=ww-shell]")?.dataset.theme === t, theme, { timeout: 10_000 });
+  await page.waitForFunction(
+    (needed) => {
+      const canvases = [...document.querySelectorAll("canvas.ww-drawn")];
+      return (canvases.length > 0 || !needed) && canvases.every((c) => c.dataset.ready === "1");
+    },
+    scene,
+    { timeout: 10_000 },
+  );
 }
 
 /** Run axe (all default rules, real colours) on the page as it is now. Returns [{ id, impact, help, nodes: [{ target, message }] }]. */

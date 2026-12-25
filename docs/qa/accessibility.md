@@ -16,10 +16,10 @@ The test starts `next start` itself on a free port, with every key from `.env.ex
 | Variable | Effect |
 |---|---|
 | `BASE_URL` | Test an already running server instead of starting one |
-| `ROUTES` | Comma list of paths, for example `ROUTES=/about,/mumbai`, to debug a few pages. The "fixed" warning is skipped when this is set |
+| `ROUTES` | Comma list of paths, for example `ROUTES=/about,/mumbai`, to debug a few pages. An unknown path throws. The "fixed" warning is skipped when this is set |
 | `E2E_WORKERS` | Pages tested in parallel (default: CPU count, at most 6). Each worker is its own browser context; there is one server |
 
-Full run on 2026-12-25: 140 combinations in 4 min 23 s with 6 workers on a 16-core Windows machine.
+Full run on 2026-12-25: 140 combinations and the 8 self-tests in 4 min 15 s with 6 workers on a 16-core Windows machine (7 min 9 s when another full run was using the machine).
 
 ## What is tested
 
@@ -34,13 +34,13 @@ Full run on 2026-12-25: 140 combinations in 4 min 23 s with 6 workers on a 16-co
 
 If a new dynamic page appears under `web/src/app`, `listRoutes()` throws until it is handled, so a route cannot be skipped silently.
 
-Each combination loads the page three times in a fresh browser context:
+Each page load throws, instead of being tested, unless the server answers HTTP 200, the page has hydrated in the requested theme (`<html data-theme>` and the shell both say so) and every drawn scene has finished drawing. Pages that must show a drawn scene (every city and ward page, `/dashboard`, `/design`, `/scenes`: 23 of the 35) also throw if they have none. Each combination loads the page three times in a fresh browser context:
 
 1. Axe, then the skip link.
 2. The Tab pass, the controls test, and axe again (the Tab pass has scrolled the page, so lazy parts and the solid home header are included).
 3. Reduced motion (`prefers-reduced-motion: reduce`).
 
-Besides the 140 combinations, four tests on small synthetic pages prove the keyboard and motion checks can fail: a button with no focus ring, a keyboard trap, a menu that Escape does not close, and an infinite animation under reduced motion.
+Besides the 140 combinations, eight tests prove the checks can fail: on small synthetic pages, a button with no focus ring, a keyboard trap, a menu that Escape does not close, an infinite animation under reduced motion, a canvas that keeps redrawing, and a drawn scene that is missing or blank; and against the real server, `openPage` must refuse a page that answers 404, a page that stays in the wrong theme and a page that lacks a required scene. A `ROUTES` filter that names an unknown route throws instead of running nothing.
 
 ## The checks
 
@@ -62,7 +62,10 @@ Check names are what the test prints and what `known-defects.json` uses.
 | `motion:running` | An animation or transition is still running 1.5 s after the first read |
 | `motion:infinite` | An infinite CSS animation is declared with a duration over 1 ms |
 | `motion:transition` | An element has a CSS transition longer than 1 ms |
-| `motion:canvas` | A `<canvas>` picture differs between two reads 1.5 s apart (`toDataURL`, so 2D canvases; the site has no WebGL) |
+| `motion:canvas` | A `<canvas>` picture differs between two reads 1.5 s apart, or the number of canvases changes between the reads |
+| `motion:canvas-unreadable` | A canvas has no 2D context (for example WebGL), so its pixels cannot be compared. This fails instead of passing silently |
+| `motion:no-scene` | A page that must show a drawn scene (see above) has no `canvas.ww-drawn` under reduced motion |
+| `motion:blank-canvas` | A `canvas.ww-drawn` holds fewer than 20 colours; the same limit as `web/scripts/shots.mjs` |
 | `motion:media` | A video or audio element autoplays or is playing, or an `img` is a GIF or APNG |
 | `motion:smil` | The page has SVG `animate`, `animateTransform` or `animateMotion` elements |
 | `motion:unusable` | Under reduced motion: no visible heading, `main` without text, text stuck at opacity 0, or an uncaught page error |

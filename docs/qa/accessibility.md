@@ -1,6 +1,7 @@
 # Accessibility test (W1-36)
 
 Run 2026-12-25 on `main` after `3f1f4d5`. Test: `web/e2e/a11y.test.mjs`. Defects: issues #43 and #44, both to the UI owner. Standing issue for UI defects from QA: #14.
+Re-run 2026-12-27 on `main` after `7ff5e1c` (both fixes): 148 tests passed, 0 findings in 140 combinations, `known-defects.json` is empty.
 
 ## How to run
 
@@ -74,12 +75,12 @@ The 1 ms limit is the repo's own convention: the reduced-motion rules in `web/sr
 
 ## Result
 
-276 findings in 140 combinations, from two root causes. Everything else passed.
+Re-run 2026-12-27 on `main` after `7ff5e1c`: 0 findings in 140 combinations, and the 8 checks-themselves tests pass (148 tests total). The two defects from 2026-12-25 are fixed:
 
-| Issue | Owner | Check | Where | Cause |
-|---|---|---|---|---|
-| #43 | anay (`area-ui`) | `keyboard:focus-covered` | every route except `/`, both themes, both widths (136 findings) | The skip link (`.ww-skip`, `z-index: 10`) is drawn under the sticky header (`z-index: 40`), so nothing shows on the first Tab |
-| #44 | anay (`area-ui`) | `keyboard:order` (two signals) | all 35 routes, both themes, 390 only (140 findings) | At 640 px and below the CSS shows the theme switch before the nav links, but the source and Tab order are nav then switch |
+| Issue | Owner | Check | Where | Cause | State |
+|---|---|---|---|---|---|
+| #43 | anay (`area-ui`) | `keyboard:focus-covered` | every route except `/`, both themes, both widths (136 findings) | The skip link (`.ww-skip`, `z-index: 10`) was drawn under the sticky header (`z-index: 40`), so nothing showed on the first Tab | Fixed in `7ff5e1c`; no longer reproduces |
+| #44 | anay (`area-ui`) | `keyboard:order` (two signals) | all 35 routes, both themes, 390 only (140 findings) | At 640 px and below the CSS showed the theme switch before the nav links, but the source and Tab order were nav then switch | Fixed in `7ff5e1c`; no longer reproduces |
 
 No defect was found for: axe (no violation on any page, either theme, either width, at the top of the page and after scrolling), focus rings, focus traps, unreachable controls, the theme switches, `<details>`, reduced motion (no running animation, no infinite animation, no transition over 1 ms, canvases still, no autoplay, pages usable) or the home page at 1280.
 

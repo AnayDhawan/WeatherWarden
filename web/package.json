@@ -9,6 +9,7 @@
     "lint": "eslint",
     "test": "vitest run",
     "test:watch": "vitest",
+    "e2e": "playwright test -c e2e/playwright.config.ts",
     "check:print": "node scripts/check-print.mjs",
     "sync": "node ../scripts/sync.mjs",
     "sync:check": "node ../scripts/sync.mjs --check",
@@ -34,6 +35,7 @@
     "yaml": "^2.9.1"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.0",
     "@tailwindcss/postcss": "^4",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/jest-dom": "^7.0.1",

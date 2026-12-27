@@ -114,11 +114,12 @@
 .ww-header nav a { font-size: var(--ww-fs-small); text-decoration-color: transparent; }
 .ww-header nav a:hover { text-decoration-color: var(--ww-border-strong); }
 .ww-header nav a[aria-current="page"] { text-decoration-color: var(--ww-accent); text-decoration-thickness: 2px; }
+/* Above the sticky header (z-index 40), or the link takes focus out of sight (#43). */
 .ww-skip {
   position: absolute;
   left: 0.5rem;
   top: -4rem;
-  z-index: 10;
+  z-index: 50;
   padding: 0.5rem 0.75rem;
   background: var(--ww-surface);
   color: var(--ww-fg);
@@ -237,9 +238,9 @@
 
 @media (max-width: 40rem) {
   .ww-dl { grid-template-columns: 1fr; }
-  /* wordmark and switch on the first row, nav on its own row below */
-  .ww-header__actions { order: 2; margin-left: auto; }
-  .ww-header nav { order: 3; margin-left: 0; width: 100%; }
+  /* wordmark and switch on the first row, nav on its own row below; the markup is in this order too, so Tab follows the eye (#44) */
+  .ww-header__actions { margin-left: auto; }
+  .ww-header nav { margin-left: 0; width: 100%; }
 }
 @media (prefers-reduced-motion: reduce) {
   .ww-shell * { transition: none !important; animation: none !important; }

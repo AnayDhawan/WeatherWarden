@@ -115,6 +115,10 @@ export default function WwShell({ children, credits }: { children: ReactNode; cr
           <Link href="/" className="ww-home-link" aria-label="WeatherWarden home" tabIndex={over ? -1 : undefined}>
             <Image className="ww-wordmark-img" src={wordmark} alt="" width={185} height={22} unoptimized />
           </Link>
+          {/* markup order is the reading and Tab order at every width: wordmark, switch, then the links (#44) */}
+          <div className="ww-header__actions">
+            <ThemeSwitch theme={theme} testId="theme-toggle" />
+          </div>
           <nav aria-label="Main">
             {NAV_ROUTES.map(({ path, label }) => (
               <Link key={path} href={path} aria-current={isActiveRoute(pathname, path) ? "page" : undefined}>
@@ -126,9 +130,6 @@ export default function WwShell({ children, credits }: { children: ReactNode; cr
               Settings
             </Link>
           </nav>
-          <div className="ww-header__actions">
-            <ThemeSwitch theme={theme} testId="theme-toggle" />
-          </div>
         </div>
       </header>
       <div className="ww-wrap">

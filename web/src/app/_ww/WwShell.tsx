@@ -113,7 +113,7 @@ export default function WwShell({ children, credits }: { children: ReactNode; cr
       <header className={`ww-header${over ? " ww-header--over" : ""}`} data-home={isHome ? "1" : undefined} data-theme={over ? "night" : undefined} data-testid="ww-header">
         <div className="ww-header__inner">
           <Link href="/" className="ww-home-link" aria-label="WeatherWarden home" tabIndex={over ? -1 : undefined}>
-            <Image className="ww-wordmark-img" src={wordmark} alt="" width={185} height={22} unoptimized />
+            <Image className="ww-wordmark-img" src={wordmark} alt="" width={185} height={22} unoptimized priority />
           </Link>
           {/* markup order is the reading and Tab order at every width: wordmark, switch, then the links (#44) */}
           <div className="ww-header__actions">

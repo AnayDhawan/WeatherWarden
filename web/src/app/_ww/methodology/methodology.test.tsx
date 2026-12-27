@@ -4,7 +4,7 @@ import path from "node:path";
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import MethodologyPage from "@/app/methodology/page";
-import { LIMITS, SECTIONS } from "./sections";
+import { LIMITS, REPO_FILE_URL, SECTIONS } from "./sections";
 
 describe("/methodology", () => {
   it("has the six topics in order, each an anchored section with a placeholder body", () => {
@@ -24,6 +24,17 @@ describe("/methodology", () => {
       expect(card.querySelectorAll("li")).toHaveLength(s.methods.length);
       expect(card.querySelectorAll("[data-testid=state-badge]")).toHaveLength(s.methods.length);
     }
+  });
+
+  it("links each method note to its file on GitHub, and the file exists in the repo (#12)", () => {
+    const { container } = render(<MethodologyPage />);
+    const withNote = SECTIONS.flatMap((s) => s.methods).filter((m) => m.note);
+    expect(withNote.length).toBeGreaterThan(0);
+    for (const m of withNote) {
+      expect(container.querySelector(`a[href="${REPO_FILE_URL}${m.note}"]`), m.id).not.toBeNull();
+      expect(fs.existsSync(path.join(process.cwd(), "..", ...m.note!.split("/"))), m.note).toBe(true);
+    }
+    expect(container.textContent).not.toContain("not on the site yet");
   });
 
   it("names temperature methods exactly as the fusion code writes them", () => {

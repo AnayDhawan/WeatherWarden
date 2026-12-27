@@ -3,7 +3,7 @@ import CopySlot from "../_ww/kit/CopySlot";
 import PageHeader from "../_ww/kit/PageHeader";
 import PixelPanel from "../_ww/kit/PixelPanel";
 import StateBadge from "../_ww/kit/StateBadge";
-import { LIMITS, SECTIONS } from "../_ww/methodology/sections";
+import { LIMITS, REPO_FILE_URL, SECTIONS } from "../_ww/methodology/sections";
 import Toc from "../_ww/methodology/Toc";
 import "../_ww/methodology/methodology.css";
 
@@ -39,7 +39,7 @@ export default function MethodologyPage() {
                       <p className="ww-cardnote">{m.what}</p>
                       {m.note ? (
                         <p className="ww-cardnote">
-                          method note, not on the site yet: <code>{m.note}</code>
+                          method note: <a href={REPO_FILE_URL + m.note}>{m.note}</a>
                         </p>
                       ) : (
                         <CopySlot id={`methodology.note-${s.id}`} className="ww-cardnote" />

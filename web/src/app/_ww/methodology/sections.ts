@@ -15,9 +15,12 @@ export type Method = {
   /** What it is, as a label. */
   what: string;
   state: HonestState;
-  /** The method note in docs/methods, not reachable from web/ yet (TODO: link once docs reach web/ through sync). */
+  /** The method note, a path in the repo such as docs/methods/aqi-us.md. web/ cannot read ../docs, so the page links to it on GitHub. */
   note?: string;
 };
+
+/** Where the repo's files can be read; a method note's link is this plus its path. */
+export const REPO_FILE_URL = "https://github.com/AnayDhawan/WeatherWarden/blob/main/";
 
 export type Section = { id: string; title: string; methods: Method[] };
 

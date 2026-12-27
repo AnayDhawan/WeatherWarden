@@ -18,6 +18,12 @@ describe("page data from the recorded replay", () => {
     for (const id of ["airnow", "openaq", "cpcb-data-gov-in"]) expect(d.aqBySource[id]).toBeUndefined();
   });
 
+  it("the anchors still have data after cities with no recordings have failed, as in one build (#4)", async () => {
+    // the build loads every city through the default service; failures for one city must not open the breaker for another
+    for (const slug of ["stockholm", "london", "nairobi", "mcmurdo-antarctica", "san-francisco"]) await loadCityData(slug);
+    for (const slug of ANCHORS) expect((await loadCityData(slug)).status, slug).toBe("ok");
+  });
+
   it("a city with no recorded fixtures says no live data and lists what failed", async () => {
     const d = await loadCityData("stockholm", replayService());
     expect(d.status).toBe("no-live-data");

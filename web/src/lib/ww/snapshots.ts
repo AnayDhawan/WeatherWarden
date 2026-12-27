@@ -38,9 +38,17 @@ export function replayService(wrap?: (f: typeof fetch) => typeof fetch) {
   });
 }
 
-let shared: ReturnType<typeof replayService> | null = null;
+// One service per city, not one for the build: a service keeps one circuit breaker per source, and the replay clock never moves, so
+// the cities with no recordings (their Open-Meteo calls fail) opened the breaker for every city built after them and the four
+// anchor cities showed "no live data" in the built site (#4).
+const services = new Map<string, ReturnType<typeof replayService>>();
+function serviceFor(slug: string) {
+  let svc = services.get(slug);
+  if (!svc) services.set(slug, (svc = replayService()));
+  return svc;
+}
 
-export async function loadCityData(slug: string, svc = (shared ??= replayService())): Promise<CityData> {
+export async function loadCityData(slug: string, svc = serviceFor(slug)): Promise<CityData> {
   const local = localIndexFor(slug);
   const r = await svc.get(slug, local ? { local } : undefined);
   if (r.status === "unknown-city") throw new Error(`unknown city: ${slug}`);

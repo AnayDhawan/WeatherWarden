@@ -1,0 +1,61 @@
+# Lighthouse CI on the production build: mobile preset on the home page, a city page and a ward page.
+#
+# The job builds web/, serves it with `next start` on the runner and audits three pages with
+# Lighthouse (config: web/lighthouserc.json). The assertions in that file are the gate: they fail the
+# job on a broken accessibility score, script or total bytes over budget, or layout shift over 0.1.
+# Largest Contentful Paint, best practices and SEO only warn. Needs no secrets and no LHCI server.
+#
+# This is not a required check on main (the required ones are `web` and `secret scan`).
+
+name: Lighthouse CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: lighthouse-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  lighthouse:
+    name: lighthouse
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: "npm"
+          cache-dependency-path: web/package-lock.json
+
+      - run: npm ci
+
+      - run: npm run build
+
+      # @lhci/cli is fetched on demand, not added to package.json: it bundles a lot and nothing in the
+      # app imports it. Pinned so a new release cannot change the numbers under us.
+      - name: Run Lighthouse (collect, then assert)
+        run: |
+          npx --yes @lhci/cli@0.14.0 collect --config=lighthouserc.json
+          npx --yes @lhci/cli@0.14.0 assert --config=lighthouserc.json
+
+      # Keep the reports for 7 days so a red check can be read from the same PR.
+      - name: Upload Lighthouse reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: lighthouse-reports-${{ github.sha }}
+          path: web/.lighthouseci
+          retention-days: 7

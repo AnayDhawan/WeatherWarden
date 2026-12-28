@@ -4,4 +4,5 @@
 - `PULL_REQUEST_TEMPLATE.md`: the checklist every pull request fills in.
 - `CODEOWNERS`: `* @AnayDhawan`.
 - `workflows/ci.yml`: runs the `web` job (type check, lint, build, test, sync check, size, old names) and the `secret scan` job on pushes to `main` and pull requests.
-- `workflows/`, `dependabot.yml.disabled`, `CODEOWNERS.disabled`: copied from the earlier Mumbai heat project and switched off. They still point at that project's folders and services, so they stay disabled until they are rewritten for `web/`.
+- `workflows/lighthouse.yml`: Lighthouse CI on the home, a city and a ward page, mobile preset; gates accessibility, bytes and layout shift (see `docs/qa/lighthouse.md`). Not a required check.
+- Other `workflows/*.disabled`, `dependabot.yml.disabled`, `CODEOWNERS.disabled`: copied from the earlier Mumbai heat project and switched off. They still point at that project's folders and services, so they stay disabled until they are rewritten for `web/`.

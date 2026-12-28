@@ -1,6 +1,8 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { loadCities } from "@/lib/ww/config";
+import Breadcrumb from "../_ww/kit/Breadcrumb";
+import PageHeader from "../_ww/kit/PageHeader";
 import { DRAWN_SLUGS, loadSceneConfig, SCENE_SLUGS } from "@/scenes/cities";
 import ScenesPreview, { type DrawnPreviewCity, type PreviewCity } from "@/scenes/ui/ScenesPreview";
 
@@ -24,7 +26,7 @@ export default async function ScenesPage() {
   }
   return (
     <>
-      <h1>City scenes</h1>
+      <PageHeader title="City scenes" breadcrumb={<Breadcrumb items={[{ label: "home", href: "/" }, { label: "scenes" }]} />} />
       {/* the fallback reserves the preview's height (controls plus a 16:9 frame) so the page does not shift when it loads */}
       <Suspense fallback={<div style={{ minHeight: "calc(min(100vw - 2rem, 72rem) * 9 / 16 + 6rem)" }}>Placeholder: final copy not written yet.</div>}>
         <ScenesPreview cities={built} drawn={drawn} />

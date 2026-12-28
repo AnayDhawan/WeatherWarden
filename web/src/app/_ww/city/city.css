@@ -75,7 +75,7 @@
 .ww-condglyph__detail { fill: var(--ww-dim); }
 
 /* the city page header strip: breadcrumb, name, local time and the units and theme controls */
-.ww-cityhead { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--ww-space-2); margin: 0 0 var(--ww-space-3); }
+.ww-cityhead { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--ww-space-1) var(--ww-space-4); margin: 0; }
 .ww-shell .ww-cityhead h1 { margin: 0; line-height: 1; }
 .ww-cityhead__meta { margin: var(--ww-space-1) 0 0; font-size: var(--ww-fs-small); color: var(--ww-dim); }
 .ww-cityhead__ctl { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--ww-space-1); }

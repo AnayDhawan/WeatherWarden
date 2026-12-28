@@ -22,9 +22,35 @@
   image-rendering: pixelated;
 }
 
-/* PageHeader and Section */
+/* PageHeader (a hero band) and Section */
 .ww-pagehead { margin: 0 0 var(--ww-space-4); }
-.ww-pagehead__chips { display: flex; flex-wrap: wrap; gap: var(--ww-space-1); list-style: none; padding: 0; margin: var(--ww-space-1) 0 var(--ww-space-2); }
+/* The hero band: full-bleed to the visible width, under the sticky header. The brand scenery is the background; the text sits on a scrim at the bottom left
+   in line with the page column; a strip of dither fades the band into the page. */
+.ww-pagehero {
+  position: relative;
+  box-sizing: border-box;
+  width: calc(100vw - var(--ww-sbw, 0px));
+  margin: 0 calc(50% - 50vw + var(--ww-sbw, 0px) / 2) var(--ww-space-4);
+  min-height: clamp(14rem, 12rem + 8vw, 19rem);
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+  background: var(--ww-charcoal);
+}
+.ww-main > .ww-pagehero:first-child { margin-top: -1.5rem; }
+.ww-pagehero__inner {
+  position: relative;
+  z-index: 1;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: var(--ww-space-4) 1rem calc(3 * var(--ww-cell) + var(--ww-space-2));
+}
+.ww-pagehero__plate { max-width: 40rem; padding: var(--ww-space-1) var(--ww-space-2) var(--ww-space-2); }
+.ww-pagehero__plate h1 { margin: 0 0 var(--ww-space-1); }
+.ww-pagehero .ww-crumbs a { min-height: 36px; }
+.ww-pagehead__chips { display: flex; flex-wrap: wrap; gap: var(--ww-space-1); list-style: none; padding: 0; margin: var(--ww-space-1) 0; }
 .ww-pagehead__lede { max-width: 65ch; }
 .ww-pagehead__lede p { margin-bottom: 0; }
 .ww-section { margin: var(--ww-space-6) 0; }
@@ -217,7 +243,7 @@
 .ww-scenehero {
   position: relative;
   width: calc(100vw - var(--ww-sbw, 0px));
-  margin: 0 calc(50% - 50vw + var(--ww-sbw, 0px) / 2);
+  margin: 0 calc(50% - 50vw + var(--ww-sbw, 0px) / 2) var(--ww-space-3);
 }
 .ww-main > .ww-scenehero:first-child { margin-top: calc(-1 * var(--ww-space-3)); }
 .ww-scenehero__stage {
@@ -230,46 +256,9 @@
   image-rendering: pixelated;
 }
 .ww-scenehero__scene { position: absolute; inset: 0; }
-/*
- * A city with a drawn scene: the whole 16:9 picture in a card frame inside the page column (1 px border, 8 px radius), nothing on top of it.
- * The height cap narrows the frame instead of cropping. The one-line text equivalent sits under it.
- */
-.ww-scenehero[data-scene="1"] {
-  --hero-w: min(100%, calc(var(--cap-vh, 62) * 1vh * 16 / 9));
-  width: 100%;
-  margin: 0 0 var(--ww-space-3);
-}
-.ww-main > .ww-scenehero[data-scene="1"]:first-child { margin-top: 0; }
-.ww-scenehero[data-scene="1"] .ww-scenehero__stage {
-  width: var(--hero-w);
-  margin: 0 auto;
-  max-height: none;
-  aspect-ratio: 16 / 9;
-  border: 1px solid var(--ww-border);
-  border-radius: var(--ww-radius);
-}
-.ww-scenehero__bar {
-  width: var(--hero-w);
-  box-sizing: border-box;
-  margin-left: auto;
-  margin-right: auto;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--ww-space-1) var(--ww-space-3);
-  padding: 0;
-}
-.ww-scenehero__plate {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--ww-space-1) var(--ww-space-2);
-  padding: var(--ww-space-1) var(--ww-space-2);
-}
-.ww-scenehero__plate h1 { font-size: clamp(1.75rem, 1.2rem + 2.2vw, 2.75rem); line-height: 1.05; margin: 0; }
-.ww-scenehero[data-scene="1"] .ww-scenehero__caption { width: auto; max-width: none; margin: 0; padding: var(--ww-space-1) 0 0; align-self: flex-end; }
-/* The drawn scene is 16:9 and always shown whole: sized by the stage height, centred (a phone window is centred on the city's focus column). */
+/* A city's drawn scene is the hero background, edge to edge (the stage is full-bleed, 16:9, capped in height). On a desktop the canvas is the stage's width
+   and the cap crops it top and bottom, a little more off the sky than the water. On a phone the canvas is sized by the stage height and a window of it is
+   centred on the city's focus column (scenes/ui/crop.ts), so no edge is ever blank. */
 .ww-drawn {
   position: absolute;
   bottom: 0;
@@ -284,6 +273,9 @@
 .ww-drawn[data-ready="1"] { opacity: 1; }
 @media (prefers-reduced-motion: reduce) {
   .ww-drawn { transition: none; }
+}
+@media (min-width: 40.01rem) {
+  .ww-scenehero[data-scene="1"] .ww-drawn { width: 100%; height: auto; bottom: auto; top: var(--ww-scene-y, 55%); transform: translateY(-50%); }
 }
 /* Standalone 16:9 frame for previews. */
 .ww-drawnfig { position: relative; width: 100%; max-width: 72rem; margin: 0 0 var(--ww-space-3); aspect-ratio: 16 / 9; overflow: hidden; background-color: var(--ww-charcoal); }
@@ -307,8 +299,6 @@
 @media (max-width: 40rem) {
   /* a phone shows a window about 65 cells wide, a little taller than wide, up to 60 svh */
   .ww-scenehero__stage { aspect-ratio: 13 / 14; max-height: calc(min(var(--cap-vh, 62), 60) * 1svh); }
-  /* a drawn scene stays 16:9 on a phone too, the full column wide */
-  .ww-scenehero[data-scene="1"] { --hero-w: 100%; }
 }
 
 /* /design kit specimen */
@@ -354,6 +344,14 @@
 :root[data-scenery="day"] .ww-scenery__layer--clouds { background-image: url("/scenery/weatherwarden-hero-layer-day-clouds.png"); }
 :root[data-scenery="day"] .ww-scenery__layer--far { background-image: url("/scenery/weatherwarden-hero-layer-day-far.png"); }
 :root[data-scenery="day"] .ww-scenery__layer--land { background-image: url("/scenery/weatherwarden-hero-layer-day-land.png"); }
-/* home: the one "now in <city>" panel under the hero */
-.ww-homenow-wrap { max-width: 36rem; margin: 0 auto var(--ww-space-4); }
+/* the short band on an inner page: the picture sits low (the trees and the hills show, not only the sky). Sizes use the band's own container units:
+   the stage is as tall as max(58.5 cqw, 104 cqh); it hangs 18 percent of that below the band, never more than the band can spare. */
+.ww-scenery--band .ww-scenery__stage {
+  --stage-h: max(58.5cqw, 104cqh);
+  top: auto;
+  bottom: calc(-1 * min(0.18 * var(--stage-h), var(--stage-h) - 100cqh));
+  transform: translateX(-50%);
+}
+/* home: the one "now in <city>" panel under the hero, overlapping the hero's lower edge */
+.ww-homenow-wrap { position: relative; z-index: 1; max-width: 36rem; margin: calc(-1 * var(--ww-space-8)) auto var(--ww-space-4); }
 .ww-homenow .ww-stat__num { font-size: 3rem; }

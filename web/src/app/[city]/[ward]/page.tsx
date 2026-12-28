@@ -43,8 +43,8 @@ export default async function WardPage({ params }: { params: Promise<{ city: str
 
   return (
     <>
-      <Breadcrumb items={[{ label: "home", href: "/" }, { label: city.name, href: `/${city.slug}` }, { label: `ward ${ward.name}` }]} />
       <WardBanner city={city}>
+        <Breadcrumb items={[{ label: "home", href: "/" }, { label: city.name, href: `/${city.slug}` }, { label: `ward ${ward.name}` }]} />
         <h1>Ward {ward.name}</h1>
         <p className="ww-muted">{city.name}</p>
       </WardBanner>

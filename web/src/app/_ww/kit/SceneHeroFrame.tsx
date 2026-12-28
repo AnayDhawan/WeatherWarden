@@ -24,7 +24,7 @@ const subscribeMinute = (cb: () => void) => {
 };
 const minuteNow = () => Math.floor(Date.now() / 60_000);
 
-/** The hero box: sky poster, optional scene, scrim slot, dither seam and the one-line text equivalent. */
+/** The hero box: sky poster, optional scene, scrim slot, dither seam and the one-line text equivalent. Full-bleed, a drawn scene included. */
 export default function SceneHeroFrame({ cityName, lat, lon, initial, live, capVh, scene, children }: SceneHeroFrameProps) {
   // A static page holds the build's sky. The inline pre-paint script (lib/sky/prepaint.ts) fixes the HTML before the first paint; React reads
   // the clock through a minute tick, so a client-side navigation renders the right sky at once and the sky stays current.
@@ -55,18 +55,11 @@ export default function SceneHeroFrame({ cityName, lat, lon, initial, live, capV
             {scene}
           </div>
         ) : null}
-        {/* Over a sky poster the scrim sits on the art; a drawn scene keeps its picture clear and the nameplate hangs off the frame below it. */}
-        {children && !scene ? <Scrim className="ww-scenehero__scrim">{children}</Scrim> : null}
-        {scene ? null : <DitherEdge />}
+        {/* The scrim sits on the art at the bottom left, in line with the page column: a poster or a drawn scene, the same. */}
+        {children ? <Scrim className="ww-scenehero__scrim">{children}</Scrim> : null}
+        <DitherEdge />
       </div>
-      {scene ? (
-        <div className="ww-scenehero__bar">
-          {children ? <Scrim className="ww-scenehero__plate">{children}</Scrim> : null}
-          {caption}
-        </div>
-      ) : (
-        caption
-      )}
+      {caption}
     </figure>
   );
 }

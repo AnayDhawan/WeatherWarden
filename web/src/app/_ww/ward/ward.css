@@ -1,5 +1,7 @@
 /* Ward page: the ward name, the city scene in a shorter frame, honesty strip, identity and numbers side by side at 1024 and up. */
-.ww-wardhead { margin: var(--ww-space-2) 0 var(--ww-space-2); }
+.ww-wardhead { margin: 0; }
+/* the banner wrapper stands in for the hero as the first thing in main, so it takes the hero's pull up under the header */
+.ww-main > [data-testid="ward-banner"]:first-child { margin-top: calc(-1 * var(--ww-space-3)); }
 .ww-shell .ww-wardhead h1 { font-size: var(--ww-display-size); line-height: 1.05; margin: 0; }
 .ww-honesty p { margin: 0 0 var(--ww-space-1); }
 .ww-wardcols { display: grid; grid-template-columns: 1fr; gap: var(--ww-space-3); margin: var(--ww-space-3) 0; }

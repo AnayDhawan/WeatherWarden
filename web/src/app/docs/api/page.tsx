@@ -1,5 +1,7 @@
 import Link from "next/link";
 import Placeholder from "../../_ww/Placeholder";
+import Breadcrumb from "../../_ww/kit/Breadcrumb";
+import PageHeader from "../../_ww/kit/PageHeader";
 import { endpoints } from "@/lib/api/endpoints";
 import { REQUESTS_PER_MINUTE } from "@/lib/rateLimit";
 import { SITE_URL } from "@/lib/ww/site";
@@ -13,7 +15,7 @@ export default function ApiDocPage() {
   const list = endpoints(SITE_URL);
   return (
     <>
-      <h1>API</h1>
+      <PageHeader title="API" breadcrumb={<Breadcrumb items={[{ label: "home", href: "/" }, { label: "docs", href: "/docs" }, { label: "API" }]} />} />
       <Placeholder />
       <section aria-labelledby="api-base">
         <h2 id="api-base">Base URL</h2>

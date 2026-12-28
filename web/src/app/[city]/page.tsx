@@ -29,23 +29,24 @@ export default async function CityPage({ params }: { params: Promise<{ city: str
   const wards = loadWards(city.slug);
   const data = await loadCityData(city.slug);
 
-  // One calm column: header strip (the theme switch stays in the site header and footer), the scene (16:9, nothing on it), four key numbers, forecast, sources and status (folded), wards.
+  // The city's drawn scene is the hero background, edge to edge; the name, country, local time and units sit on a scrim at its bottom left.
+  // Then one calm column: four key numbers, forecast, sources and status (folded), wards.
   return (
     <>
-      <Breadcrumb items={[{ label: "home", href: "/" }, { label: "cities", href: "/cities" }, { label: city.name }]} />
-      <header className="ww-cityhead" data-testid="city-head">
-        <div>
-          <h1>{city.name}</h1>
-          <p className="ww-cityhead__meta">
-            {city.country}, <LocalClock tz={city.timezone} />
-          </p>
-        </div>
-        <div className="ww-cityhead__ctl">
-          <UnitsControl cityUnits={city.default_units} />
-        </div>
-      </header>
-
-      <SceneHero slug={city.slug} capVh={70} />
+      <SceneHero slug={city.slug} capVh={72}>
+        <Breadcrumb items={[{ label: "home", href: "/" }, { label: "cities", href: "/cities" }, { label: city.name }]} />
+        <header className="ww-cityhead" data-testid="city-head">
+          <div>
+            <h1>{city.name}</h1>
+            <p className="ww-cityhead__meta">
+              {city.country}, <LocalClock tz={city.timezone} />
+            </p>
+          </div>
+          <div className="ww-cityhead__ctl">
+            <UnitsControl cityUnits={city.default_units} />
+          </div>
+        </header>
+      </SceneHero>
       <CityDataBlock city={city} data={data} />
 
       <h2>Wards</h2>

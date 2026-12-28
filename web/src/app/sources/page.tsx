@@ -1,5 +1,7 @@
 import AttributionLine from "../_ww/AttributionLine";
 import Placeholder from "../_ww/Placeholder";
+import Breadcrumb from "../_ww/kit/Breadcrumb";
+import PageHeader from "../_ww/kit/PageHeader";
 import { SOURCES } from "@/lib/data/registry/sources";
 
 export const metadata = {
@@ -12,11 +14,11 @@ const yesNo = (v: boolean | "unclear") => (v === "unclear" ? "unclear" : v ? "ye
 export default function SourcesPage() {
   return (
     <>
-      <h1>Sources</h1>
+      <PageHeader title="Sources" breadcrumb={<Breadcrumb items={[{ label: "home", href: "/" }, { label: "sources" }]} />} />
       <Placeholder />
-      <ul>
+      <ul className="ww-sources">
         {SOURCES.map((s) => (
-          <li key={s.id} id={s.id}>
+          <li key={s.id} id={s.id} className="ww-sources__item">
             <h2>{s.name}</h2>
             <p>
               <AttributionLine text={s.attribution} />

@@ -161,6 +161,7 @@ export default function KitSpecimen() {
         <Spec title="PageHeader, Breadcrumb, Section, CopySlot" props="PageHeader title, breadcrumb, chips, lede. CopySlot id is page.name.">
           <div>
             <PageHeader
+              plain
               title="Page title"
               breadcrumb={<Breadcrumb items={[{ label: "Home", href: "/" }, { label: "Cities", href: "/cities" }, { label: "Mumbai" }]} />}
               chips={["wave 2", "unvalidated"]}

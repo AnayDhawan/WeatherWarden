@@ -1,6 +1,8 @@
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import Placeholder from "../../_ww/Placeholder";
+import Breadcrumb from "../../_ww/kit/Breadcrumb";
+import PageHeader from "../../_ww/kit/PageHeader";
 import { DOCS, docBySlug } from "@/lib/ww/docs";
 
 export const dynamicParams = false;
@@ -22,7 +24,7 @@ export default async function DocPage({ params }: { params: Promise<{ slug: stri
   if (!doc) notFound();
   return (
     <>
-      <h1>{doc.title}</h1>
+      <PageHeader title={doc.title} breadcrumb={<Breadcrumb items={[{ label: "home", href: "/" }, { label: "docs", href: "/docs" }, { label: doc.title }]} />} />
       <Placeholder />
     </>
   );

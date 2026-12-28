@@ -5,6 +5,8 @@
  * Order is display order for the header. Dynamic pages (/[city], /[city]/[ward],
  * /docs/[slug]) are not listed: the sitemap enumerates them from config and docs.ts.
  */
+import { DOCS } from "@/lib/ww/docs";
+
 export type Route = {
   path: string;
   label: string;
@@ -32,6 +34,63 @@ export const ROUTES: readonly Route[] = [
 
 export const NAV_ROUTES = ROUTES.filter((r) => r.nav);
 export const FOOTER_ROUTES = ROUTES.filter((r) => r.footer);
+
+export type NavItem = { label: string; href: string };
+export type NavGroup = {
+  label: string;
+  /** The page the group opens on. It is also the first item in the menu. */
+  href: string;
+  /** Which side of the button the menu lines up with, so a menu near the right edge does not run off the page. */
+  align: "start" | "end";
+  items: NavItem[];
+};
+
+/**
+ * The header menus. Each group is a button that opens a list of links (a disclosure, not an ARIA menu), and the first item is the group's own page.
+ * The Cities group lists the cities too; the shell passes them in from the config, so this file stays free of the config loader.
+ */
+export function navGroups(cities: readonly { slug: string; name: string }[]): NavGroup[] {
+  return [
+    { label: "Cities", href: "/cities", align: "start", items: [{ label: "All cities", href: "/cities" }, ...cities.map((c) => ({ label: c.name, href: `/${c.slug}` }))] },
+    {
+      label: "Data",
+      href: "/dashboard",
+      align: "start",
+      items: [
+        { label: "Dashboard", href: "/dashboard" },
+        { label: "Methodology", href: "/methodology" },
+        { label: "Sources", href: "/sources" },
+      ],
+    },
+    {
+      label: "Docs",
+      href: "/docs",
+      align: "end",
+      items: [{ label: "Docs home", href: "/docs" }, ...DOCS.map((d) => ({ label: d.title, href: d.slug === "api" ? "/docs/api" : `/docs/${d.slug}` }))],
+    },
+    {
+      label: "About",
+      href: "/about",
+      align: "end",
+      items: [
+        { label: "About", href: "/about" },
+        { label: "Settings", href: "/settings" },
+      ],
+    },
+  ];
+}
+
+/** The footer's one row of links. */
+export const FOOTER_LINKS: readonly NavItem[] = [
+  { label: "Home", href: "/" },
+  { label: "Cities", href: "/cities" },
+  { label: "Dashboard", href: "/dashboard" },
+  { label: "Docs", href: "/docs" },
+  { label: "About", href: "/about" },
+  { label: "Methodology", href: "/methodology" },
+  { label: "Sources", href: "/sources" },
+  { label: "Settings", href: "/settings" },
+];
 
 /** Whether `pathname` is on `path` or beneath it. The home page matches only itself. */
 export function isActiveRoute(pathname: string, path: string): boolean {

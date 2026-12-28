@@ -1,5 +1,6 @@
 import Image from "next/image";
 import CityPicker from "./_ww/CityPicker";
+import DitherEdge from "./_ww/kit/DitherEdge";
 import HeroScenery from "./_ww/kit/HeroScenery";
 import PrepaintScript from "./_ww/kit/PrepaintScript";
 import HomeNow from "./_ww/home/HomeNow";
@@ -25,6 +26,7 @@ export default async function HomePage() {
           </h1>
           <p className="ww-lander__tagline">{TAGLINE}</p>
         </div>
+        <DitherEdge />
       </section>
 
       <HomeNow />

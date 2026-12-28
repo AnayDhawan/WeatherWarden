@@ -100,8 +100,7 @@
   margin: 0 auto;
   padding: var(--ww-space-1) 1rem;
 }
-.ww-header nav { display: flex; gap: 0 1.25rem; margin-left: auto; flex-wrap: wrap; align-items: center; }
-.ww-header nav a { display: inline-flex; align-items: center; min-height: 44px; }
+.ww-header nav { margin-left: auto; }
 .ww-header__actions { display: flex; align-items: center; gap: var(--ww-space-1); }
 .ww-home-link { display: inline-flex; background: none !important; }
 /* The header wordmark is the brand's front door: big on a phone (28 px), bigger on a desktop (44 px). */
@@ -111,9 +110,61 @@
 .ww-wordmark .ww-wordmark-day { display: none; }
 .ww-shell[data-theme="day"] .ww-wordmark .ww-wordmark-day { display: block; }
 .ww-shell[data-theme="day"] .ww-wordmark .ww-wordmark-night { display: none; }
-.ww-header nav a { font-size: var(--ww-fs-small); text-decoration-color: transparent; }
-.ww-header nav a:hover { text-decoration-color: var(--ww-border-strong); }
-.ww-header nav a[aria-current="page"] { text-decoration-color: var(--ww-accent); text-decoration-thickness: 2px; }
+/*
+ * Header menus (NavMenu): a button per group opens a panel of links under it. The caret is a small CSS triangle that turns over when open.
+ * A closed panel is `hidden`, so its links are out of the Tab order. Nothing slides or fades: the chrome does not move.
+ */
+.ww-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--ww-space-2); list-style: none; margin: 0; padding: 0; }
+.ww-nav__item { position: relative; margin: 0; }
+.ww-nav__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0 0.25rem;
+  background: none;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  color: var(--ww-fg);
+  font: 500 var(--ww-fs-small)/1 var(--ww-font-body), var(--ww-script-fallback);
+  cursor: pointer;
+}
+.ww-nav__btn::after { content: ""; border-left: 4px solid transparent; border-right: 4px solid transparent; border-top: 5px solid currentColor; }
+.ww-nav__btn[aria-expanded="true"]::after { transform: rotate(180deg); }
+.ww-nav__btn:hover { border-bottom-color: var(--ww-border-strong); }
+.ww-nav__btn[data-here="1"] { border-bottom-color: var(--ww-accent); }
+.ww-nav__panel {
+  position: absolute;
+  top: 100%;
+  z-index: 45;
+  box-sizing: border-box;
+  min-width: 13rem;
+  margin: 0;
+  padding: 0.5rem;
+  list-style: none;
+  background: var(--ww-surface);
+  border: 1px solid var(--ww-border-strong);
+  border-radius: var(--ww-radius);
+}
+.ww-nav__panel[data-align="start"] { left: 0; }
+.ww-nav__panel[data-align="end"] { right: 0; }
+.ww-nav__panel[data-wide="1"]:not([hidden]) { display: grid; grid-template-columns: repeat(2, minmax(9rem, 1fr)); gap: 0 0.5rem; width: 21rem; }
+.ww-nav__panel[hidden] { display: none; }
+.ww-nav__panel li { margin: 0; }
+.ww-nav__panel li[data-first="1"] { grid-column: 1 / -1; margin-bottom: 0.25rem; padding-bottom: 0.25rem; border-bottom: 1px solid var(--ww-border); }
+.ww-header .ww-nav__panel a {
+  display: flex;
+  align-items: center;
+  min-height: 2.5rem;
+  padding: 0 0.75rem;
+  border-left: 3px solid transparent;
+  border-radius: var(--ww-radius-sm);
+  font-size: var(--ww-fs-small);
+  text-decoration: none;
+}
+.ww-header .ww-nav__panel a:hover { background: color-mix(in srgb, var(--ww-fg) 10%, transparent); }
+.ww-header .ww-nav__panel a[aria-current="page"] { border-left-color: var(--ww-accent); }
 /* Above the sticky header (z-index 40), or the link takes focus out of sight (#43). */
 .ww-skip {
   position: absolute;
@@ -127,7 +178,7 @@
   border-radius: var(--ww-radius-sm);
 }
 .ww-skip:focus { top: 0.5rem; }
-/* Footer: a full-width block with brand, explore, data and theme columns, one rule above it. */
+/* Footer: a full-width block with the logo over a small dim tagline, one row of links, then the data credits. */
 .ww-footer {
   margin-top: var(--ww-space-6);
   background: var(--ww-surface);
@@ -137,71 +188,70 @@
   box-sizing: border-box;
   display: grid;
   grid-template-columns: 1fr;
-  gap: var(--ww-space-4) var(--ww-space-4);
+  align-items: center;
+  gap: var(--ww-space-3) var(--ww-space-4);
   width: 100%;
   max-width: 72rem;
   margin: 0 auto;
-  padding: var(--ww-space-4) 1rem var(--ww-space-5);
+  padding: var(--ww-space-5) 1rem var(--ww-space-4);
 }
-.ww-footer__logo { display: block; height: 2rem; width: auto; margin-bottom: var(--ww-space-1); image-rendering: pixelated; }
+.ww-footer__logo { display: block; height: 2.75rem; width: auto; max-width: 100%; image-rendering: pixelated; }
 .ww-footer__logo--day { display: none; }
 .ww-shell[data-theme="day"] .ww-footer__logo--day { display: block; }
 .ww-shell[data-theme="day"] .ww-footer__logo--night { display: none; }
-.ww-footer .ww-tagline { margin: 0; font-size: 1.25rem; }
+.ww-footer .ww-tagline { margin: var(--ww-space-1) 0 0; font-size: var(--ww-fs-small); font-weight: 400; color: var(--ww-dim); }
 .ww-footer__head { margin: 0 0 var(--ww-space-1) !important; font: 500 var(--ww-fs-small)/1.4 var(--ww-font-body), var(--ww-script-fallback); text-transform: lowercase; color: var(--ww-dim); }
-.ww-footer__list { list-style: none; margin: 0; padding: 0; font-size: var(--ww-fs-small); }
-.ww-footer__list li { margin: 0; }
-.ww-footer__list a { display: inline-flex; align-items: center; min-height: 2rem; }
+.ww-footer__links ul { display: flex; flex-wrap: wrap; gap: 0 var(--ww-space-3); list-style: none; margin: 0; padding: 0; font-size: var(--ww-fs-small); }
+.ww-footer__links li { margin: 0; }
+.ww-footer__links a { display: inline-flex; align-items: center; min-height: 2.25rem; }
 @media (max-width: 40rem) {
-  .ww-footer__list a { min-height: 44px; }
+  .ww-footer__links a { min-height: 44px; }
 }
-.ww-footer__prefs { display: flex; flex-direction: column; align-items: flex-start; }
 .ww-footer__credits { grid-column: 1 / -1; border-top: 1px solid var(--ww-border); padding-top: var(--ww-space-3); }
-.ww-footer__creditlist { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--ww-space-1) var(--ww-space-4); font-size: var(--ww-fs-small); color: var(--ww-dim); }
+/* every credit line is the same dim small text, links included (the link is underlined, not recoloured) */
+.ww-footer__creditlist { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--ww-space-1) var(--ww-space-4); font-size: var(--ww-fs-small); line-height: 1.5; color: var(--ww-dim); }
 .ww-footer__creditlist li { margin: 0; overflow-wrap: anywhere; }
-@media (min-width: 64rem) {
+.ww-shell .ww-footer__creditlist a { color: inherit; text-decoration-color: var(--ww-border-strong); }
+@media (min-width: 40rem) {
   .ww-footer__creditlist { grid-template-columns: repeat(2, 1fr); }
 }
-@media (min-width: 40rem) {
-  .ww-footer__inner { grid-template-columns: repeat(2, 1fr); }
-}
 @media (min-width: 64rem) {
-  .ww-footer__inner { grid-template-columns: 1.4fr 1fr 1fr auto; }
+  .ww-footer__inner { grid-template-columns: 1fr auto; }
 }
 
 /*
- * Theme switch: sun left, moon right, a knob on the current theme. 44 px tall. The sun and moon are the condition glyphs
- * (kit/ConditionGlyph), drawn in the text colour, so the switch takes the page's own colours in both themes; the chosen side is
- * full text colour, the other the secondary text colour.
+ * Theme switch: the words "day" and "night" on a teal to emerald track (brand colours only, the same in both themes), with a charcoal knob
+ * under the current one. 44 px tall. The word on the knob is off-white on charcoal; the other word is charcoal on the track (about 6:1).
+ * No icons. The knob jumps; nothing slides.
  */
 .ww-switch {
   position: relative;
   display: inline-grid;
   grid-template-columns: 1fr 1fr;
   align-items: center;
-  width: 5.5rem;
+  width: 7rem;
   height: 44px;
   padding: 0;
-  background: var(--ww-surface);
-  color: var(--ww-dim);
-  border: 1px solid var(--ww-border-strong);
+  background: linear-gradient(90deg, var(--ww-teal), var(--ww-emerald));
+  color: var(--ww-charcoal);
+  border: 2px solid var(--ww-fg);
   border-radius: var(--ww-radius-sm);
   overflow: hidden;
   cursor: pointer;
+  font: 600 var(--ww-fs-small)/1 var(--ww-font-body), var(--ww-script-fallback);
+  text-transform: lowercase;
 }
 .ww-switch[data-theme-state="day"] .ww-switch__slot--day,
-.ww-switch[data-theme-state="night"] .ww-switch__slot--night { color: var(--ww-fg); }
-.ww-switch:hover { border-color: var(--ww-fg); }
+.ww-switch[data-theme-state="night"] .ww-switch__slot--night { color: var(--ww-offwhite); }
 .ww-switch__slot { position: relative; z-index: 1; display: grid; place-items: center; height: 100%; }
 .ww-switch__knob {
   position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 0;
-  width: 50%;
-  border: 1px solid var(--ww-fg);
-  border-radius: var(--ww-radius-sm);
-  background: color-mix(in srgb, var(--ww-fg) 10%, transparent);
+  top: 2px;
+  bottom: 2px;
+  left: 2px;
+  width: calc(50% - 2px);
+  border-radius: 2px;
+  background: var(--ww-charcoal);
 }
 .ww-switch[data-theme-state="night"] .ww-switch__knob { transform: translateX(100%); }
 
@@ -241,6 +291,13 @@
   /* wordmark and switch on the first row, nav on its own row below; the markup is in this order too, so Tab follows the eye (#44) */
   .ww-header__actions { margin-left: auto; }
   .ww-header nav { margin-left: 0; width: 100%; }
+  .ww-header__inner { position: relative; }
+  .ww-switch { width: 6rem; }
+  /* a menu on a phone is as wide as the header, under it, not under its button */
+  .ww-nav { gap: 0 var(--ww-space-1); justify-content: space-between; }
+  .ww-nav__item { position: static; }
+  .ww-header .ww-nav__panel[data-align] { left: 1rem; right: 1rem; width: auto; }
+  .ww-header .ww-nav__panel a { min-height: 44px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .ww-shell * { transition: none !important; animation: none !important; }
@@ -253,10 +310,13 @@
   position: relative;
   box-sizing: border-box;
   width: calc(100vw - var(--ww-sbw));
-  height: 100vh;
-  height: 100svh;
+  /* one screen for the logo, then the picture runs on for 7 rem (the "now" card rests on that extra) and dithers into the page */
+  height: calc(100vh + 7rem);
+  height: calc(100svh + 7rem);
   margin: 0 calc(50% - 50vw + var(--ww-sbw) / 2) var(--ww-space-4);
   display: grid;
+  grid-template-rows: 100vh 1fr;
+  grid-template-rows: 100svh 1fr;
   place-items: center;
   overflow: hidden;
   background: var(--ww-charcoal);
@@ -291,22 +351,41 @@
 }
 
 /*
- * Scrollbar: thin and quiet. A transparent track and a neutral thumb at about a quarter of the text colour, a little stronger on hover, in both themes
- * (the theme reaches <html> through WwShell). Chromium and Safari use the ::-webkit-scrollbar parts (8 px); Firefox gets scrollbar-width thin.
- * --ww-sbw is the page scrollbar's width, so full-bleed sections size themselves to the visible width and never run under it.
+ * Scrollbar: a proper one, always visible. A 14 px track in the card colour with a hairline on its inner edge, and a square thumb in the accent
+ * (emerald at night, teal by day) inset 3 px so it reads as a bar in a slot; the thumb brightens on hover. Square ends, like the rest of the pixel kit.
+ * Chromium and Safari use the ::-webkit-scrollbar parts; Firefox gets scrollbar-color. The theme reaches <html> through WwShell, so both themes
+ * are covered. --ww-sbw is the page scrollbar's width, so full-bleed sections size themselves to the visible width and never run under it.
  */
-:root { --ww-sbw: 0px; --ww-scroll-thumb: color-mix(in srgb, var(--ww-fg) 25%, transparent); --ww-scroll-thumb-hover: color-mix(in srgb, var(--ww-fg) 42%, transparent); }
+:root { --ww-sbw: 0px; }
 @supports selector(::-webkit-scrollbar) {
-  :root { --ww-sbw: 8px; }
-  ::-webkit-scrollbar { width: 8px; height: 8px; background: transparent; }
-  ::-webkit-scrollbar-track { background: transparent; }
-  ::-webkit-scrollbar-thumb { background: var(--ww-scroll-thumb); border-radius: 4px; min-height: 2.5rem; min-width: 2.5rem; }
-  ::-webkit-scrollbar-thumb:hover { background: var(--ww-scroll-thumb-hover); }
+  :root { --ww-sbw: 14px; }
+  /* a phone or tablet draws its scrollbar over the page and leaves no gutter */
+  @media (pointer: coarse) {
+    :root { --ww-sbw: 0px; }
+  }
+  ::-webkit-scrollbar { width: 14px; height: 14px; background: var(--ww-surface); }
+  ::-webkit-scrollbar-track { background: var(--ww-surface); border-left: 1px solid var(--ww-border); }
+  ::-webkit-scrollbar-thumb { background: var(--ww-accent); border: 3px solid var(--ww-surface); min-height: 3rem; min-width: 3rem; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--ww-accent-2); }
   ::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
-  ::-webkit-scrollbar-corner { background: transparent; }
+  ::-webkit-scrollbar-corner { background: var(--ww-surface); }
 }
 @supports not selector(::-webkit-scrollbar) {
-  * { scrollbar-width: thin; scrollbar-color: var(--ww-scroll-thumb) transparent; }
+  * { scrollbar-width: auto; scrollbar-color: var(--ww-accent) var(--ww-surface); }
+}
+
+/* Docs home: a card per page. */
+.ww-grid--docs { grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); }
+.ww-grid--docs .ww-card { min-height: 4.5rem; display: flex; align-items: center; }
+/* Sources: a card per source, two columns on a desktop. The id is the anchor the footer and the data pages link to. */
+.ww-sources { display: grid; grid-template-columns: 1fr; gap: var(--ww-space-2); list-style: none; margin: 0; padding: 0; }
+.ww-sources__item { margin: 0; padding: var(--ww-space-2); background: var(--ww-surface); border: 1px solid var(--ww-border); border-radius: var(--ww-radius); scroll-margin-top: 5rem; }
+.ww-sources__item:target { border-color: var(--ww-accent); }
+.ww-shell .ww-sources__item h2 { margin: 0 0 var(--ww-space-1); font-size: 1.125rem; }
+.ww-sources__item p { margin: 0 0 var(--ww-space-1); font-size: var(--ww-fs-small); }
+.ww-sources__item p:last-child { margin-bottom: 0; }
+@media (min-width: 52rem) {
+  .ww-sources { grid-template-columns: repeat(2, 1fr); }
 }
 
 /* Shared by the data cards, pickers and settings: a small dim note line, and a select that matches the inputs. */

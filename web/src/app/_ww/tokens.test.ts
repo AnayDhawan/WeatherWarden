@@ -66,14 +66,17 @@ describe("selected states in the stylesheets", () => {
     for (const t of Object.values(THEMES)) expect(ratio(CHARCOAL, t.accent)).toBeGreaterThanOrEqual(4.5);
   });
 
-  it("the theme switch's chosen side is the text colour, the other the secondary text colour, both 4.5:1 on a card", () => {
+  it("the theme switch is charcoal text on a teal to emerald track and off-white text on a charcoal knob, all 4.5:1 or more, with no icon", () => {
     const ww = css("ww.css");
-    expect(ww).toMatch(/\.ww-switch \{[^}]*background: var\(--ww-surface\);[^}]*color: var\(--ww-dim\)/);
-    expect(ww).toMatch(/\.ww-switch__slot--night \{ color: var\(--ww-fg\); \}/);
-    for (const t of Object.values(THEMES)) {
-      expect(ratio(t.fg, t.surface)).toBeGreaterThanOrEqual(4.5);
-      expect(ratio(t.dim, t.surface)).toBeGreaterThanOrEqual(4.5);
-    }
+    expect(ww).toMatch(/\.ww-switch \{[^}]*background: linear-gradient\(90deg, var\(--ww-teal\), var\(--ww-emerald\)\);[^}]*color: var\(--ww-charcoal\)/);
+    expect(ww).toMatch(/\.ww-switch\[data-theme-state="night"\] \.ww-switch__slot--night \{ color: var\(--ww-offwhite\); \}/);
+    expect(ww).toMatch(/\.ww-switch__knob \{[^}]*background: var\(--ww-charcoal\)/);
+    const tokens = fs.readFileSync(path.join(process.cwd(), "tokens.css"), "utf-8");
+    const brand = Object.fromEntries([...tokens.matchAll(/--ww-(teal|emerald|charcoal|offwhite):\s*(#[0-9A-Fa-f]{6})/g)].map((m) => [m[1], m[2]]));
+    expect(ratio(brand.charcoal, brand.teal)).toBeGreaterThanOrEqual(4.5);
+    expect(ratio(brand.charcoal, brand.emerald)).toBeGreaterThanOrEqual(4.5);
+    expect(ratio(brand.offwhite, brand.charcoal)).toBeGreaterThanOrEqual(4.5);
+    expect(css("WwShell.tsx")).not.toMatch(/ConditionGlyph/);
   });
 });
 

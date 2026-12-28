@@ -1,7 +1,9 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, it, expect } from "vitest";
-import { ROUTES } from "./routes";
+import { loadCities } from "./ww/config";
+import { DOCS } from "./ww/docs";
+import { FOOTER_LINKS, ROUTES, navGroups } from "./routes";
 
 describe("route registry", () => {
   it("lists each path once, rooted at a slash", () => {
@@ -23,5 +25,20 @@ describe("route registry", () => {
     const auditedRoutes = audited.filter((path) => known.has(path));
     const flagged = ROUTES.filter(({ lighthouse }) => lighthouse).map(({ path }) => path);
     expect(flagged.sort()).toEqual(auditedRoutes.sort());
+  });
+
+  // the header menus and the footer row are written out by hand, so this is what keeps them pointing at pages that exist
+  it("sends every menu and footer link to a real page", () => {
+    const cities = loadCities();
+    const real = new Set<string>([...ROUTES.map((r) => r.path), "/settings", "/docs/api", ...cities.map((c) => `/${c.slug}`), ...DOCS.map((d) => `/docs/${d.slug}`)]);
+    for (const g of navGroups(cities)) {
+      expect(real.has(g.href), g.label).toBe(true);
+      expect(g.items[0].href, `${g.label} opens on its own page`).toBe(g.href);
+      for (const i of g.items) expect(real.has(i.href), `${g.label}: ${i.href}`).toBe(true);
+    }
+    for (const l of FOOTER_LINKS) expect(real.has(l.href), l.href).toBe(true);
+    // every page in the nav registry is reachable from a menu
+    const inMenus = new Set(navGroups(cities).flatMap((g) => g.items.map((i) => i.href)));
+    for (const r of ROUTES.filter((r) => r.nav)) expect(inMenus.has(r.path), r.path).toBe(true);
   });
 });

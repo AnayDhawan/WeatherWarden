@@ -23,7 +23,7 @@ export default async function HomeNow() {
       const live = s && fresh && fresh.state !== "no-live-data" ? s : null;
       const state: HonestState = live && fresh?.state === "stale" ? "stale" : live ? tempKind(live) : "no live data";
       return (
-        <div key={city.slug} data-home-city={city.slug} hidden={i !== 0}>
+        <div key={city.slug} data-home-city={city.slug} hidden={i !== 0} suppressHydrationWarning>
           <PixelPanel title={`now in ${city.name}`} className="ww-homenow">
             <CopySlot id="home.verdict" />
             {live ? (

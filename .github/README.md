@@ -2,4 +2,6 @@
 
 - `ISSUE_TEMPLATE/`: bug report, data correction, new city and feature request forms, written for WeatherWarden.
 - `PULL_REQUEST_TEMPLATE.md`: the checklist every pull request fills in.
+- `CODEOWNERS`: `* @AnayDhawan`.
+- `workflows/ci.yml`: runs the `web` job (type check, lint, build, test, sync check, size, old names) and the `secret scan` job on pushes to `main` and pull requests.
 - `workflows/`, `dependabot.yml.disabled`, `CODEOWNERS.disabled`: copied from the earlier Mumbai heat project and switched off. They still point at that project's folders and services, so they stay disabled until they are rewritten for `web/`.

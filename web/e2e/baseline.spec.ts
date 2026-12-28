@@ -54,14 +54,15 @@ test.describe("every city mounts and the scene is ready", () => {
         return {
           colours: seen.size,
           ratio: r.width / r.height,
-          inside: r.top >= stage.top - 1 && r.bottom <= stage.bottom + 1,
+          // the drawn scene is the full-bleed hero, so it covers its stage (it may be cropped), never leaves a gap
+          covers: r.left <= stage.left + 1 && r.right >= stage.right - 1 && r.top <= stage.top + 1 && r.bottom >= stage.bottom - 1,
           hidden: c.getAttribute("aria-hidden"),
         };
       });
       expect(errors).toEqual([]);
       expect(scene.colours).toBeGreaterThanOrEqual(20);
       expect(Math.abs(scene.ratio - 16 / 9)).toBeLessThan(0.02);
-      expect(scene.inside).toBe(true);
+      expect(scene.covers).toBe(true);
       expect(scene.hidden).toBe("true");
     });
   }

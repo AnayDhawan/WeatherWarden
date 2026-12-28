@@ -29,7 +29,7 @@ const csp = [
 ].join("; ");
 
 const nextConfig: NextConfig = {
-  allowedDevOrigins: ["*.vercel.run", "*.p5.mlaiworld.com", "127.0.0.1", "localhost"],
+  allowedDevOrigins: ["127.0.0.1", "localhost"],
   async headers() {
     return [
       {

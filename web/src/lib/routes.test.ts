@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { describe, it, expect } from "vitest";
 import { loadCities } from "./ww/config";
 import { DOCS } from "./ww/docs";
-import { FOOTER_LINKS, ROUTES, navGroups } from "./routes";
+import { FOOTER_GROUPS, ROUTES, navGroups } from "./routes";
 
 describe("route registry", () => {
   it("lists each path once, rooted at a slash", () => {
@@ -36,7 +36,11 @@ describe("route registry", () => {
       expect(g.items[0].href, `${g.label} opens on its own page`).toBe(g.href);
       for (const i of g.items) expect(real.has(i.href), `${g.label}: ${i.href}`).toBe(true);
     }
-    for (const l of FOOTER_LINKS) expect(real.has(l.href), l.href).toBe(true);
+    for (const g of FOOTER_GROUPS)
+      for (const l of g.links) {
+        if (l.external) expect(l.href.startsWith("https://github.com/AnayDhawan/WeatherWarden"), l.href).toBe(true);
+        else expect(real.has(l.href), l.href).toBe(true);
+      }
     // every page in the nav registry is reachable from a menu
     const inMenus = new Set(navGroups(cities).flatMap((g) => g.items.map((i) => i.href)));
     for (const r of ROUTES.filter((r) => r.nav)) expect(inMenus.has(r.path), r.path).toBe(true);

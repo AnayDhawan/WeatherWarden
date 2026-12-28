@@ -4,6 +4,9 @@ export const SITE_URL = "https://weatherwarden.vercel.app";
 
 export const SITE_NAME = "WeatherWarden";
 
+/** The public repository. Footer and docs link here. */
+export const REPO_URL = "https://github.com/AnayDhawan/WeatherWarden";
+
 /** Exact: capital E2E, Worldwide, Weather and Data capitalised, a full stop at the end. */
 export const TAGLINE = "E2E Worldwide Weather Data.";
 

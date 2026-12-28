@@ -4,8 +4,9 @@ import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useEffect, useSyncExternalStore, type ReactNode } from "react";
-import { FOOTER_LINKS, navGroups } from "@/lib/routes";
-import { TAGLINE } from "@/lib/ww/site";
+import { FOOTER_GROUPS, navGroups } from "@/lib/routes";
+import { REPO_URL, TAGLINE } from "@/lib/ww/site";
+import CopySlot from "./kit/CopySlot";
 import NavMenu from "./NavMenu";
 import "./ww.css";
 import "./kit/kit.css";
@@ -40,7 +41,7 @@ function subscribe(cb: () => void) {
   };
 }
 
-/** True as soon as the visitor has scrolled at all, so the home page's hidden nav (wordmark, links and switch together) can slide in. Server and first paint: false (at the top). */
+/** True as soon as the visitor has scrolled at all, so the home page's hidden nav (wordmark and links together) can slide in. Server and first paint: false (at the top). */
 function subscribeScroll(cb: () => void) {
   window.addEventListener("scroll", cb, { passive: true });
   window.addEventListener("resize", cb);
@@ -62,7 +63,25 @@ function setTheme(next: Theme) {
   listeners.forEach((l) => l());
 }
 
-/** The theme switch: two words, "day" and "night", on a teal to emerald track, with a charcoal knob under the current one. On means day. No icons. */
+/** Sun and moon drawings (lucide style: 24 px grid, 2 px round strokes), kept as inline SVG so there is no icon dependency. */
+function SunIcon() {
+  return (
+    <svg className="ww-switch__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="4" />
+      <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+    </svg>
+  );
+}
+
+function MoonIcon() {
+  return (
+    <svg className="ww-switch__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+    </svg>
+  );
+}
+
+/** The theme switch: a sun and a moon on a teal to emerald track, with a charcoal knob under the current one. On means day. It lives in the footer. */
 function ThemeSwitch({ theme, testId }: { theme: Theme; testId: string }) {
   return (
     <button
@@ -77,18 +96,18 @@ function ThemeSwitch({ theme, testId }: { theme: Theme; testId: string }) {
       <span className="ww-sr">Day theme</span>
       <span className="ww-switch__knob" aria-hidden="true" />
       <span className="ww-switch__slot ww-switch__slot--day" aria-hidden="true">
-        day
+        <SunIcon />
       </span>
       <span className="ww-switch__slot ww-switch__slot--night" aria-hidden="true">
-        night
+        <MoonIcon />
       </span>
     </button>
   );
 }
 
 /**
- * The frame every route shares: skip link, a sticky header with the wordmark, theme switch and the nav menus, main, and a footer with the
- * logo, one row of links and the data credits. Night by default; day is a toggle.
+ * The frame every route shares: skip link, a sticky header with the wordmark and the nav menus, main, and a footer with the logo, the
+ * theme switch, three columns of links and the data credits. Night by default; day is a toggle.
  * On the home page the header stays hidden at the top (the hero carries the logo) and shows solid once the visitor starts scrolling;
  * tabbing into it brings it into view too.
  */
@@ -115,10 +134,6 @@ export default function WwShell({ children, credits, cities = [] }: { children: 
           <Link href="/" className="ww-home-link" aria-label="WeatherWarden home" tabIndex={over ? -1 : undefined}>
             <Image className="ww-wordmark-img" src={wordmark} alt="" width={1526} height={200} unoptimized priority />
           </Link>
-          {/* markup order is the reading and Tab order at every width: wordmark, switch, then the links (#44) */}
-          <div className="ww-header__actions">
-            <ThemeSwitch theme={theme} testId="theme-toggle" />
-          </div>
           <NavMenu groups={navGroups(cities)} />
         </div>
       </header>
@@ -136,17 +151,35 @@ export default function WwShell({ children, credits, cities = [] }: { children: 
             <p className="ww-tagline" data-testid="footer-tagline">
               {TAGLINE}
             </p>
+            <ThemeSwitch theme={theme} testId="theme-toggle" />
           </div>
           <nav className="ww-footer__links" aria-label="Footer">
-            <ul>
-              {FOOTER_LINKS.map(({ href, label }) => (
-                <li key={href}>
-                  <Link href={href}>{label}</Link>
-                </li>
-              ))}
-            </ul>
+            {FOOTER_GROUPS.map((group) => (
+              <div className="ww-footer__col" key={group.label}>
+                <p className="ww-footer__head">{group.label}</p>
+                <ul>
+                  {group.links.map((l) => (
+                    <li key={l.href}>
+                      {l.external ? (
+                        <a href={l.href} target="_blank" rel="noopener noreferrer">
+                          {l.label}
+                        </a>
+                      ) : (
+                        <Link href={l.href}>{l.label}</Link>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
           </nav>
-          {credits}
+          <div className="ww-footer__bottom">
+            <CopySlot id="footer.disclaimer" className="ww-footer__disclaimer" />
+            {credits}
+            <p className="ww-footer__legal">
+              © WeatherWarden. Code under the <a href={`${REPO_URL}/blob/main/LICENSE`} target="_blank" rel="noopener noreferrer">Apache License 2.0</a>.
+            </p>
+          </div>
         </div>
       </footer>
     </div>

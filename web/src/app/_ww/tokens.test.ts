@@ -66,7 +66,7 @@ describe("selected states in the stylesheets", () => {
     for (const t of Object.values(THEMES)) expect(ratio(CHARCOAL, t.accent)).toBeGreaterThanOrEqual(4.5);
   });
 
-  it("the theme switch is charcoal text on a teal to emerald track and off-white text on a charcoal knob, all 4.5:1 or more, with no icon", () => {
+  it("the theme switch is a sun and a moon, charcoal on a teal to emerald track and off-white on a charcoal knob, all 4.5:1 or more, and it sits in the footer", () => {
     const ww = css("ww.css");
     expect(ww).toMatch(/\.ww-switch \{[^}]*background: linear-gradient\(90deg, var\(--ww-teal\), var\(--ww-emerald\)\);[^}]*color: var\(--ww-charcoal\)/);
     expect(ww).toMatch(/\.ww-switch\[data-theme-state="night"\] \.ww-switch__slot--night \{ color: var\(--ww-offwhite\); \}/);
@@ -76,7 +76,16 @@ describe("selected states in the stylesheets", () => {
     expect(ratio(brand.charcoal, brand.teal)).toBeGreaterThanOrEqual(4.5);
     expect(ratio(brand.charcoal, brand.emerald)).toBeGreaterThanOrEqual(4.5);
     expect(ratio(brand.offwhite, brand.charcoal)).toBeGreaterThanOrEqual(4.5);
-    expect(css("WwShell.tsx")).not.toMatch(/ConditionGlyph/);
+    const shell = css("WwShell.tsx");
+    expect(shell).not.toMatch(/ConditionGlyph/);
+    // the icons are inline drawings (no icon package), one per side of the switch
+    expect(shell).toMatch(/<SunIcon \/>/);
+    expect(shell).toMatch(/<MoonIcon \/>/);
+    // the switch is in the footer, not the header
+    const header = /<header[\s\S]*?<\/header>/.exec(shell)![0];
+    const footer = /<footer[\s\S]*?<\/footer>/.exec(shell)![0];
+    expect(header).not.toMatch(/ThemeSwitch/);
+    expect(footer).toMatch(/<ThemeSwitch /);
   });
 });
 

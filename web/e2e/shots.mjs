@@ -280,7 +280,7 @@ async function checkChrome(browser) {
         fit: "cover", natW: img.width, natH: img.height, ir: { w: ir.width, h: ir.height },
         extra: document.querySelectorAll(".ww-lander .ww-btn, .ww-lander .ww-tagline, .ww-lander a").length,
         navHidden: cs.opacity === "0" && hr.bottom <= 1,
-        parts: [...hd.querySelectorAll(".ww-home-link, .ww-wordmark-img, .ww-nav__btn, [data-testid=theme-toggle]")].map((el) => {
+        parts: [...hd.querySelectorAll(".ww-home-link, .ww-wordmark-img, .ww-nav__btn")].map((el) => {
           const r = el.getBoundingClientRect();
           const hit = document.elementFromPoint(Math.min(innerWidth - 1, Math.max(0, r.left + r.width / 2)), Math.min(innerHeight - 1, Math.max(0, r.top + r.height / 2)));
           return { name: el.className || el.textContent || el.getAttribute("data-testid"), onScreen: r.bottom > 0 && r.top < innerHeight, hitsHeader: !!(hit && hit.closest("[data-testid=ww-header]")) };
@@ -301,7 +301,7 @@ async function checkChrome(browser) {
     const scrolled = await page.evaluate(() => {
       const hd = document.querySelector("[data-testid=ww-header]");
       const cs = getComputedStyle(hd);
-      const parts = [...hd.querySelectorAll(".ww-home-link, .ww-wordmark-img, .ww-nav__btn, [data-testid=theme-toggle]")].map((el) => {
+      const parts = [...hd.querySelectorAll(".ww-home-link, .ww-wordmark-img, .ww-nav__btn")].map((el) => {
         const r = el.getBoundingClientRect();
         const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
         return { name: el.className || el.textContent || el.getAttribute("data-testid"), visible: r.top >= 0 && r.bottom <= innerHeight && r.width > 0 && r.height >= 10, opacity: getComputedStyle(el).opacity, vis: getComputedStyle(el).visibility, reachable: !!(hit && (hit === el || el.contains(hit) || hit.contains(el))) };

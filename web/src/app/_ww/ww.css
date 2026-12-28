@@ -101,7 +101,6 @@
   padding: var(--ww-space-1) 1rem;
 }
 .ww-header nav { margin-left: auto; }
-.ww-header__actions { display: flex; align-items: center; gap: var(--ww-space-1); }
 .ww-home-link { display: inline-flex; background: none !important; }
 /* The header wordmark is the brand's front door: big on a phone (28 px), bigger on a desktop (44 px). */
 .ww-wordmark-img { display: block; height: clamp(1.75rem, 1.1rem + 2.2vw, 2.75rem); width: auto; max-width: 100%; image-rendering: pixelated; }
@@ -178,7 +177,10 @@
   border-radius: var(--ww-radius-sm);
 }
 .ww-skip:focus { top: 0.5rem; }
-/* Footer: a full-width block with the logo over a small dim tagline, one row of links, then the data credits. */
+/*
+ * Footer: the brand block (logo over a small dim tagline) beside three link columns (explore, learn, connect),
+ * then a rule with the disclaimer, the data credits and the legal line. On a phone the columns become one wrapped row per group, no headings.
+ */
 .ww-footer {
   margin-top: var(--ww-space-6);
   background: var(--ww-surface);
@@ -188,8 +190,7 @@
   box-sizing: border-box;
   display: grid;
   grid-template-columns: 1fr;
-  align-items: center;
-  gap: var(--ww-space-3) var(--ww-space-4);
+  gap: var(--ww-space-4);
   width: 100%;
   max-width: 72rem;
   margin: 0 auto;
@@ -201,13 +202,25 @@
 .ww-shell[data-theme="day"] .ww-footer__logo--night { display: none; }
 .ww-footer .ww-tagline { margin: var(--ww-space-1) 0 0; font-size: var(--ww-fs-small); font-weight: 400; color: var(--ww-dim); }
 .ww-footer__head { margin: 0 0 var(--ww-space-1) !important; font: 500 var(--ww-fs-small)/1.4 var(--ww-font-body), var(--ww-script-fallback); text-transform: lowercase; color: var(--ww-dim); }
+.ww-footer__links { display: flex; flex-direction: column; }
+.ww-footer__col .ww-footer__head { display: none; }
 .ww-footer__links ul { display: flex; flex-wrap: wrap; gap: 0 var(--ww-space-3); list-style: none; margin: 0; padding: 0; font-size: var(--ww-fs-small); }
 .ww-footer__links li { margin: 0; }
 .ww-footer__links a { display: inline-flex; align-items: center; min-height: 2.25rem; }
 @media (max-width: 40rem) {
   .ww-footer__links a { min-height: 44px; }
 }
-.ww-footer__credits { grid-column: 1 / -1; border-top: 1px solid var(--ww-border); padding-top: var(--ww-space-3); }
+@media (min-width: 40rem) {
+  .ww-footer__links { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--ww-space-4); }
+  .ww-footer__col .ww-footer__head { display: block; }
+  .ww-footer__links ul { display: block; }
+}
+@media (min-width: 56rem) {
+  .ww-footer__inner { grid-template-columns: 1fr 2fr; gap: var(--ww-space-5) var(--ww-space-6); }
+}
+.ww-footer__bottom { grid-column: 1 / -1; display: grid; gap: var(--ww-space-3); border-top: 1px solid var(--ww-border); padding-top: var(--ww-space-3); }
+.ww-footer__disclaimer, .ww-footer__legal { margin: 0; font-size: var(--ww-fs-small); line-height: 1.5; color: var(--ww-dim); }
+.ww-shell .ww-footer__legal a { color: inherit; text-decoration-color: var(--ww-border-strong); }
 /* every credit line is the same dim small text, links included (the link is underlined, not recoloured) */
 .ww-footer__creditlist { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--ww-space-1) var(--ww-space-4); font-size: var(--ww-fs-small); line-height: 1.5; color: var(--ww-dim); }
 .ww-footer__creditlist li { margin: 0; overflow-wrap: anywhere; }
@@ -215,21 +228,18 @@
 @media (min-width: 40rem) {
   .ww-footer__creditlist { grid-template-columns: repeat(2, 1fr); }
 }
-@media (min-width: 64rem) {
-  .ww-footer__inner { grid-template-columns: 1fr auto; }
-}
 
 /*
- * Theme switch: the words "day" and "night" on a teal to emerald track (brand colours only, the same in both themes), with a charcoal knob
- * under the current one. 44 px tall. The word on the knob is off-white on charcoal; the other word is charcoal on the track (about 6:1).
- * No icons. The knob jumps; nothing slides.
+ * Theme switch (in the footer): a sun and a moon on a teal to emerald track (brand colours only, the
+ * same in both themes), with a charcoal knob under the current one. 44 px tall. The icon on the knob is off-white on charcoal; the other
+ * icon is charcoal on the track (about 6:1). The knob jumps; nothing slides.
  */
 .ww-switch {
   position: relative;
   display: inline-grid;
   grid-template-columns: 1fr 1fr;
   align-items: center;
-  width: 7rem;
+  width: 6rem;
   height: 44px;
   padding: 0;
   background: linear-gradient(90deg, var(--ww-teal), var(--ww-emerald));
@@ -238,12 +248,12 @@
   border-radius: var(--ww-radius-sm);
   overflow: hidden;
   cursor: pointer;
-  font: 600 var(--ww-fs-small)/1 var(--ww-font-body), var(--ww-script-fallback);
-  text-transform: lowercase;
 }
 .ww-switch[data-theme-state="day"] .ww-switch__slot--day,
 .ww-switch[data-theme-state="night"] .ww-switch__slot--night { color: var(--ww-offwhite); }
 .ww-switch__slot { position: relative; z-index: 1; display: grid; place-items: center; height: 100%; }
+.ww-switch__icon { display: block; width: 1.25rem; height: 1.25rem; }
+.ww-footer__brand .ww-switch { margin-top: var(--ww-space-3); }
 .ww-switch__knob {
   position: absolute;
   top: 2px;
@@ -288,11 +298,9 @@
 
 @media (max-width: 40rem) {
   .ww-dl { grid-template-columns: 1fr; }
-  /* wordmark and switch on the first row, nav on its own row below; the markup is in this order too, so Tab follows the eye (#44) */
-  .ww-header__actions { margin-left: auto; }
+  /* wordmark on the first row, nav on its own row below; the markup is in this order too, so Tab follows the eye (#44) */
   .ww-header nav { margin-left: 0; width: 100%; }
   .ww-header__inner { position: relative; }
-  .ww-switch { width: 6rem; }
   /* a menu on a phone is as wide as the header, under it, not under its button */
   .ww-nav { gap: 0 var(--ww-space-1); justify-content: space-between; }
   .ww-nav__item { position: static; }

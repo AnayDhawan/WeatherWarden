@@ -8,7 +8,7 @@ Checked 2026-12-25 against `AnayDhawan/WeatherWarden` (public). Nothing in secti
 |---|---|
 | Labels | Present: `owner-anay`, `owner-satvik`, `owner-yash`, `owner-ayan`, `area-ui`, `area-data`, `area-api`, `area-qa`, `area-docs`, `phase-1`, `public-launch`, plus GitHub's defaults (`help wanted`, `good first issue`, `bug`, ...) |
 | Milestones | `phase-1-launch` only (15 open, 25 closed of 40). The issue text says three phases; the owner asked for Phase 1 only, so no other milestone was made |
-| Issue forms | `bug_report`, `data_correction`, `feature_request`, `new_city`. `config.yml` holds only `blank_issues_enabled: true`: no contact links |
+| Issue forms | `bug_report`, `data_correction`, `feature_request`, `new_city`. `config.yml` has `blank_issues_enabled: true` and two contact links: security advisories and the FAQ |
 | Pull request template, `CONTRIBUTING.md`, `SECURITY.md` | Present |
 | CI | `ci.yml` enabled, jobs `web` and `secret scan`, both green on `main` |
 | Secret scanning and push protection | Enabled |
@@ -79,6 +79,5 @@ gh api -X PUT repos/AnayDhawan/WeatherWarden/automated-security-fixes
 
 ## 3. Not done, outside this seat's folders
 
-- `.github/ISSUE_TEMPLATE/config.yml`: set `blank_issues_enabled: false` and add a `contact_links` entry pointing at the security advisory page, so reports land in the right place. Needs the owner of `.github/` to approve the edit.
-- `.github/README.md` still says the workflows are "switched off"; `ci.yml` is now on.
-- CODEOWNERS: send the handles for Ayan, Satvik and Yash and it can be enabled with real owners.
+- `.github/ISSUE_TEMPLATE/config.yml`: contact links added for security advisories and the FAQ. `blank_issues_enabled` stays `true` so a plain issue can still be opened.
+- CODEOWNERS: enabled with `* @AnayDhawan`; send the other handles if the lines should be split per owner.

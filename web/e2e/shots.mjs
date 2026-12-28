@@ -140,7 +140,7 @@ async function checkDesignHeroes(browser) {
   await page.waitForTimeout(800);
   const phases = await page.$$eval("[data-testid=scene-hero]", (els) => els.map((e) => e.getAttribute("data-phase")));
   if (phases.join() !== "night,dawn,day,dusk") fail(`heroes: phases are ${phases.join()}`);
-  // a sky poster is full-bleed to the visible width (the window less its scrollbar); a drawn scene is a 16:9 frame inside the page column (Block B)
+  // a sky poster and a drawn scene are both full-bleed to the visible width (the window less its scrollbar)
   const geo = await page.$$eval("[data-testid=scene-hero]", (els) =>
     els.map((e) => {
       const r = e.getBoundingClientRect();
@@ -155,13 +155,12 @@ async function checkDesignHeroes(browser) {
     }),
   );
   for (const g of geo) {
-    if (!g.drawn && (g.left > 0 || g.width < g.vw)) fail(`heroes: poster not full-bleed ${JSON.stringify(g)}`);
-    if (g.drawn && (g.sl < g.cl - 1 || g.sr > g.cr + 1 || Math.abs(g.ratio - 16 / 9) > 0.02)) fail(`heroes: drawn scene not a 16:9 frame in the column ${JSON.stringify(g)}`);
+    if (g.left > 0 || g.width < g.vw - 1) fail(`heroes: ${g.drawn ? "drawn scene" : "poster"} not full-bleed ${JSON.stringify(g)}`);
   }
   // no image of any kind; the only canvas allowed is the decorative drawn scene (a city with a drawn scene gets one)
   const imgs = await page.$$eval("[data-testid=scene-hero] img, [data-testid=scene-hero] picture, [data-testid=scene-hero] canvas:not(.ww-drawn)", (els) => els.length);
   if (imgs > 0) fail(`heroes: ${imgs} img or stray canvas elements inside`);
-  console.log(`ok   heroes: ${phases.join(", ")}, posters full-bleed, drawn scenes 16:9 in the column, no image`);
+  console.log(`ok   heroes: ${phases.join(", ")}, posters and drawn scenes full-bleed, no image`);
   await context.close();
 }
 
@@ -188,7 +187,7 @@ async function checkWidgets(browser) {
   await context.close();
 }
 
-/** Drawn scene: ready after the lazy import, whole 16:9, not blank, and identical before and after the site theme is toggled on the same page (the theme never touches the scene). */
+/** Drawn scene: ready after the lazy import, 16:9 and covering the hero, not blank, and identical before and after the site theme is toggled on the same page (the theme never touches the scene). */
 async function checkDrawnScene(browser, route) {
   const label = `drawn scene ${route}`;
   const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
@@ -219,19 +218,19 @@ async function checkDrawnScene(browser, route) {
       }
       const r = c.getBoundingClientRect();
       const stage = (c.closest(".ww-scenehero__stage") || c.parentElement).getBoundingClientRect();
-      return { h: h.toString(16), colours: seen.size, w: r.width, hgt: r.height, inside: r.top >= stage.top - 1 && r.bottom <= stage.bottom + 1, shell: document.querySelector("[data-testid=ww-shell]").getAttribute("data-theme") };
+      return { h: h.toString(16), colours: seen.size, w: r.width, hgt: r.height, covers: r.top <= stage.top + 1 && r.bottom >= stage.bottom - 1 && r.left <= stage.left + 1 && r.right >= stage.right - 1, shell: document.querySelector("[data-testid=ww-shell]").getAttribute("data-theme") };
     });
   const before = await read();
   if (before.shell !== "night") fail(`${label}: theme is ${before.shell}`);
   if (before.colours < 20) fail(`${label}: canvas holds only ${before.colours} colours`);
   if (Math.abs(before.w / before.hgt - 16 / 9) > 0.02) fail(`${label}: canvas is ${before.w}x${before.hgt}, not 16:9`);
-  if (!before.inside) fail(`${label}: canvas sticks out of the hero`);
+  if (!before.covers) fail(`${label}: canvas does not cover the hero`);
   await page.getByTestId("theme-toggle").click();
   await page.waitForTimeout(300);
   const after = await read();
   if (after.shell !== "day") fail(`${label}: toggle left the theme at ${after.shell}`);
   if (before.h !== after.h) fail(`${label}: the scene changed when the site theme was toggled (${before.h} vs ${after.h})`);
-  else console.log(`ok   ${label}: ready, 16:9, same pixels before and after the theme toggle (${before.h})`);
+  else console.log(`ok   ${label}: ready, 16:9 and covering the hero, same pixels before and after the theme toggle (${before.h})`);
   await context.close();
 }
 
@@ -259,8 +258,8 @@ async function checkDrawnCrop(browser, route) {
   await context.close();
 }
 
-/** Home lander: the whole hero picture fills the width (never cropped), the logo is centred and nothing else sits on it, and the nav is hidden until the visitor scrolls;
- *  then it is solid and sticky and the footer is whole. Other pages keep a sticky nav. */
+/** Home lander: the hero picture fills the width and runs 7 rem (112 px) below the first screen, the logo is centred in that first screen and nothing else sits on it,
+ *  and the nav is hidden until the visitor scrolls; then it is solid and sticky and the footer is whole. Other pages keep a sticky nav. */
 async function checkChrome(browser) {
   for (const [w, h] of [[1280, 800], [390, 844], [1920, 1080], [2560, 1080]]) {
     const context = await browser.newContext({ viewport: { width: w, height: h } });
@@ -277,19 +276,19 @@ async function checkChrome(browser) {
       const hr = hd.getBoundingClientRect();
       return {
         lh: l.height, lw: l.width, lt: l.top, vh: innerHeight, vw: document.documentElement.clientWidth,
-        cx: p.left + p.width / 2, cy: p.top + p.height / 2, lcx: l.left + l.width / 2, lcy: l.top + l.height / 2,
+        cx: p.left + p.width / 2, cy: p.top + p.height / 2, lcx: l.left + l.width / 2, lcy: l.top + innerHeight / 2,
         fit: "cover", natW: img.width, natH: img.height, ir: { w: ir.width, h: ir.height },
         extra: document.querySelectorAll(".ww-lander .ww-btn, .ww-lander .ww-tagline, .ww-lander a").length,
         navHidden: cs.opacity === "0" && hr.bottom <= 1,
-        parts: [...hd.querySelectorAll(".ww-home-link, .ww-wordmark-img, nav a, [data-testid=theme-toggle]")].map((el) => {
+        parts: [...hd.querySelectorAll(".ww-home-link, .ww-wordmark-img, .ww-nav__btn, [data-testid=theme-toggle]")].map((el) => {
           const r = el.getBoundingClientRect();
           const hit = document.elementFromPoint(Math.min(innerWidth - 1, Math.max(0, r.left + r.width / 2)), Math.min(innerHeight - 1, Math.max(0, r.top + r.height / 2)));
           return { name: el.className || el.textContent || el.getAttribute("data-testid"), onScreen: r.bottom > 0 && r.top < innerHeight, hitsHeader: !!(hit && hit.closest("[data-testid=ww-header]")) };
         }),
       };
     });
-    // the hero is the whole screen (visible width x height) and the picture covers all of it: no bars
-    if (Math.abs(top.lh - top.vh) > 2 || Math.abs(top.lw - top.vw) > 2 || Math.abs(top.lt) > 2) fail(`${label}: hero is ${top.lw}x${top.lh} at ${top.lt}, expected ${top.vw}x${top.vh}`);
+    // the hero is the whole screen (visible width x height) plus 7 rem, and the picture covers all of it: no bars
+    if (Math.abs(top.lh - (top.vh + 112)) > 2 || Math.abs(top.lw - top.vw) > 2 || Math.abs(top.lt) > 2) fail(`${label}: hero is ${top.lw}x${top.lh} at ${top.lt}, expected ${top.vw}x${top.vh + 112}`);
     if (top.fit !== "cover") fail(`${label}: hero picture is object-fit ${top.fit}, not cover (bars would show)`);
     if (Math.abs(top.ir.w - top.lw) > 1 || Math.abs(top.ir.h - top.lh) > 1) fail(`${label}: picture box ${top.ir.w.toFixed(0)}x${top.ir.h.toFixed(0)} does not fill the hero ${top.lw.toFixed(0)}x${top.lh.toFixed(0)}`);
     if (Math.abs(top.cx - top.lcx) > 3 || Math.abs(top.cy - top.lcy) > 3) fail(`${label}: logo panel is not centred (${top.cx.toFixed(0)}, ${top.cy.toFixed(0)} vs ${top.lcx.toFixed(0)}, ${top.lcy.toFixed(0)})`);
@@ -302,7 +301,7 @@ async function checkChrome(browser) {
     const scrolled = await page.evaluate(() => {
       const hd = document.querySelector("[data-testid=ww-header]");
       const cs = getComputedStyle(hd);
-      const parts = [...hd.querySelectorAll(".ww-home-link, .ww-wordmark-img, nav a, [data-testid=theme-toggle]")].map((el) => {
+      const parts = [...hd.querySelectorAll(".ww-home-link, .ww-wordmark-img, .ww-nav__btn, [data-testid=theme-toggle]")].map((el) => {
         const r = el.getBoundingClientRect();
         const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
         return { name: el.className || el.textContent || el.getAttribute("data-testid"), visible: r.top >= 0 && r.bottom <= innerHeight && r.width > 0 && r.height >= 10, opacity: getComputedStyle(el).opacity, vis: getComputedStyle(el).visibility, reachable: !!(hit && (hit === el || el.contains(hit) || hit.contains(el))) };
@@ -319,9 +318,9 @@ async function checkChrome(browser) {
     const foot = await page.evaluate(() => {
       const f = document.querySelector("[data-testid=ww-footer]");
       const r = f.getBoundingClientRect();
-      return { cols: f.querySelectorAll(".ww-footer__col, .ww-footer__brand").length, w: r.width, vw: document.documentElement.clientWidth };
+      return { cols: f.querySelectorAll(".ww-footer__brand, .ww-footer__links, .ww-footer__credits").length, w: r.width, vw: document.documentElement.clientWidth };
     });
-    if (foot.cols < 4 || Math.abs(foot.w - foot.vw) > 2) fail(`${label}: footer has ${foot.cols} blocks and is ${foot.w}px wide`);
+    if (foot.cols < 3 || Math.abs(foot.w - foot.vw) > 2) fail(`${label}: footer has ${foot.cols} blocks and is ${foot.w}px wide`);
     await page.screenshot({ path: path.join(SHOTS, `kit-lander-footer-${w}.png`) });
     console.log(`ok   ${label}: picture fills the screen, logo centred, nav hidden then solid and sticky, footer ${foot.cols} blocks`);
     if (w === 1280) {

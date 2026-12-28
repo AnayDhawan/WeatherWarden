@@ -76,6 +76,8 @@ The 1 ms limit is the repo's own convention: the reduced-motion rules in `web/sr
 
 276 findings in 140 combinations, from two root causes. Everything else passed.
 
+Re-run 2026-12-28 after the header menus, footer and page heroes landed: 148 tests, 148 pass, 0 fail. #43 and #44 no longer reproduce, so `known-defects.json` is now an empty list.
+
 | Issue | Owner | Check | Where | Cause |
 |---|---|---|---|---|
 | #43 | anay (`area-ui`) | `keyboard:focus-covered` | every route except `/`, both themes, both widths (136 findings) | The skip link (`.ww-skip`, `z-index: 10`) is drawn under the sticky header (`z-index: 40`), so nothing shows on the first Tab |

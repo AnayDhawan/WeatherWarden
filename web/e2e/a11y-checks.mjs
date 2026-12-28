@@ -210,13 +210,13 @@ export async function checkKeyboard(page) {
   return findings;
 }
 
-/** From the keyboard: both theme switches flip the theme with Space and Enter, details open and close, and any popup closes on Escape. */
+/** From the keyboard: the theme switch flips the theme with Space and Enter, details open and close, and any popup closes on Escape. */
 export async function checkControls(page) {
   const findings = [];
   const add = (check, selector, detail) => findings.push({ check: "keyboard:" + check, selector, detail });
   await page.evaluate(installHelpers);
 
-  for (const id of ["theme-toggle", "theme-toggle-footer"]) {
+  for (const id of ["theme-toggle"]) {
     const selector = `[data-testid=${id}]`;
     const toggle = page.locator(selector);
     if ((await toggle.count()) === 0) {

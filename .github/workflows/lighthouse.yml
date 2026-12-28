@@ -1,6 +1,6 @@
-# Lighthouse CI on the production build: mobile preset on the home page, a city page and a ward page.
+# Lighthouse CI on the production build: mobile preset on the home, cities and dashboard pages plus a city and a ward.
 #
-# The job builds web/, serves it with `next start` on the runner and audits three pages with
+# The job builds web/, serves it with `next start` on the runner and audits five pages with
 # Lighthouse (config: web/lighthouserc.json). The assertions in that file are the gate: they fail the
 # job on a broken accessibility score, script or total bytes over budget, or layout shift over 0.1.
 # Largest Contentful Paint, best practices and SEO only warn. Needs no secrets and no LHCI server.

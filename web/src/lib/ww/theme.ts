@@ -81,5 +81,6 @@ export function useTheme(): Theme {
 /**
  * Inline script for the top of the shell. It sets the theme on the shell and on <html> before the first paint, so a visitor on a light device
  * (or with day saved) never sees a night flash. It must stay in step with readChoice and systemTheme above.
+ * It also turns on the floating scrollbar (html[data-ww-scroll="custom"]) unless the device is touch-first and draws its own overlay bar.
  */
-export const THEME_PREPAINT = `(function(){try{var s=document.currentScript,e=s&&s.parentElement,v=null;try{v=localStorage.getItem("${THEME_KEY}")}catch(x){}var t=v==="day"||v==="night"?v:(window.matchMedia&&window.matchMedia("(prefers-color-scheme: light)").matches?"day":"night");if(e)e.setAttribute("data-theme",t);document.documentElement.setAttribute("data-theme",t)}catch(x){}})()`;
+export const THEME_PREPAINT = `(function(){try{var s=document.currentScript,e=s&&s.parentElement,v=null;try{v=localStorage.getItem("${THEME_KEY}")}catch(x){}var t=v==="day"||v==="night"?v:(window.matchMedia&&window.matchMedia("(prefers-color-scheme: light)").matches?"day":"night");if(e)e.setAttribute("data-theme",t);document.documentElement.setAttribute("data-theme",t);if(!(window.matchMedia&&window.matchMedia("(pointer: coarse)").matches))document.documentElement.setAttribute("data-ww-scroll","custom")}catch(x){}})()`;

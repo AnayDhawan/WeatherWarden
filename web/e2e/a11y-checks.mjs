@@ -210,32 +210,34 @@ export async function checkKeyboard(page) {
   return findings;
 }
 
-/** From the keyboard: the theme switch flips the theme with Space and Enter, details open and close, and any popup closes on Escape. */
+/** From the keyboard: the theme control picks a theme with Space and the arrow keys, details open and close, and any popup closes on Escape. */
 export async function checkControls(page) {
   const findings = [];
   const add = (check, selector, detail) => findings.push({ check: "keyboard:" + check, selector, detail });
   await page.evaluate(installHelpers);
 
-  for (const id of ["theme-toggle"]) {
-    const selector = `[data-testid=${id}]`;
-    const toggle = page.locator(selector);
-    if ((await toggle.count()) === 0) {
-      add("theme-toggle", selector, "the theme switch is missing");
-      continue;
+  // the theme control is three radios: Space on a focused one picks it, the arrow keys move the pick along the group
+  {
+    const selector = "[data-testid=theme-toggle]";
+    if ((await page.locator(selector).count()) === 0) add("theme-toggle", selector, "the theme control is missing");
+    else {
+      const read = async () => {
+        await page.waitForTimeout(100);
+        return page.evaluate(() => ({
+          shell: document.querySelector("[data-testid=ww-shell]").dataset.theme,
+          html: document.documentElement.dataset.theme,
+          picked: [...document.querySelectorAll("[data-testid=theme-toggle] input")].filter((i) => i.checked).map((i) => i.value).join(","),
+        }));
+      };
+      await page.locator("[data-testid=theme-day]").focus();
+      await page.keyboard.press("Space");
+      const afterSpace = await read();
+      await page.keyboard.press("ArrowRight");
+      const afterArrow = await read();
+      if (afterSpace.shell !== "day" || afterSpace.picked !== "day") add("theme-toggle", selector, `Space on the day radio leaves the page on ${afterSpace.shell} with ${afterSpace.picked} picked`);
+      else if (afterSpace.html !== afterSpace.shell) add("theme-toggle", selector, `after Space the page says ${afterSpace.shell} but html says ${afterSpace.html}`);
+      if (afterArrow.shell !== "night" || afterArrow.picked !== "night" || afterArrow.html !== "night") add("theme-toggle", selector, `ArrowRight from day gives ${afterArrow.shell} (html ${afterArrow.html}, picked ${afterArrow.picked}), want night`);
     }
-    const read = async () => {
-      await page.waitForTimeout(100);
-      return page.evaluate((sel) => ({ shell: document.querySelector("[data-testid=ww-shell]").dataset.theme, html: document.documentElement.dataset.theme, checked: document.querySelector(sel).getAttribute("aria-checked") }), selector);
-    };
-    const before = await read();
-    await toggle.focus();
-    await page.keyboard.press("Space");
-    const afterSpace = await read();
-    await page.keyboard.press("Enter");
-    const afterEnter = await read();
-    if (afterSpace.shell === before.shell) add("theme-toggle", selector, "Space does not change the theme");
-    else if (afterSpace.html !== afterSpace.shell || (afterSpace.shell === "day") !== (afterSpace.checked === "true")) add("theme-toggle", selector, `after Space the page says ${afterSpace.shell}, html says ${afterSpace.html}, aria-checked is ${afterSpace.checked}`);
-    if (afterEnter.shell !== before.shell) add("theme-toggle", selector, "Enter does not change the theme back");
   }
 
   const summaries = page.locator("summary:visible");

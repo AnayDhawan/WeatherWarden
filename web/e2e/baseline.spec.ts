@@ -74,7 +74,7 @@ test.describe("theme toggle keeps the scene pixels", () => {
       await readyScene(page, `/${city}?still=1`);
       await expect(page.locator("[data-testid=ww-shell]")).toHaveAttribute("data-theme", "night");
       const before = await canvasHash(page);
-      await page.getByTestId("theme-toggle").click();
+      await page.getByTestId("theme-day").check();
       await expect(page.locator("[data-testid=ww-shell]")).toHaveAttribute("data-theme", "day");
       await page.waitForTimeout(300);
       const after = await canvasHash(page);

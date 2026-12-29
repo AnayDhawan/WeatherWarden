@@ -66,26 +66,36 @@ describe("selected states in the stylesheets", () => {
     for (const t of Object.values(THEMES)) expect(ratio(CHARCOAL, t.accent)).toBeGreaterThanOrEqual(4.5);
   });
 
-  it("the theme switch is a sun and a moon, charcoal on a teal to emerald track and off-white on a charcoal knob, all 4.5:1 or more, and it sits in the footer", () => {
+  it("the theme control is three radios (monitor, sun, moon) in the footer, the chosen one charcoal on the accent, and the footer is always the night palette", () => {
     const ww = css("ww.css");
-    expect(ww).toMatch(/\.ww-switch \{[^}]*background: linear-gradient\(90deg, var\(--ww-teal\), var\(--ww-emerald\)\);[^}]*color: var\(--ww-charcoal\)/);
-    expect(ww).toMatch(/\.ww-switch\[data-theme-state="night"\] \.ww-switch__slot--night \{ color: var\(--ww-offwhite\); \}/);
-    expect(ww).toMatch(/\.ww-switch__knob \{[^}]*background: var\(--ww-charcoal\)/);
-    const tokens = fs.readFileSync(path.join(process.cwd(), "tokens.css"), "utf-8");
-    const brand = Object.fromEntries([...tokens.matchAll(/--ww-(teal|emerald|charcoal|offwhite):\s*(#[0-9A-Fa-f]{6})/g)].map((m) => [m[1], m[2]]));
-    expect(ratio(brand.charcoal, brand.teal)).toBeGreaterThanOrEqual(4.5);
-    expect(ratio(brand.charcoal, brand.emerald)).toBeGreaterThanOrEqual(4.5);
-    expect(ratio(brand.offwhite, brand.charcoal)).toBeGreaterThanOrEqual(4.5);
+    expect(ww).toMatch(/\.ww-theme__input:checked \+ \.ww-theme__face \{[^}]*background: var\(--ww-accent\);[^}]*color: var\(--ww-charcoal\)/);
+    for (const t of Object.values(THEMES)) expect(ratio(CHARCOAL, t.accent)).toBeGreaterThanOrEqual(4.5);
+    // the icons are inline drawings (no icon package): a monitor, a sun and a moon
+    const control = css("ThemeControl.tsx");
+    for (const icon of ["SystemIcon", "SunIcon", "MoonIcon"]) expect(control).toMatch(new RegExp(`function ${icon}\\(`));
+    expect(control).toMatch(/type="radio"/);
     const shell = css("WwShell.tsx");
     expect(shell).not.toMatch(/ConditionGlyph/);
-    // the icons are inline drawings (no icon package), one per side of the switch
-    expect(shell).toMatch(/<SunIcon \/>/);
-    expect(shell).toMatch(/<MoonIcon \/>/);
-    // the switch is in the footer, not the header
+    // the control is in the footer, not the header
     const header = /<header[\s\S]*?<\/header>/.exec(shell)![0];
     const footer = /<footer[\s\S]*?<\/footer>/.exec(shell)![0];
-    expect(header).not.toMatch(/ThemeSwitch/);
-    expect(footer).toMatch(/<ThemeSwitch /);
+    expect(header).not.toMatch(/ThemeControl/);
+    expect(footer).toMatch(/<ThemeControl \/>/);
+    // always charcoal: the footer element scopes the night tokens, paints the page background token and shows only the light-on-dark logo
+    expect(footer).toMatch(/<footer[^>]*data-theme="night"/);
+    expect(footer).not.toMatch(/wordmark\.svg/);
+    expect(ww).toMatch(/\.ww-footer \{[^}]*background: var\(--ww-bg\);[^}]*color: var\(--ww-fg\)/);
+    expect(THEMES.night.bg.toLowerCase()).toBe("#111827");
+  });
+
+  it("the scrollbar is gray with rounded ends and no background of its own", () => {
+    const ww = css("ww.css");
+    expect(ww).toMatch(/::-webkit-scrollbar \{[^}]*background: transparent/);
+    expect(ww).toMatch(/::-webkit-scrollbar-track \{ background: transparent; \}/);
+    expect(ww).toMatch(/::-webkit-scrollbar-thumb \{[^}]*background: var\(--ww-border-strong\);[^}]*border-radius: 999px/);
+    expect(ww).toMatch(/scrollbar-color: var\(--ww-border-strong\) transparent/);
+    // the gray bar stays visible on the page in both themes (3:1 or more)
+    for (const t of Object.values(THEMES)) expect(ratio(t["border-strong"], t.bg)).toBeGreaterThanOrEqual(3);
   });
 });
 

@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { browserSettings } from "@/lib/settings/browser";
 import { DEFAULT_SETTINGS } from "@/lib/settings/schema";
 import { STORAGE_KEY } from "@/lib/settings/store";
+import { getChoice, setChoice } from "@/lib/ww/theme";
 import SettingsForm from "./SettingsForm";
 
 const SOURCES = [{ id: "open-meteo-aq", name: "Open-Meteo Air Quality" }];
@@ -11,6 +12,7 @@ const SOURCES = [{ id: "open-meteo-aq", name: "Open-Meteo Air Quality" }];
 beforeEach(() => {
   act(() => {
     browserSettings().reset();
+    setChoice("system");
   });
 });
 
@@ -34,6 +36,18 @@ describe("SettingsForm", () => {
     expect(browserSettings().get().aqiStandard).toBe("local");
     fireEvent.click(screen.getByTestId("settings-reset-confirm"));
     expect(browserSettings().get()).toEqual(DEFAULT_SETTINGS);
+  });
+
+  it("has a theme row (system, day, dark); a pick saves, says so, and reset puts it back to system", () => {
+    render(<SettingsForm sources={SOURCES} />);
+    expect(screen.getByTestId("setting-theme-system")).toBeChecked();
+    fireEvent.click(screen.getByTestId("setting-theme-night"));
+    expect(getChoice()).toBe("night");
+    expect(screen.getByRole("status")).toHaveTextContent("saved on this device");
+    fireEvent.click(screen.getByTestId("settings-reset"));
+    fireEvent.click(screen.getByTestId("settings-reset-confirm"));
+    expect(getChoice()).toBe("system");
+    expect(screen.getByTestId("setting-theme-system")).toBeChecked();
   });
 
   it("export downloads valid versioned JSON", async () => {

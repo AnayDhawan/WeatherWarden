@@ -56,7 +56,7 @@ Check names are what the test prints and what `known-defects.json` uses.
 | `keyboard:order` | Tab order matches what is shown: no CSS `order` or reversed flex that reorders controls against the source, and focus never moves up the page (a jump to a column on the right is allowed) |
 | `keyboard:unreachable` | Every control that was Tab-able when the page loaded was reached (a widget root that passes focus to an item inside it counts) |
 | `keyboard:trap` | Tab always moves on and leaves the page within the number of Tab-able controls plus 30 presses; Shift+Tab from the last stop goes to the stop before it |
-| `keyboard:theme-toggle` | Both theme switches (header and footer) change the theme with Space, change it back with Enter, and keep `aria-checked`, the shell and `<html>` in step |
+| `keyboard:theme-toggle` | The theme control (three radios in the footer: system, day, dark) picks day with Space and moves the pick to dark with ArrowRight, and the shell and `<html>` stay in step |
 | `keyboard:disclosure` | Enter opens and closes every `<details>` summary |
 | `keyboard:escape` | Any control with `aria-haspopup` or `aria-expanded` that opens a menu, dialog or listbox: Escape closes it and focus returns to the control. The site has no such control today (`web/src/components/ui/dialog.tsx` is not used by any page), so this is covered by a synthetic test only |
 | `motion:running` | An animation or transition is still running 1.5 s after the first read |

@@ -6,40 +6,12 @@ import { usePathname } from "next/navigation";
 import { useEffect, useSyncExternalStore, type ReactNode } from "react";
 import { FOOTER_GROUPS, navGroups } from "@/lib/routes";
 import { REPO_URL, TAGLINE } from "@/lib/ww/site";
+import { THEME_PREPAINT, useTheme } from "@/lib/ww/theme";
 import CopySlot from "./kit/CopySlot";
 import NavMenu from "./NavMenu";
+import ThemeControl from "./ThemeControl";
 import "./ww.css";
 import "./kit/kit.css";
-
-type Theme = "night" | "day";
-
-const STORAGE_KEY = "ww-theme";
-const listeners = new Set<() => void>();
-let current: Theme | null = null;
-
-function readStored(): Theme {
-  try {
-    return window.localStorage.getItem(STORAGE_KEY) === "day" ? "day" : "night";
-  } catch {
-    return "night";
-  }
-}
-
-function getSnapshot(): Theme {
-  if (current === null) current = readStored();
-  return current;
-}
-
-function getServerSnapshot(): Theme {
-  return "night";
-}
-
-function subscribe(cb: () => void) {
-  listeners.add(cb);
-  return () => {
-    listeners.delete(cb);
-  };
-}
 
 /** True as soon as the visitor has scrolled at all, so the home page's hidden nav (wordmark and links together) can slide in. Server and first paint: false (at the top). */
 function subscribeScroll(cb: () => void) {
@@ -53,66 +25,14 @@ function subscribeScroll(cb: () => void) {
 const getScrolled = () => window.scrollY > 0;
 const getScrolledServer = () => false;
 
-function setTheme(next: Theme) {
-  current = next;
-  try {
-    window.localStorage.setItem(STORAGE_KEY, next);
-  } catch {
-    // Storage can be blocked. The choice then lasts for this page view only.
-  }
-  listeners.forEach((l) => l());
-}
-
-/** Sun and moon drawings (lucide style: 24 px grid, 2 px round strokes), kept as inline SVG so there is no icon dependency. */
-function SunIcon() {
-  return (
-    <svg className="ww-switch__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <circle cx="12" cy="12" r="4" />
-      <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
-    </svg>
-  );
-}
-
-function MoonIcon() {
-  return (
-    <svg className="ww-switch__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
-    </svg>
-  );
-}
-
-/** The theme switch: a sun and a moon on a teal to emerald track, with a charcoal knob under the current one. On means day. It lives in the footer. */
-function ThemeSwitch({ theme, testId }: { theme: Theme; testId: string }) {
-  return (
-    <button
-      type="button"
-      role="switch"
-      aria-checked={theme === "day"}
-      className="ww-switch"
-      data-theme-state={theme}
-      onClick={() => setTheme(theme === "night" ? "day" : "night")}
-      data-testid={testId}
-    >
-      <span className="ww-sr">Day theme</span>
-      <span className="ww-switch__knob" aria-hidden="true" />
-      <span className="ww-switch__slot ww-switch__slot--day" aria-hidden="true">
-        <SunIcon />
-      </span>
-      <span className="ww-switch__slot ww-switch__slot--night" aria-hidden="true">
-        <MoonIcon />
-      </span>
-    </button>
-  );
-}
-
 /**
  * The frame every route shares: skip link, a sticky header with the wordmark and the nav menus, main, and a footer with the logo, the
- * theme switch, three columns of links and the data credits. Night by default; day is a toggle.
+ * theme control, three columns of links and the data credits. The theme is system (the device decides), day or dark; the footer is always charcoal.
  * On the home page the header stays hidden at the top (the hero carries the logo) and shows solid once the visitor starts scrolling;
  * tabbing into it brings it into view too.
  */
 export default function WwShell({ children, credits, cities = [] }: { children: ReactNode; credits?: ReactNode; cities?: { slug: string; name: string }[] }) {
-  const theme = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
+  const theme = useTheme();
   const scrolled = useSyncExternalStore(subscribeScroll, getScrolled, getScrolledServer);
   const pathname = usePathname() ?? "/";
   const isHome = pathname === "/";
@@ -125,7 +45,9 @@ export default function WwShell({ children, credits, cities = [] }: { children: 
   const wordmark = theme === "night" || over ? "/brand/logo/wordmark-on-dark.svg" : "/brand/logo/wordmark.svg";
 
   return (
-    <div className="ww-shell" data-theme={theme} data-testid="ww-shell">
+    <div className="ww-shell" data-theme={theme} data-testid="ww-shell" suppressHydrationWarning>
+      {/* sets the theme before the first paint, so a light device or a saved day pick never flashes night */}
+      <script dangerouslySetInnerHTML={{ __html: THEME_PREPAINT }} />
       <a className="ww-skip" href="#main">
         Skip to content
       </a>
@@ -142,16 +64,14 @@ export default function WwShell({ children, credits, cities = [] }: { children: 
           {children}
         </main>
       </div>
-      <footer className="ww-footer" data-testid="ww-footer">
+      <footer className="ww-footer" data-theme="night" data-testid="ww-footer">
         <div className="ww-footer__inner">
           <div className="ww-footer__brand">
-            {/* both artworks, switched by the theme in CSS: weather off-white and warden emerald at night, charcoal and teal by day */}
-            <Image className="ww-footer__logo ww-footer__logo--night" src="/brand/logo/wordmark-on-dark.svg" alt="WeatherWarden" width={1526} height={200} unoptimized />
-            <Image className="ww-footer__logo ww-footer__logo--day" src="/brand/logo/wordmark.svg" alt="WeatherWarden" width={1526} height={200} unoptimized />
+            <Image className="ww-footer__logo" src="/brand/logo/wordmark-on-dark.svg" alt="WeatherWarden" width={1526} height={200} unoptimized />
             <p className="ww-tagline" data-testid="footer-tagline">
               {TAGLINE}
             </p>
-            <ThemeSwitch theme={theme} testId="theme-toggle" />
+            <ThemeControl />
           </div>
           <nav className="ww-footer__links" aria-label="Footer">
             {FOOTER_GROUPS.map((group) => (

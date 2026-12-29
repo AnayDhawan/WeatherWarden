@@ -4,9 +4,11 @@ import { useState, type ReactNode } from "react";
 import Link from "next/link";
 import { browserSettings, useSettings } from "@/lib/settings/browser";
 import { AQI_STANDARDS, ANIMATIONS, LANGUAGES, UNITS, type Settings } from "@/lib/settings/schema";
+import { setChoice } from "@/lib/ww/theme";
 import Button from "../kit/Button";
 import CopySlot from "../kit/CopySlot";
 import PixelPanel from "../kit/PixelPanel";
+import ThemeControl from "../ThemeControl";
 import "./settings.css";
 
 export type SourceOption = { id: string; name: string };
@@ -71,6 +73,9 @@ export default function SettingsForm({ sources }: { sources: SourceOption[] }) {
         <Segmented name="units" legend="units" options={UNITS} value={s.units} onPick={(v) => change({ units: v })} />
       </Row>
       <Row>
+        <ThemeControl variant="words" onPick={() => setSaved(true)} />
+      </Row>
+      <Row>
         <Segmented name="aqiStandard" legend="air quality index" options={AQI_STANDARDS} value={s.aqiStandard} onPick={(v) => change({ aqiStandard: v })} />
         <CopySlot id="settings.aqi-standard" />
         <p className="ww-setlink">
@@ -114,6 +119,7 @@ export default function SettingsForm({ sources }: { sources: SourceOption[] }) {
             <Button
               onClick={() => {
                 browserSettings().reset();
+                setChoice("system");
                 setConfirmReset(false);
                 setSaved(true);
               }}

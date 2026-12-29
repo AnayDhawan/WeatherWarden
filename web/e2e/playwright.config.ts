@@ -13,6 +13,8 @@ export default defineConfig({
   use: {
     baseURL: BASE_URL,
     viewport: { width: 1280, height: 900 },
+    // a dark device, so the default theme pick (system) paints night, which is what these tests start from
+    colorScheme: "dark",
   },
   projects: [{ name: "chromium", use: { browserName: "chromium" } }],
   webServer: process.env.BASE_URL

@@ -178,13 +178,15 @@
 }
 .ww-skip:focus { top: 0.5rem; }
 /*
- * Footer: the brand block (logo over a small dim tagline) beside three link columns (explore, learn, connect),
+ * Footer: always charcoal, in both themes (the footer element carries data-theme="night", so every night token applies inside it).
+ * The brand block (logo over a small dim tagline, then the theme control) beside three link columns (explore, learn, connect),
  * then a rule with the disclaimer, the data credits and the legal line. On a phone the columns become one wrapped row per group, no headings.
  */
 .ww-footer {
   margin-top: var(--ww-space-6);
-  background: var(--ww-surface);
-  border-top: 1px solid var(--ww-border);
+  background: var(--ww-bg);
+  color: var(--ww-fg);
+  border-top: 2px solid var(--ww-accent);
 }
 .ww-footer__inner {
   box-sizing: border-box;
@@ -197,9 +199,6 @@
   padding: var(--ww-space-5) 1rem var(--ww-space-4);
 }
 .ww-footer__logo { display: block; height: 2.75rem; width: auto; max-width: 100%; image-rendering: pixelated; }
-.ww-footer__logo--day { display: none; }
-.ww-shell[data-theme="day"] .ww-footer__logo--day { display: block; }
-.ww-shell[data-theme="day"] .ww-footer__logo--night { display: none; }
 .ww-footer .ww-tagline { margin: var(--ww-space-1) 0 0; font-size: var(--ww-fs-small); font-weight: 400; color: var(--ww-dim); }
 .ww-footer__head { margin: 0 0 var(--ww-space-1) !important; font: 500 var(--ww-fs-small)/1.4 var(--ww-font-body), var(--ww-script-fallback); text-transform: lowercase; color: var(--ww-dim); }
 .ww-footer__links { display: flex; flex-direction: column; }
@@ -230,40 +229,21 @@
 }
 
 /*
- * Theme switch (in the footer): a sun and a moon on a teal to emerald track (brand colours only, the
- * same in both themes), with a charcoal knob under the current one. 44 px tall. The icon on the knob is off-white on charcoal; the other
- * icon is charcoal on the track (about 6:1). The knob jumps; nothing slides.
+ * Theme control: system, day or dark, as one pill of three real radio buttons (the input is invisible and covers its segment, so the
+ * browser gives the arrow keys, the tab stop and the announcement). Footer version: three 44 px icon segments (monitor, sun, moon).
+ * The current segment is filled with the accent, charcoal on top; the rest are dim. The colours come from the tokens of the footer it sits in.
+ * (The settings page has its own words version, which reuses that page's segmented control.)
  */
-.ww-switch {
-  position: relative;
-  display: inline-grid;
-  grid-template-columns: 1fr 1fr;
-  align-items: center;
-  width: 6rem;
-  height: 44px;
-  padding: 0;
-  background: linear-gradient(90deg, var(--ww-teal), var(--ww-emerald));
-  color: var(--ww-charcoal);
-  border: 2px solid var(--ww-fg);
-  border-radius: var(--ww-radius-sm);
-  overflow: hidden;
-  cursor: pointer;
-}
-.ww-switch[data-theme-state="day"] .ww-switch__slot--day,
-.ww-switch[data-theme-state="night"] .ww-switch__slot--night { color: var(--ww-offwhite); }
-.ww-switch__slot { position: relative; z-index: 1; display: grid; place-items: center; height: 100%; }
-.ww-switch__icon { display: block; width: 1.25rem; height: 1.25rem; }
-.ww-footer__brand .ww-switch { margin-top: var(--ww-space-3); }
-.ww-switch__knob {
-  position: absolute;
-  top: 2px;
-  bottom: 2px;
-  left: 2px;
-  width: calc(50% - 2px);
-  border-radius: 2px;
-  background: var(--ww-charcoal);
-}
-.ww-switch[data-theme-state="night"] .ww-switch__knob { transform: translateX(100%); }
+.ww-theme { display: inline-flex; border: 1px solid var(--ww-border-strong); border-radius: var(--ww-radius-sm); background: var(--ww-surface); overflow: hidden; }
+.ww-theme__opt { position: relative; display: flex; }
+.ww-theme__opt + .ww-theme__opt { border-left: 1px solid var(--ww-border-strong); }
+.ww-theme__input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.ww-theme__face { display: flex; align-items: center; justify-content: center; min-width: 2.75rem; min-height: 44px; padding: 0 var(--ww-space-1); font-size: var(--ww-fs-small); color: var(--ww-dim); }
+.ww-theme__icon { display: block; width: 1.25rem; height: 1.25rem; }
+.ww-theme__input:checked + .ww-theme__face { background: var(--ww-accent); color: var(--ww-charcoal); font-weight: 600; }
+.ww-theme__input:hover:not(:checked) + .ww-theme__face { color: var(--ww-fg); }
+.ww-shell .ww-theme__input:focus-visible + .ww-theme__face { outline: 3px solid var(--ww-focus); outline-offset: -3px; }
+.ww-footer__brand .ww-theme { margin-top: var(--ww-space-3); }
 
 .ww-tagline { font-size: 1.25rem; margin: 0 0 1rem; }
 .ww-main { flex: 1 1 auto; padding: 1.5rem 0 4rem; }
@@ -348,6 +328,12 @@
 }
 #cities { scroll-margin-top: 5rem; }
 
+/* City pictures (CityArt): a day and a night PNG, 320 x 180, shown crisp at any width. The shell's theme picks the one that shows. */
+.ww-cityart { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; image-rendering: pixelated; }
+.ww-cityart--night { display: none; }
+.ww-shell[data-theme="night"] .ww-cityart--day { display: none; }
+.ww-shell[data-theme="night"] .ww-cityart--night { display: block; }
+
 /* The city picker is a 4 by 4 grid on a desktop (16 cities), 2 columns on a tablet or phone, 1 on a very narrow screen. */
 .ww-grid--cities { grid-template-columns: 1fr; }
 .ww-grid--cities .ww-card { box-sizing: border-box; height: 100%; min-height: 5.25rem; }
@@ -359,27 +345,29 @@
 }
 
 /*
- * Scrollbar: a proper one, always visible. A 14 px track in the card colour with a hairline on its inner edge, and a square thumb in the accent
- * (emerald at night, teal by day) inset 3 px so it reads as a bar in a slot; the thumb brightens on hover. Square ends, like the rest of the pixel kit.
- * Chromium and Safari use the ::-webkit-scrollbar parts; Firefox gets scrollbar-color. The theme reaches <html> through WwShell, so both themes
- * are covered. --ww-sbw is the page scrollbar's width, so full-bleed sections size themselves to the visible width and never run under it.
+ * Scrollbar: sober. A thin 10 px slot with no background of its own (the page shows through), and a gray bar with rounded ends inset in it.
+ * The gray is the border-strong token (the same mid gray in both themes), a little brighter on hover. Chromium and Safari use the
+ * ::-webkit-scrollbar parts; Firefox gets scrollbar-width and scrollbar-color, which draw a rounded bar on a clear track too. The theme reaches
+ * <html> through WwShell, so both themes are covered. --ww-sbw is the page scrollbar's width, so full-bleed sections size themselves
+ * to the visible width and never run under it.
  */
 :root { --ww-sbw: 0px; }
 @supports selector(::-webkit-scrollbar) {
-  :root { --ww-sbw: 14px; }
+  :root { --ww-sbw: 10px; }
   /* a phone or tablet draws its scrollbar over the page and leaves no gutter */
   @media (pointer: coarse) {
     :root { --ww-sbw: 0px; }
   }
-  ::-webkit-scrollbar { width: 14px; height: 14px; background: var(--ww-surface); }
-  ::-webkit-scrollbar-track { background: var(--ww-surface); border-left: 1px solid var(--ww-border); }
-  ::-webkit-scrollbar-thumb { background: var(--ww-accent); border: 3px solid var(--ww-surface); min-height: 3rem; min-width: 3rem; }
-  ::-webkit-scrollbar-thumb:hover { background: var(--ww-accent-2); }
+  ::-webkit-scrollbar { width: 10px; height: 10px; background: transparent; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  /* the transparent border plus background-clip insets the bar 2 px, so it is a 6 px bar with fully rounded ends */
+  ::-webkit-scrollbar-thumb { background: var(--ww-border-strong); background-clip: padding-box; border: 2px solid transparent; border-radius: 999px; min-height: 3rem; min-width: 3rem; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--ww-dim); background-clip: padding-box; }
   ::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
-  ::-webkit-scrollbar-corner { background: var(--ww-surface); }
+  ::-webkit-scrollbar-corner { background: transparent; }
 }
 @supports not selector(::-webkit-scrollbar) {
-  * { scrollbar-width: auto; scrollbar-color: var(--ww-accent) var(--ww-surface); }
+  * { scrollbar-width: thin; scrollbar-color: var(--ww-border-strong) transparent; }
 }
 
 /* Docs home: a card per page. */

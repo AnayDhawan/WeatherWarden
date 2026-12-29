@@ -11,7 +11,7 @@ export type AqTierEntry = {
 export const AQ_SOURCE_TIERS: Readonly<Record<string, AqTierEntry>> = {
   openaq: { tier: 1, kind: "official", enabled: true, note: "Aggregates regulatory stations; v3 API, key server-side" },
   airnow: { tier: 1, kind: "official", enabled: true, note: "US EPA AirNow" },
-  "cpcb-data-gov-in": { tier: 1, kind: "official", enabled: true, note: "India CPCB via data.gov.in" },
+  "cpcb-data-gov-in": { tier: 1, kind: "official", enabled: false, note: "Off: 24 h and 8 h means worked back from index scores, not current readings (DATA_SOURCES.md)" },
   cpcb: { tier: 1, kind: "official", enabled: true, note: "India CPCB" },
   "defra-uk-air": { tier: 1, kind: "official", enabled: true, note: "UK-AIR, OGL" },
   "uk-air": { tier: 1, kind: "official", enabled: true, note: "UK-AIR, OGL" },

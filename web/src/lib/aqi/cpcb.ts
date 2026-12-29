@@ -35,6 +35,17 @@ export function cpcbSubIndex(pollutant: CpcbPollutant, conc: number): CpcbSubInd
   return { value, band: cpcbBand(value), flags: [] };
 }
 
+/** The concentration behind a sub-index, the reverse of cpcbSubIndex. Null above the table, where no formula is published. */
+export function cpcbConcentration(pollutant: CpcbPollutant, index: number): number | null {
+  if (!isValidConc(index) || index > AQI_UPPER[AQI_UPPER.length - 1]) return null;
+  const upper = POLLUTANTS[pollutant].upper;
+  let k = 0;
+  while (index > AQI_UPPER[k]) k++;
+  const uPrev = k === 0 ? 0 : upper[k - 1];
+  const aPrev = k === 0 ? 0 : AQI_UPPER[k - 1];
+  return uPrev + ((index - aPrev) * (upper[k] - uPrev)) / (AQI_UPPER[k] - aPrev);
+}
+
 export type CpcbInput = Partial<Record<CpcbPollutant, ReadonlyArray<number | null | undefined>>>;
 
 export type CpcbResult = {

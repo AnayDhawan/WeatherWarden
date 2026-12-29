@@ -355,15 +355,15 @@ describe("keyed sources (synthetic-from-docs fixtures)", () => {
     for (const u of replay.calls) expect(u).not.toContain("TEST_KEY");
   });
 
-  it("CPCB: IST stamps to UTC, NA skipped, NH3 ignored, >999 flagged not capped", async () => {
+  it("CPCB: IST stamps to UTC, NA skipped, NH3 ignored, index scores turned back into means", async () => {
     const { r } = await run(cpcb, "mumbai", FAKE_KEYS);
     assertContract(cpcb, r);
-    expect(r.observations.some((o) => o.variable === "pm25_ugm3" && o.value === 1043)).toBe(true);
-    const big = r.observations.find((o) => o.value === 1043)!;
-    expect(big.flags).toContain("analyser-range-exceeded");
-    expect(r.observations.find((o) => o.variable === "pm25_ugm3" && o.value === 58)?.validAt).toBe("2026-11-26T12:30:00.000Z"); // 18:00 IST
-    expect(r.observations.every((o) => o.flags.includes("cpcb-window-unverified"))).toBe(true);
-    expect(r.observations.find((o) => o.variable === "co_mgm3")?.value).toBe(0.9);
+    const pm25 = r.observations.find((o) => o.variable === "pm25_ugm3" && o.value === 34.8)!; // index 58
+    expect(pm25.validAt).toBe("2026-11-26T12:30:00.000Z"); // 18:00 IST
+    expect(pm25.windowMin).toBe(1440);
+    expect(r.observations.every((o) => o.flags.includes("cpcb-from-subindex"))).toBe(true);
+    expect(r.observations.find((o) => o.variable === "co_mgm3")?.windowMin).toBe(480);
+    expect(r.observations.every((o) => o.value < 250)).toBe(true); // the 1043 row is above the table and dropped
   });
 });
 

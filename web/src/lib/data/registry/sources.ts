@@ -194,7 +194,7 @@ export const SOURCES: readonly SourceMeta[] = [
     termsUrl: "https://data.gov.in/government-open-data-license-india",
     checkedOn: CHECKED,
     notes:
-      "Resource 3b01bcb8-0b14-4abf-b6f2-c1bfd384ba69, one record per station and pollutant with min/max/avg, last_update 'dd-mm-yyyy HH:MM:SS' in IST. Field names were written from the public resource description and a synthetic fixture: [VERIFY] on first live call with a key. Whether avg_value is the last-hour or a 24-hour average per pollutant is [VERIFY]; treated as a 1-hour average and flagged cpcb-window-unverified. CPCB said in Nov 2026 that PM readings above 999 ug/m3 are excluded from its AQI: values above 999 are flagged analyser-range-exceeded, never capped.",
+      "Resource 3b01bcb8-0b14-4abf-b6f2-c1bfd384ba69, one record per station and pollutant, last_update 'dd-mm-yyyy HH:MM:SS' in IST. Checked live 2026-12-29: avg_value is the NAQI sub-index, not a concentration. It is converted back with the CPCB table (24 h means, 8 h for O3 and CO). Kept out of the current blend (aq-tiers.ts) because these are long means.",
   },
   {
     id: "defra-uk-air",

@@ -208,3 +208,17 @@ No national source is used for these four. Temperature and wind come from airpor
 | Nairobi | Kenya Meteorological Department | no open API with reuse terms found; not checked further |
 | Rio de Janeiro | INMET | terms not checked; not used until they are |
 | McMurdo | US Antarctic Program, AMRC | terms not checked; not used until they are |
+
+## CPCB via data.gov.in sends index scores (checked 2026-12-29, W1-24)
+
+`avg_value` in resource `3b01bcb8-0b14-4abf-b6f2-c1bfd384ba69` is the pollutant's NAQI sub-index, not a concentration. Mumbai CO read 6 to 52,
+which is impossible in mg/m3. PM2.5 at the same hour, against OpenAQ station readings:
+
+| Station | data.gov.in `avg_value` | Converted back with the CPCB table | OpenAQ, one hour, ug/m3 |
+|---|---|---|---|
+| Kherwadi_Bandra East | 220 | 96 | 94 |
+| Ghatkopar | 126 | 68 | 63 |
+
+The adapter converts scores back (24 h means, 8 h for O3 and CO; scores above 400 are dropped). The source is switched off in the current
+blend (`fusion/aq-tiers.ts`): long means are not current readings. OpenAQ carries CPCB stations with hourly concentrations, sometimes late.
+

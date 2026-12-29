@@ -1,6 +1,6 @@
 // CPCB real-time AQI via data.gov.in. Keyed: DATA_GOV_IN_API_KEY. One record per station and pollutant, last_update is IST.
-// Field names come from the public resource description, not a live call ([VERIFY] with a key). Treated as 1 h averages (flag cpcb-window-unverified).
-// Values above 999 ug/m3 are kept and flagged analyser-range-exceeded, never capped. CO is mg/m3, the rest ug/m3. NH3 is ignored.
+// avg_value is the NAQI sub-index, not a concentration (checked live, DATA_SOURCES.md), so it is converted back: CO mg/m3, the rest ug/m3.
+import { cpcbConcentration, type CpcbPollutant } from "../../aqi/cpcb";
 import { zonedToUtc } from "../time";
 import type { AdapterResult, CityQuery, FetchContext, Observation, SourceAdapter, Variable } from "../types";
 import { getSource } from "../registry/sources";
@@ -11,13 +11,14 @@ const SOURCE = "cpcb-data-gov-in";
 export const CPCB_RESOURCE = "3b01bcb8-0b14-4abf-b6f2-c1bfd384ba69";
 export const CPCB_BASE = `https://api.data.gov.in/resource/${CPCB_RESOURCE}`;
 
-const POLLUTANTS: Record<string, Variable> = {
-  "PM2.5": "pm25_ugm3",
-  PM10: "pm10_ugm3",
-  NO2: "no2_ugm3",
-  SO2: "so2_ugm3",
-  OZONE: "o3_ugm3",
-  CO: "co_mgm3",
+// The feed's name, our variable and the hours CPCB averages over. NH3 is ignored.
+const POLLUTANTS: Record<string, [Variable, CpcbPollutant, number]> = {
+  "PM2.5": ["pm25_ugm3", "pm25", 24],
+  PM10: ["pm10_ugm3", "pm10", 24],
+  NO2: ["no2_ugm3", "no2", 24],
+  SO2: ["so2_ugm3", "so2", 24],
+  OZONE: ["o3_ugm3", "o3", 8],
+  CO: ["co_mgm3", "co", 8],
 };
 
 export function cpcbUrl(cityName: string, key: string): string {
@@ -38,26 +39,27 @@ type Rec = Record<string, unknown>;
 export function parseCpcb(body: unknown): Observation[] {
   const out: Observation[] = [];
   for (const r of ((body as { records?: Rec[] })?.records ?? [])) {
-    const variable = POLLUTANTS[String(r.pollutant_id ?? "").toUpperCase()];
-    const v = num(r.avg_value);
+    const pollutant = POLLUTANTS[String(r.pollutant_id ?? "").toUpperCase()];
+    const index = num(r.avg_value);
     const lat = num(r.latitude);
     const lon = num(r.longitude);
     const at = typeof r.last_update === "string" ? parseCpcbStamp(r.last_update) : null;
-    if (!variable || v === null || lat === null || lon === null || !at) continue;
-    const flags = ["cpcb-window-unverified"];
-    if (variable !== "co_mgm3" && v > 999) flags.push("analyser-range-exceeded");
+    if (!pollutant || index === null || lat === null || lon === null || !at) continue;
+    const [variable, key, hours] = pollutant;
+    const concentration = cpcbConcentration(key, index);
+    if (concentration === null) continue;
     out.push(
       obs({
         variable,
-        value: v,
+        value: Math.round(concentration * 100) / 100,
         validAt: at,
-        windowMin: 60,
+        windowMin: hours * 60,
         source: SOURCE,
         stationId: `cpcb:${String(r.station ?? `${lat},${lon}`)}`,
         stationName: typeof r.station === "string" ? r.station : undefined,
         lat,
         lon,
-        flags,
+        flags: ["cpcb-from-subindex"],
       })
     );
   }

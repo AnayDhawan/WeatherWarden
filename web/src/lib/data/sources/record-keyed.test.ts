@@ -7,6 +7,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { cityQuery } from "../cityQuery";
 import { airnow } from "./airnow";
+import { cpcb } from "./cpcb-data-gov-in";
 import { openaq } from "./openaq";
 import { FIXTURE_DIR, recordingFetch } from "./testing";
 
@@ -24,5 +25,14 @@ describe.skipIf(!process.env.WW_RECORD_KEYED)("record keyed fixtures (network, k
       expect(r.ok).toBe(true);
     }
     fs.writeFileSync(path.join(KEYED_DIR, "RECORDED_AT.json"), `${JSON.stringify({ iso: at.toISOString() }, null, 2)}\n`);
+  }, 120_000);
+
+  it("records CPCB for Mumbai", async () => {
+    const dir = path.join(FIXTURE_DIR, "live-cpcb");
+    fs.rmSync(dir, { recursive: true, force: true });
+    const env = { DATA_GOV_IN_API_KEY: process.env.DATA_GOV_IN_API_KEY };
+    const r = await cpcb.fetch(cityQuery("mumbai"), { fetch: recordingFetch(globalThis.fetch, dir), now: () => new Date(), env });
+    console.log(`cpcb mumbai: ok=${r.ok} obs=${r.observations.length} ${r.error ?? ""}`);
+    expect(r.ok).toBe(true);
   }, 120_000);
 });

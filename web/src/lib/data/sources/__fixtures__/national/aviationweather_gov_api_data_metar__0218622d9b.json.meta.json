@@ -1,0 +1,7 @@
+{
+  "url": "https://aviationweather.gov/api/data/metar?ids=OMDB&format=json&hours=3",
+  "fetchedAt": "2026-12-29T14:10:45.645Z",
+  "kind": "recorded",
+  "status": 200,
+  "contentType": "application/json; charset=utf-8"
+}

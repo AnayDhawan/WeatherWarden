@@ -28,6 +28,7 @@ Shared and frozen unless the owner of the change updates every consumer: `web/sr
 
 Format: `date | task | evidence (command, result, files touched)`
 
+- 2026-12-29 | W2-23 Dubai, Nairobi, Rio, McMurdo (#70): METAR and Open-Meteo only, no national source used | full checks green, METAR recorded live 2026-12-29 | web/src/lib/data/sources/{metar-cities.test.ts,__fixtures__/national}, docs/DATA_SOURCES.md
 - 2026-12-29 | W2-22 national sources (#69): SMHI added, BoM not used, no usable IMD source | full checks green, SMHI recorded live 2026-12-29; open: BoM terms read by a person, real CPCB fixture (#24) | web/src/lib/data/sources/{smhi-metobs.ts,smhi.test.ts}, registry, docs/DATA_SOURCES.md
 - 2026-12-29 | W2-26 developer API keys (#73) and W2-17 accounts (#64), code done, NOT run against a real project | full checks green; open: Supabase project, Google client, migrations, live RLS test, sign-in on localhost and a preview | supabase/migrations, web/src/{lib/auth,app/auth,app/api/account}, web/src/lib/api/limit.ts, docs/{api.md,decisions/ACCOUNTS.md,DEPLOY.md}
 - 2026-12-29 | W2-16 scheduler and hourly snapshot (#63), code done, NOT run live | full checks green, 1445 tests; open: CRON_SECRET in Vercel and GitHub, one day of green runs | docs/decisions/SCHEDULER.md, web/src/lib/data/snapshot/{store,job}.ts, web/src/app/api/cron/snapshot, .github/workflows/snapshot.yml

@@ -197,3 +197,14 @@ Each `[VERIFY]` from BUILD_PLAN is resolved here against the official source, wi
 | India | CPCB via data.gov.in (air quality) | **Used**, needs `DATA_GOV_IN_API_KEY`. GODL-India. |
 | India | IMD (temperature) | **No usable IMD source.** https://api.imd.gov.in is an account-based gateway whose documentation and registration links answered 404, and no reuse terms were found (2026-12-29). Indian cities use METAR and Open-Meteo. |
 
+
+## Dubai, Nairobi, Rio de Janeiro, McMurdo (W2-23, 2026-12-29)
+
+No national source is used for these four. Temperature and wind come from airport METAR (OMDB, HKJK, SBGL and SBRJ, NZCM) and Open-Meteo; air quality from OpenAQ where a fresh station exists, else the CAMS model.
+
+| City | National service | Why it is not used |
+|---|---|---|
+| Dubai | NCM | no open API found (BUILD_PLAN section 6) |
+| Nairobi | Kenya Meteorological Department | no open API with reuse terms found; not checked further |
+| Rio de Janeiro | INMET | terms not checked; not used until they are |
+| McMurdo | US Antarctic Program, AMRC | terms not checked; not used until they are |

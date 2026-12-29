@@ -4,16 +4,19 @@
 import { useState } from "react";
 import CopySlot from "../kit/CopySlot";
 import { FAQ_TOPICS } from "./faqTopics";
+import Reveal from "./Reveal";
 import "./home.css";
 
 export default function HomeFaq() {
   const [open, setOpen] = useState<string | null>(null);
   return (
     <section className="ww-home-section ww-faq" aria-labelledby="home-faq" data-testid="home-faq">
-      <div className="ww-faq__head">
-        <h2 id="home-faq">FAQ</h2>
-        <CopySlot id="home.faq-lede" />
-      </div>
+      <Reveal className="ww-faq__head">
+        <h2 id="home-faq" className="ww-home-head">
+          FAQ
+        </h2>
+        <CopySlot id="home.faq-lede" className="ww-home-lede" />
+      </Reveal>
       <ul className="ww-faq__list">
         {FAQ_TOPICS.map((t, i) => {
           const isOpen = open === t.id;

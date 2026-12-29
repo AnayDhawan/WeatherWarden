@@ -1,4 +1,4 @@
-// Delhi NCR: the Red Fort's Lahori Gate in red sandstone, white-domed arcade, minarets, octagonal side towers, lawn and railing.
+// Delhi: the Red Fort's Lahori Gate in red sandstone, white-domed arcade, minarets, octagonal side towers, lawn and railing.
 // Port of delhi() in design/scenes/illustrations/source/illus2.py (the approved illustration is reference only).
 // Light from the top-left; every object is three tones and an outline. No people, flags, text or signage.
 import { type Canvas, H, W } from "../../draw/canvas.ts";
@@ -10,43 +10,6 @@ export function draw(c: Canvas): void {
   sky(c, hor + 22);
   c.go(22);
   const [sl, sm, sd, so] = SAND;
-
-  // far off in the haze: the Qutub Minar (left) and India Gate (right), behind the curtain walls (drawn in picture rows, not shifted)
-  c.go(0);
-  const hz = ["#E6BFA6", "#CF9B82", "#AE7860", "#7E5240"] as const;
-  const qx = 20;
-  for (const [hw, y0, y1] of [[8, 98, 126], [6, 80, 98], [5, 66, 80], [4, 56, 66], [3, 49, 56]] as const) {
-    c.R(qx - hw - 1, y0, qx + hw + 1, y1, hz[3]);
-    c.R(qx - hw, y0, qx + hw, y1, hz[1]);
-    c.R(qx - hw, y0, qx - hw + 1, y1, hz[0]);
-    c.R(qx + hw - 1, y0, qx + hw, y1, hz[2]);
-    for (let fx = qx - hw + 3; fx < qx + hw - 1; fx += 3) c.R(fx, y0 + 1, fx, y1 - 1, hz[2]);
-    c.R(qx - hw - 2, y1 - 1, qx + hw + 2, y1, hz[3]);
-    c.R(qx - hw - 1, y1 - 1, qx + hw + 1, y1 - 1, hz[0]);
-  }
-  c.R(qx - 3, 44, qx + 3, 48, hz[3]);
-  c.R(qx - 2, 45, qx + 2, 48, "#EDE3D6");
-  c.R(qx - 1, 41, qx + 1, 44, hz[2]);
-  c.R(qx, 36, qx, 41, hz[3]);
-  const ig = 302;
-  c.R(ig - 15, 96, ig + 15, 126, hz[3]);
-  c.R(ig - 14, 97, ig + 14, 126, hz[1]);
-  c.R(ig - 14, 97, ig - 12, 126, hz[0]);
-  c.R(ig + 12, 97, ig + 14, 126, hz[2]);
-  c.R(ig - 16, 92, ig + 16, 96, hz[3]);
-  c.R(ig - 15, 93, ig + 15, 95, hz[0]);
-  c.R(ig - 15, 95, ig + 15, 95, hz[2]);
-  c.R(ig - 11, 88, ig + 11, 92, hz[3]);
-  c.R(ig - 10, 89, ig + 10, 92, hz[1]);
-  c.R(ig - 7, 86, ig + 7, 88, hz[3]);
-  c.R(ig - 6, 87, ig + 6, 87, hz[0]);
-  for (let y = 101; y <= 126; y++) {
-    const hw = y < 108 ? Math.round(Math.sqrt(Math.max(0, 49 - (108 - y) ** 2))) : 7;
-    c.R(ig - hw - 1, y, ig + hw + 1, y, hz[3]);
-    c.R(ig - hw, y, ig + hw, y, y < 118 ? SEE : "#8C6A56");
-  }
-
-  c.go(22);
 
   // left and right low curtain wall (receding)
   for (const [x0_, x1_] of [[0, 46], [282, 319]] as const) {

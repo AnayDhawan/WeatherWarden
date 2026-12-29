@@ -18,6 +18,7 @@ function fakeDevice(light: boolean) {
 beforeEach(() => {
   window.localStorage.clear();
   document.documentElement.removeAttribute("data-theme");
+  document.documentElement.removeAttribute("data-ww-scroll");
 });
 
 afterEach(() => {
@@ -87,5 +88,22 @@ describe("theme store", () => {
     expect(document.documentElement.getAttribute("data-theme")).toBe("night");
     // the script also fixes the shell it sits in, so it must read its parent
     expect(t.THEME_PREPAINT).toContain("parentElement");
+  });
+
+  it("the pre-paint script turns on the floating scrollbar, except on a touch-first device", async () => {
+    const t = await load();
+    const run = () => (0, eval)(t.THEME_PREPAINT);
+    const flag = () => document.documentElement.getAttribute("data-ww-scroll");
+    run();
+    expect(flag()).toBe("custom");
+    document.documentElement.removeAttribute("data-ww-scroll");
+    window.matchMedia = vi.fn().mockImplementation((q: string) => ({
+      matches: q.includes("coarse"),
+      media: q,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    })) as unknown as typeof window.matchMedia;
+    run();
+    expect(flag()).toBeNull();
   });
 });

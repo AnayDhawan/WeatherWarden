@@ -181,6 +181,17 @@ export async function settle(page, theme, scene = false) {
     scene,
     { timeout: 10_000 },
   );
+  await revealAll(page);
+}
+
+/** Show every block the home page holds back until it scrolls into view (Reveal.tsx), so axe and screenshots see real colours. */
+export async function revealAll(page) {
+  const n = await page.evaluate(() => {
+    const els = [...document.querySelectorAll("[data-reveal]")];
+    for (const el of els) el.dataset.reveal = "seen";
+    return els.length;
+  });
+  if (n) await page.waitForTimeout(700);
 }
 
 /** Run axe (all default rules, real colours) on the page as it is now. Returns [{ id, impact, help, nodes: [{ target, message }] }]. */

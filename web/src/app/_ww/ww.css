@@ -81,7 +81,20 @@
   border-bottom: 0;
   box-shadow: none;
 }
-.ww-header[data-home="1"] { position: fixed; left: 0; right: 0; }
+.ww-header[data-home="1"], .ww-header--strip { position: fixed; left: 0; right: 0; }
+/* inner pages: the bar floats clear over the scenery strip at the top, then turns solid once the page scrolls */
+.ww-header--strip[data-strip="top"] { background: transparent; }
+/* the strip: a thin full-width band of the brand's night scenery, behind the clear bar, then the page. Its bottom edge is a dither fade into the page. */
+.ww-strip {
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  height: clamp(8rem, 6rem + 6vw, 10.5rem);
+  overflow: hidden;
+  background: var(--ww-charcoal);
+}
+/* a soft dark wash over the top of the picture keeps the nav links readable on any part of the art */
+.ww-strip::after { content: ""; position: absolute; inset: 0 0 45% 0; background: linear-gradient(rgba(17, 24, 39, 0.7), rgba(17, 24, 39, 0)); pointer-events: none; }
 .ww-header--over {
   opacity: 0;
   transform: translateY(-100%);
@@ -179,8 +192,8 @@
 .ww-skip:focus { top: 0.5rem; }
 /*
  * Footer: always charcoal, in both themes (the footer element carries data-theme="night", so every night token applies inside it).
- * The brand block (logo over a small dim tagline, then the theme control) beside three link columns (explore, learn, connect),
- * then a rule with the disclaimer, the data credits and the legal line. On a phone the columns become one wrapped row per group, no headings.
+ * The brand block (logo, a small dim tagline, then a short description of the app) beside three link columns (explore, learn, connect) with the theme
+ * control in a box of its own under them, then a rule with the disclaimer, the data credits and the legal line. On a phone the columns become one wrapped row per group, no headings.
  */
 .ww-footer {
   margin-top: var(--ww-space-6);
@@ -200,6 +213,11 @@
 }
 .ww-footer__logo { display: block; height: 2.75rem; width: auto; max-width: 100%; image-rendering: pixelated; }
 .ww-footer .ww-tagline { margin: var(--ww-space-1) 0 0; font-size: var(--ww-fs-small); font-weight: 400; color: var(--ww-dim); }
+.ww-footer__about { margin: var(--ww-space-2) 0 0; max-width: 26rem; font-size: var(--ww-fs-small); line-height: 1.6; color: var(--ww-fg); }
+.ww-footer__side { display: grid; gap: var(--ww-space-4); align-content: start; }
+/* the theme control sits in a box of its own, apart from the brand block and the links: its label on the left, the three choices on the right */
+.ww-footer__themebox { display: flex; align-items: center; justify-content: space-between; gap: var(--ww-space-2); box-sizing: border-box; width: 100%; max-width: 24rem; padding: var(--ww-space-1) var(--ww-space-2); border: 1px solid var(--ww-border-strong); border-radius: var(--ww-radius); }
+.ww-footer__themebox .ww-footer__head { margin: 0 !important; }
 .ww-footer__head { margin: 0 0 var(--ww-space-1) !important; font: 500 var(--ww-fs-small)/1.4 var(--ww-font-body), var(--ww-script-fallback); text-transform: lowercase; color: var(--ww-dim); }
 .ww-footer__links { display: flex; flex-direction: column; }
 .ww-footer__col .ww-footer__head { display: none; }
@@ -243,7 +261,6 @@
 .ww-theme__input:checked + .ww-theme__face { background: var(--ww-accent); color: var(--ww-charcoal); font-weight: 600; }
 .ww-theme__input:hover:not(:checked) + .ww-theme__face { color: var(--ww-fg); }
 .ww-shell .ww-theme__input:focus-visible + .ww-theme__face { outline: 3px solid var(--ww-focus); outline-offset: -3px; }
-.ww-footer__brand .ww-theme { margin-top: var(--ww-space-3); }
 
 .ww-tagline { font-size: 1.25rem; margin: 0 0 1rem; }
 .ww-main { flex: 1 1 auto; padding: 1.5rem 0 4rem; }
@@ -368,6 +385,26 @@
 }
 @supports not selector(::-webkit-scrollbar) {
   * { scrollbar-width: thin; scrollbar-color: var(--ww-border-strong) transparent; }
+}
+
+/*
+ * The page scrollbar floats. A native bar reserves a strip beside the page and fills it with the page background (white beside a night hero),
+ * so it can never be see-through. When the prepaint script sets html[data-ww-scroll="custom"] (any device with a fine pointer), the native bar is
+ * hidden and ScrollThumb draws the same gray rounded bar over the page, with nothing behind it. Menus and boxes inside the page keep the native
+ * thin bar above. Forced-colors mode and visitors without JavaScript keep the native bar.
+ */
+html[data-ww-scroll="custom"] { scrollbar-width: none; --ww-sbw: 0px; }
+html[data-ww-scroll="custom"]::-webkit-scrollbar { display: none; }
+.ww-scrollthumb { position: fixed; top: 0; right: 0; width: 18px; z-index: 60; cursor: default; touch-action: none; }
+.ww-scrollthumb[hidden] { display: none; }
+/* the bar is 10 px wide with fully rounded ends inside a wider grab area */
+.ww-scrollthumb::before { content: ""; position: absolute; inset: 2px 4px; border-radius: 999px; background: var(--ww-border-strong); }
+.ww-scrollthumb:hover::before, .ww-scrollthumb[data-drag]::before { background: var(--ww-dim); }
+html:not([data-ww-scroll="custom"]) .ww-scrollthumb { display: none; }
+@media (forced-colors: active) {
+  html[data-ww-scroll="custom"] { scrollbar-width: auto; --ww-sbw: 10px; }
+  html[data-ww-scroll="custom"]::-webkit-scrollbar { display: block; }
+  .ww-scrollthumb { display: none !important; }
 }
 
 /* Docs home: a card per page. */

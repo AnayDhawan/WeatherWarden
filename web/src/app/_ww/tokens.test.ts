@@ -97,6 +97,16 @@ describe("selected states in the stylesheets", () => {
     // the gray bar stays visible on the page in both themes (3:1 or more)
     for (const t of Object.values(THEMES)) expect(ratio(t["border-strong"], t.bg)).toBeGreaterThanOrEqual(3);
   });
+
+  it("the page scrollbar floats over the page: the native one is hidden, a rounded gray bar takes its place", () => {
+    const ww = css("ww.css");
+    expect(ww).toMatch(/html\[data-ww-scroll="custom"\] \{ scrollbar-width: none; --ww-sbw: 0px; \}/);
+    expect(ww).toMatch(/html\[data-ww-scroll="custom"\]::-webkit-scrollbar \{ display: none; \}/);
+    expect(ww).toMatch(/\.ww-scrollthumb::before \{[^}]*border-radius: 999px;[^}]*background: var\(--ww-border-strong\)/);
+    // high contrast mode and no-JavaScript visitors keep the native bar
+    expect(ww).toMatch(/forced-colors: active[^}]*\{[^}]*scrollbar-width: auto/);
+    expect(ww).toMatch(/html:not\(\[data-ww-scroll="custom"\]\) \.ww-scrollthumb \{ display: none; \}/);
+  });
 });
 
 describe("accent", () => {

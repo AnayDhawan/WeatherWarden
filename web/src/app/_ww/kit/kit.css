@@ -23,33 +23,13 @@
 }
 
 /* PageHeader (a hero band) and Section */
-.ww-pagehead { margin: 0 0 var(--ww-space-4); }
-/* The hero band: full-bleed to the visible width, under the sticky header. The brand scenery is the background; the text sits on a scrim at the bottom left
-   in line with the page column; a strip of dither fades the band into the page. */
-.ww-pagehero {
-  position: relative;
-  box-sizing: border-box;
-  width: calc(100vw - var(--ww-sbw, 0px));
-  margin: 0 calc(50% - 50vw + var(--ww-sbw, 0px) / 2) var(--ww-space-4);
-  min-height: clamp(14rem, 12rem + 8vw, 19rem);
-  display: flex;
-  align-items: flex-end;
-  overflow: hidden;
-  background: var(--ww-charcoal);
-}
-.ww-main > .ww-pagehero:first-child { margin-top: -1.5rem; }
-.ww-pagehero__inner {
-  position: relative;
-  z-index: 1;
-  box-sizing: border-box;
-  width: 100%;
-  max-width: 72rem;
-  margin: 0 auto;
-  padding: var(--ww-space-4) 1rem calc(3 * var(--ww-cell) + var(--ww-space-2));
-}
-.ww-pagehero__plate { max-width: 40rem; padding: var(--ww-space-1) var(--ww-space-2) var(--ww-space-2); }
-.ww-pagehero__plate h1 { margin: 0 0 var(--ww-space-1); }
-.ww-pagehero .ww-crumbs a { min-height: 36px; }
+/* The top of an inner page: breadcrumb, the h1 in Jersey 10, chips and a lede, on the page's own background, with a hairline and a short pixel-dash
+   accent under it. The scenery strip above it belongs to the shell (see .ww-strip in ww.css), so the nav sits on the picture. */
+.ww-pagehead { position: relative; margin: 0 0 var(--ww-space-4); padding-bottom: var(--ww-space-3); }
+.ww-pagehead::before, .ww-pagehead::after { content: ""; position: absolute; left: 0; bottom: 0; height: 2px; }
+.ww-pagehead::before { right: 0; background: var(--ww-border); }
+.ww-pagehead::after { width: 7.5rem; background: repeating-linear-gradient(to right, var(--ww-accent) 0 6px, transparent 6px 9px); }
+.ww-pagehead h1 { margin: var(--ww-space-1) 0; }
 .ww-pagehead__chips { display: flex; flex-wrap: wrap; gap: var(--ww-space-1); list-style: none; padding: 0; margin: var(--ww-space-1) 0; }
 .ww-pagehead__lede { max-width: 65ch; }
 .ww-pagehead__lede p { margin-bottom: 0; }
@@ -351,6 +331,15 @@
 :root[data-scenery="day"] .ww-scenery__layer--land { background-image: url("/scenery/weatherwarden-hero-layer-day-land.png"); }
 /* the short band on an inner page: the picture sits low (the trees and the hills show, not only the sky). Sizes use the band's own container units:
    the stage is as tall as max(58.5 cqw, 104 cqh); it hangs 18 percent of that below the band, never more than the band can spare. */
+/* a scenery that stays on its night art even when the visitor's clock says day (the strip behind the header) */
+:root[data-scenery="day"] .ww-scenery--night .ww-scenery__layer--sky { background-image: url("/scenery/weatherwarden-hero-layer-night-sky.png"); }
+:root[data-scenery="day"] .ww-scenery--night .ww-scenery__layer--stars-1 { background-image: url("/scenery/weatherwarden-hero-layer-night-stars-1.png"); animation: ww-twinkle 3.2s steps(2) infinite; }
+:root[data-scenery="day"] .ww-scenery--night .ww-scenery__layer--stars-2 { background-image: url("/scenery/weatherwarden-hero-layer-night-stars-2.png"); animation: ww-twinkle 4.7s steps(2) -1.1s infinite; }
+:root[data-scenery="day"] .ww-scenery--night .ww-scenery__layer--stars-3 { background-image: url("/scenery/weatherwarden-hero-layer-night-stars-3.png"); animation: ww-twinkle 6.1s steps(2) -2.6s infinite; }
+:root[data-scenery="day"] .ww-scenery--night .ww-scenery__layer--clouds { background-image: url("/scenery/weatherwarden-hero-layer-night-clouds.png"); }
+:root[data-scenery="day"] .ww-scenery--night .ww-scenery__layer--far { background-image: url("/scenery/weatherwarden-hero-layer-night-far.png"); }
+:root[data-scenery="day"] .ww-scenery--night .ww-scenery__layer--land { background-image: url("/scenery/weatherwarden-hero-layer-night-land.png"); }
+:root[data-scenery="day"] .ww-scenery--night[data-motion="off"] .ww-scenery__layer { animation: none !important; }
 .ww-scenery--band .ww-scenery__stage {
   --stage-h: max(58.5cqw, 104cqh);
   top: auto;

@@ -10,6 +10,11 @@ export function featuredCities(): City[] {
   return FEATURED_SLUGS.map((slug) => all.find((c) => c.slug === slug)).filter((c): c is City => c !== undefined);
 }
 
+/** How many cities the site covers, for copy that names the number. */
+export function cityCount(): number {
+  return loadCities().length;
+}
+
 export type Fact = { value: number; label: string };
 
 /** Four counts: cities, time zones, wards and districts in the registries, and sources that provide data. */

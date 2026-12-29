@@ -1,9 +1,9 @@
 // Delhi: config for the drawn scene (draw.ts). Sun and moon cells are drawing data from the approved illustration, not astronomy;
-// the site derives where the sun really is from the clock (lib/sky). tz and seed equal config/cities/delhi-ncr.yaml.
+// the site derives where the sun really is from the clock (lib/sky). tz and seed equal config/cities/delhi.yaml.
 import type { DrawnConfig } from "../../engine/drawn.ts";
 
 const config: DrawnConfig = {
-  id: "delhi-ncr",
+  id: "delhi",
   seed: 5,
   tz: "Asia/Kolkata",
   focusX: 160,

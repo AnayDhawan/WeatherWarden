@@ -1,5 +1,5 @@
 # weatherwarden city config. TODO fields are decided in W1. Scene fields are proposals.
-slug: delhi-ncr
+slug: delhi
 name: Delhi
 country: India
 country_code: IN

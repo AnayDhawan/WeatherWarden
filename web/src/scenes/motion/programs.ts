@@ -202,7 +202,7 @@ const PROGRAMS: Record<string, MotionProgram> = {
     A.specks({ n: 20, box: [0, 110, 320, 170], vx: 5, vy: 2.5, color: DUST, seed: 65, alpha: 0.5 }),
   ],
 
-  "delhi-ncr": (cfg) => [
+  delhi: (cfg) => [
     ...common(cfg, { wind: { n: 10, y: [8, 70], speed: 11, seed: 3 } }),
     A.haze({ y: [56, 150], color: SMOG, alpha: 0.2, scale: 60, speed: 2.4, seed: 71 }),
     A.uplight({ box: [0, 56, 320, 168], color: [255, 150, 80], alpha: 0.3 }),

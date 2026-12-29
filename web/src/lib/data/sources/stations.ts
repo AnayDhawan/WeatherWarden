@@ -38,7 +38,7 @@ export const NWS_STATIONS: Record<string, string[]> = {
 export const METAR_STATIONS: Record<string, string[]> = {
   // VAJJ (Juhu) and VANM (Navi Mumbai) added 2026-12-23: both report METAR now (stationinfo and metar API).
   mumbai: ["VABB", "VAJJ", "VANM"],
-  "delhi-ncr": ["VIDP"],
+  delhi: ["VIDP"],
   bengaluru: ["VOBL"],
   singapore: ["WSSS"],
   dubai: ["OMDB"],
@@ -58,13 +58,13 @@ export const METAR_STATIONS: Record<string, string[]> = {
 /** City name as CPCB / data.gov.in spells it in its `city` field. */
 export const CPCB_CITY: Record<string, string> = {
   mumbai: "Mumbai",
-  "delhi-ncr": "Delhi",
+  delhi: "Delhi",
   bengaluru: "Bengaluru",
 };
 
 /** Cities served by AirNow (US only). */
 // AirNow also carries the US consulate and embassy monitors abroad. Probed live 2026-12-23 for all 16 cities: only Mumbai (consulate) and Delhi (embassy) answer.
-export const AIRNOW_CITIES: readonly string[] = ["new-york-city", "san-francisco", "mumbai", "delhi-ncr"];
+export const AIRNOW_CITIES: readonly string[] = ["new-york-city", "san-francisco", "mumbai", "delhi"];
 
 /** Singapore is the only city covered by NEA / data.gov.sg. */
 export const NEA_CITIES: readonly string[] = ["singapore"];

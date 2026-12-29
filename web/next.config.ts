@@ -28,8 +28,19 @@ const csp = [
   "frame-ancestors 'self'",
 ].join("; ");
 
+// The Delhi city page and API were published as delhi-ncr; the slug is now delhi. Old links, bookmarks and API calls keep working.
+export const legacyRedirects = [
+  { source: "/delhi-ncr", destination: "/delhi", permanent: true },
+  { source: "/delhi-ncr/:path*", destination: "/delhi/:path*", permanent: true },
+  { source: "/api/v1/city/delhi-ncr", destination: "/api/v1/city/delhi", permanent: true },
+  { source: "/api/v1/city/delhi-ncr/:path*", destination: "/api/v1/city/delhi/:path*", permanent: true },
+];
+
 const nextConfig: NextConfig = {
   allowedDevOrigins: ["127.0.0.1", "localhost"],
+  async redirects() {
+    return legacyRedirects;
+  },
   async headers() {
     return [
       {

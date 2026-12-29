@@ -3,7 +3,7 @@ import { SOURCES } from "@/lib/data/registry/sources";
 import { loadCities, loadWards, type City } from "@/lib/ww/config";
 
 /** The five cities on the home page, in order: the stack's front card first. Change this list to feature other cities. */
-export const FEATURED_SLUGS = ["mumbai", "singapore", "berlin", "new-york-city", "delhi-ncr"] as const;
+export const FEATURED_SLUGS = ["mumbai", "singapore", "berlin", "new-york-city", "delhi"] as const;
 
 export function featuredCities(): City[] {
   const all = loadCities();

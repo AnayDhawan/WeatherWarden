@@ -162,6 +162,6 @@ describe("time zone per city (config)", () => {
     const jan = "2026-01-15T12:00:00Z";
     const offsets = Object.fromEntries(loadCities().map((c) => [c.slug, utcOffsetMinutes(jan, c.timezone)]));
     for (const c of loadCities()) expect(Number.isFinite(offsets[c.slug])).toBe(true);
-    expect(offsets).toMatchObject({ singapore: 480, mumbai: 330, "delhi-ncr": 330, bengaluru: 330, berlin: 60, "new-york-city": -300, london: 0, dubai: 240, nairobi: 180, sydney: 660, melbourne: 660, "rio-de-janeiro": -180, "mcmurdo-antarctica": 780, stockholm: 60, paris: 60, "san-francisco": -480 });
+    expect(offsets).toMatchObject({ singapore: 480, mumbai: 330, delhi: 330, bengaluru: 330, berlin: 60, "new-york-city": -300, london: 0, dubai: 240, nairobi: 180, sydney: 660, melbourne: 660, "rio-de-janeiro": -180, "mcmurdo-antarctica": 780, stockholm: 60, paris: 60, "san-francisco": -480 });
   });
 });

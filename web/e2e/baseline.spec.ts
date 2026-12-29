@@ -5,7 +5,7 @@ const CITIES = [
   "mumbai",
   "singapore",
   "berlin",
-  "delhi-ncr",
+  "delhi",
   "london",
   "paris",
   "sydney",

@@ -6,8 +6,8 @@ import { GET } from "@/app/llms.txt/route";
 import CodeRecipe from "./CodeRecipe";
 
 describe("recipes and llms.txt", () => {
-  it("covers the badge, the bot and Home Assistant, each shown as code", () => {
-    expect(RECIPES.map((r) => r.id)).toEqual(["readme-badge", "chat-bot", "home-assistant"]);
+  it("covers the badge, bot, Home Assistant, embed and curl, each shown as code", () => {
+    expect(RECIPES.map((r) => r.id)).toEqual(["readme-badge", "chat-bot", "home-assistant", "embed", "terminal"]);
     for (const recipe of [...RECIPES, MCP_SETUP]) {
       const { container, unmount } = render(<CodeRecipe recipe={recipe} />);
       expect(container.querySelector("pre code")?.textContent).toBe(recipe.code);

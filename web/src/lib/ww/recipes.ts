@@ -45,6 +45,19 @@ rest:
         value_template: "{{ value_json.aq.usAqi.value }}"
         device_class: aqi`,
   },
+  {
+    id: "embed",
+    title: "Embed widget",
+    language: "html",
+    code: `<!-- add ?theme=day for the light version -->
+<iframe src="${SITE_URL}/embed/mumbai" title="Mumbai weather" width="320" height="300" style="border:0"></iframe>`,
+  },
+  {
+    id: "terminal",
+    title: "Terminal",
+    language: "sh",
+    code: `curl ${SITE_URL.replace("https://", "")}/mumbai -L`,
+  },
 ];
 
 export const MCP_SETUP: Recipe = {

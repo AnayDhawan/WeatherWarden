@@ -28,6 +28,7 @@ Shared and frozen unless the owner of the change updates every consumer: `web/sr
 
 Format: `date | task | evidence (command, result, files touched)`
 
+- 2026-12-29 | 2026-12-29 W2-27: curl on /<city> returns an ASCII card (/card/[city]); /embed/[city] is a framable page with its own strict CSP; both on /docs/recipes. Tried on a local production build. All checks green, 1475 tests.
 - 2026-12-29 | 2026-12-29 W2-25: /llms.txt, /docs/recipes (README badge, Slack or Discord bot, Home Assistant sensor) and MCP setup on /docs/mcp. Badge and bot checked against the live site; Home Assistant YAML not run. All checks green, 1472 tests.
 - 2026-12-29 | W2-24 MCP server rewrite (#71): get_city_now, get_air_quality, get_accuracy | mcp/server build and 7 tests green, one stdio call against the live API answered; web checks green | mcp/server, mcp/evals, .github/workflows/ci.yml
 - 2026-12-29 | W2-23 Dubai, Nairobi, Rio, McMurdo (#70): METAR and Open-Meteo only, no national source used | full checks green, METAR recorded live 2026-12-29 | web/src/lib/data/sources/{metar-cities.test.ts,__fixtures__/national}, docs/DATA_SOURCES.md

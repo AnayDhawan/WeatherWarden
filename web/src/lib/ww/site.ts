@@ -1,6 +1,6 @@
 /** Site-wide constants. The absolute URL lives here and nowhere else. */
 
-export const SITE_URL = "https://weatherwarden.vercel.app";
+export const SITE_URL = "https://weather-warden.vercel.app";
 
 export const SITE_NAME = "WeatherWarden";
 

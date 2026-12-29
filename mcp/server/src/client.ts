@@ -10,7 +10,7 @@
  * that a person could not reach with curl.
  */
 
-const DEFAULT_BASE_URL = "https://weatherwarden.vercel.app";
+const DEFAULT_BASE_URL = "https://weather-warden.vercel.app";
 
 // A hung API should fail the tool call, not stall the assistant's conversation.
 const DEFAULT_TIMEOUT_MS = 15_000;

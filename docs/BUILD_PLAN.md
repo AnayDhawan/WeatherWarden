@@ -117,7 +117,7 @@ Later, not out: the macOS desktop app (Tauri) is Phase 3, after the site, reusin
 | Topic | Decision |
 |---|---|
 | Name / tagline | `WeatherWarden` (lowercase `weatherwarden` in URLs, repos and package names) / "E2E Worldwide Weather Data." |
-| Domain | `weatherwarden.vercel.app` |
+| Domain | `weather-warden.vercel.app` |
 | Fonts | Jersey 10 (headings, wordmark, graphics), JetBrains Mono (page content, UI) |
 | Palette | Teal #0EA5B3, Emerald #22C55E, Charcoal #111827, Off-white #FAFAFA. Risk colours only on AQI/heat badges |
 | Calendar | D0 is the plan's day zero; D20 is the first day a commit is allowed |

@@ -152,7 +152,7 @@ export function createOpenMeteoForecast(opts: OpenMeteoForecastOptions = {}): So
     meta: getSource(SOURCE),
     async fetch(city: CityQuery, ctx: FetchContext): Promise<AdapterResult> {
       const nowMs = ctx.now().getTime();
-      const headers = { "User-Agent": "weatherwarden/0.1 (non-commercial; weatherwarden.vercel.app)" };
+      const headers = { "User-Agent": "weatherwarden/0.1 (non-commercial; weather-warden.vercel.app)" };
       const urls: string[] = [];
       const notes: string[] = [];
       const observations: Observation[] = [];

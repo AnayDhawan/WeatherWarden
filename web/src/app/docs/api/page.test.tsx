@@ -24,6 +24,6 @@ describe("/docs/api/openapi.json", () => {
     expect(res.headers.get("access-control-allow-origin")).toBe("*");
     const body = await res.json();
     expect(body.openapi).toBe("3.1.0");
-    expect(body.servers[0].url).toBe("https://weatherwarden.vercel.app/api/v1");
+    expect(body.servers[0].url).toBe("https://weather-warden.vercel.app/api/v1");
   });
 });

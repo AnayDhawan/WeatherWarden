@@ -55,7 +55,7 @@ export const aviationWeatherMetar: SourceAdapter = {
   async fetch(city: CityQuery, ctx: FetchContext): Promise<AdapterResult> {
     const ids = METAR_STATIONS[city.slug] ?? [];
     if (ids.length === 0) return failure(SOURCE, ctx, "no METAR stations configured for this city");
-    const r = await httpGet(ctx, metarUrl(ids), { "User-Agent": "weatherwarden/0.1 (non-commercial; weatherwarden.vercel.app)" });
+    const r = await httpGet(ctx, metarUrl(ids), { "User-Agent": "weatherwarden/0.1 (non-commercial; weather-warden.vercel.app)" });
     if (!r.ok) return failure(SOURCE, ctx, r.error, { requestUrls: [r.url] });
     const j = parseJson(r.text);
     if (!j.ok) return failure(SOURCE, ctx, "invalid JSON", { requestUrls: [r.url] });

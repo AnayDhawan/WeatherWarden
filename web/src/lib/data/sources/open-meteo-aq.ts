@@ -34,7 +34,7 @@ export const openMeteoAq: SourceAdapter = {
   meta: getSource(SOURCE),
   async fetch(city: CityQuery, ctx: FetchContext): Promise<AdapterResult> {
     const url = aqUrl(city);
-    const r = await httpGet(ctx, url, { "User-Agent": "weatherwarden/0.1 (non-commercial; weatherwarden.vercel.app)" });
+    const r = await httpGet(ctx, url, { "User-Agent": "weatherwarden/0.1 (non-commercial; weather-warden.vercel.app)" });
     if (!r.ok) return failure(SOURCE, ctx, r.error, { requestUrls: [r.url] });
     const j = parseJson(r.text);
     if (!j.ok || typeof j.value !== "object" || j.value === null) return failure(SOURCE, ctx, "unexpected body", { requestUrls: [r.url] });

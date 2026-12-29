@@ -4,5 +4,5 @@ contact_links:
     url: https://github.com/AnayDhawan/WeatherWarden/security/advisories/new
     about: Private report for security problems. Do not open a public issue.
   - name: Questions and docs
-    url: https://weatherwarden.vercel.app/docs/faq
+    url: https://weather-warden.vercel.app/docs/faq
     about: Read the FAQ and docs before asking a question.

@@ -1,11 +1,11 @@
 # Deploying to Vercel
 
-The site is `web/`, deployed as a Vercel project named `weatherwarden` at `weatherwarden.vercel.app`. A person with access to the GitHub repository and a Vercel account does the steps in "Create the project" once; nothing here needs a token in the repository.
+The site is `web/`, deployed as a Vercel project named `weather-warden` at `weather-warden.vercel.app`. A person with access to the GitHub repository and a Vercel account does the steps in "Create the project" once; nothing here needs a token in the repository.
 
 ## Create the project
 
 1. Vercel, Add New, Project, import the GitHub repository.
-2. Project name `weatherwarden` (this gives `weatherwarden.vercel.app`).
+2. Project name `weather-warden` (this gives `weather-warden.vercel.app`).
 3. Root Directory `web`. Framework Preset Next.js (`web/vercel.json` sets it). Build and install commands stay at their defaults (`npm ci`, `next build`).
 4. Node.js Version 24.x (Project Settings, General). `.nvmrc` is not read by Vercel.
 5. Leave "Include source files outside of the Root Directory" off: `web/` reads nothing outside itself.
@@ -38,8 +38,8 @@ Vercel Web Analytics only. Turn it on in Project Settings, Analytics. The code l
 ## After a deploy
 
 ```bash
-curl -s https://weatherwarden.vercel.app/api/v1/cities | head -c 200
-curl -sI https://weatherwarden.vercel.app/api/v1/city/singapore | grep -i -E "^(HTTP|cache-control|access-control-allow-origin|ratelimit-policy)"
+curl -s https://weather-warden.vercel.app/api/v1/cities | head -c 200
+curl -sI https://weather-warden.vercel.app/api/v1/city/singapore | grep -i -E "^(HTTP|cache-control|access-control-allow-origin|ratelimit-policy)"
 ```
 
 `ratelimit-policy` shows only when both Upstash variables are set. Pages still show the recorded sample until the switch in `web/src/lib/ww/snapshots.ts`; the API is live.

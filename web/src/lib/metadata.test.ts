@@ -83,7 +83,7 @@ describe("SITE_URL", () => {
   });
 
   it("is one constant with no trailing slash, so paths never double it", () => {
-    expect(SITE_URL).toBe("https://weatherwarden.vercel.app");
+    expect(SITE_URL).toBe("https://weather-warden.vercel.app");
     expect(SITE_URL.endsWith("/")).toBe(false);
   });
 

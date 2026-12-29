@@ -41,7 +41,7 @@ export const defraUkAir: SourceAdapter = {
   meta: getSource(SOURCE),
   async fetch(city: CityQuery, ctx: FetchContext): Promise<AdapterResult> {
     if (!DEFRA_CITIES.includes(city.slug)) return failure(SOURCE, ctx, "city not covered by UK-AIR");
-    const headers = { "User-Agent": "weatherwarden/0.1 (non-commercial; weatherwarden.vercel.app)" };
+    const headers = { "User-Agent": "weatherwarden/0.1 (non-commercial; weather-warden.vercel.app)" };
     const urls: string[] = [];
     const notes: string[] = [];
     const chosen = new Map<string, { variable: Variable; label: string; lat: number; lon: number }>();

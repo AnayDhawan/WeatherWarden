@@ -65,7 +65,7 @@ the failure this dataset is built to avoid. So each response includes a
 
 | Variable | Default |
 |---|---|
-| `WEATHERWARDEN_BASE_URL` | `https://weatherwarden.vercel.app` |
+| `WEATHERWARDEN_BASE_URL` | `https://weather-warden.vercel.app` |
 
 Point it at a local instance if you are running one.
 

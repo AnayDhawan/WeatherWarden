@@ -22,11 +22,11 @@ describe("wardShareText", () => {
 
 describe("whatsappHref", () => {
   it("puts the encoded text and page URL in the wa.me text parameter", () => {
-    const href = whatsappHref("Ward F/N & more", "https://weatherwarden.vercel.app/ward/F-N");
+    const href = whatsappHref("Ward F/N & more", "https://weather-warden.vercel.app/ward/F-N");
     expect(href.startsWith("https://wa.me/?text=")).toBe(true);
     expect(href).not.toContain(" ");
     expect(decodeURIComponent(href.slice("https://wa.me/?text=".length))).toBe(
-      "Ward F/N & more https://weatherwarden.vercel.app/ward/F-N"
+      "Ward F/N & more https://weather-warden.vercel.app/ward/F-N"
     );
   });
 });

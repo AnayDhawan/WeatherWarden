@@ -11,6 +11,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright-core";
+import { revealAll } from "./lib.mjs";
 
 const BASE = process.env.BASE_URL ?? "http://localhost:3000";
 const ROUTES = (process.env.ROUTES ?? "/design").split(",");
@@ -49,6 +50,7 @@ async function checkPage(browser, route, theme, width) {
   });
   await page.goto(BASE + route, { waitUntil: "networkidle" });
   await page.waitForTimeout(1500);
+  await revealAll(page);
 
   const theme_ok = await page.evaluate(() => document.querySelector("[data-testid=ww-shell]").getAttribute("data-theme"));
   if (theme_ok !== theme) fail(`${label}: theme is ${theme_ok}`);
@@ -124,6 +126,57 @@ async function checkShellKeyboard(browser) {
   if (!/solid 3px/.test(ring)) fail(`keyboard: focus ring is "${ring}"`);
   console.log(`ok   keyboard: skip link, theme ${before} -> ${after}, label "${name}"`);
   await context.close();
+}
+
+/** The page chrome on an inner page: an art strip behind the header (clear at the top, solid after a scroll) and a footer with a description and a theme box. */
+async function checkInnerChrome(browser) {
+  for (const theme of THEMES) {
+    for (const width of WIDTHS) {
+      const label = `chrome ${theme} ${width}`;
+      const context = await browser.newContext({ viewport: { width, height: 900 }, colorScheme: "dark" });
+      await context.addInitScript((t) => {
+        try {
+          localStorage.setItem("ww-theme", t);
+        } catch {}
+      }, theme);
+      const page = await context.newPage();
+      await page.goto(BASE + "/about", { waitUntil: "networkidle" });
+      await page.waitForTimeout(600);
+      const read = () =>
+        page.evaluate(() => {
+          const hd = document.querySelector("[data-testid=ww-header]");
+          const strip = document.querySelector("[data-testid=page-strip]");
+          const sb = strip ? strip.getBoundingClientRect() : null;
+          return { mode: hd.dataset.strip, strip: Boolean(strip), stripH: sb ? Math.round(sb.height) : 0, bg: getComputedStyle(hd).backgroundColor };
+        });
+      const top = await read();
+      if (!top.strip || top.mode !== "top" || top.stripH < 100) fail(`${label}: strip ${top.strip}, header mode ${top.mode}, strip height ${top.stripH}`);
+      if (top.bg !== "rgba(0, 0, 0, 0)") fail(`${label}: header over the strip is not clear (${top.bg})`);
+      await page.evaluate(() => window.scrollTo({ top: 400, behavior: "instant" }));
+      await page.waitForTimeout(400);
+      const scrolled = await read();
+      if (scrolled.mode !== "solid" || scrolled.bg === "rgba(0, 0, 0, 0)") fail(`${label}: after a scroll the header is ${scrolled.mode} (${scrolled.bg}), want solid`);
+      await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" }));
+      await page.waitForTimeout(300);
+      const foot = await page.evaluate(() => {
+        const about = document.querySelector("[data-testid=footer-about]");
+        const box = document.querySelector("[data-testid=footer-themebox]");
+        const logo = document.querySelector(".ww-footer__brand");
+        const bs = box ? getComputedStyle(box) : null;
+        const lb = logo ? logo.getBoundingClientRect() : null;
+        const ab = about ? about.getBoundingClientRect() : null;
+        return {
+          about: about ? about.textContent.length : 0,
+          belowLogo: Boolean(lb && ab && ab.top >= lb.top),
+          box: Boolean(box), border: bs ? bs.borderTopWidth : null, controls: box ? box.querySelectorAll("input[type=radio]").length : 0,
+        };
+      });
+      if (foot.about < 60 || !foot.belowLogo) fail(`${label}: footer description ${foot.about} chars, under the logo ${foot.belowLogo}`);
+      if (!foot.box || foot.border !== "1px" || foot.controls !== 3) fail(`${label}: theme box ${foot.box}, border ${foot.border}, ${foot.controls} options`);
+      console.log(`ok   ${label}: strip ${top.stripH}px, header clear then solid, footer description ${foot.about} chars, theme box with ${foot.controls} options`);
+      await context.close();
+    }
+  }
 }
 
 async function checkReducedMotion(browser) {
@@ -371,8 +424,17 @@ async function checkSite(browser) {
           stairs: cards.every((c, i) => i === 0 || (c.left > cards[i - 1].left && c.top < cards[i - 1].top)),
           more: more ? more.getAttribute("href") : null,
           facts: document.querySelectorAll("[data-testid=home-facts] li").length,
-          tiles: document.querySelectorAll(".ww-feat__tile").length,
+          featCards: document.querySelectorAll("[data-testid=home-features] .ww-fcard").length,
+          honestRows: document.querySelectorAll("[data-testid=home-honest] .ww-hairrow").length,
+          wheel: document.querySelectorAll("[data-testid=state-wheel] [data-testid=state-badge]").length,
+          beyond: document.querySelectorAll("[data-testid=home-beyond] .ww-fcard").length,
+          plates: [...document.querySelectorAll("[data-testid=home-roadmap] .ww-plate")].map((p) => p.dataset.status).join(","),
+          statuses: document.querySelectorAll("[data-testid=feature-status]").length,
+          openRows: document.querySelectorAll("[data-testid=home-open] a").length,
           faq: document.querySelectorAll("[data-testid=home-faq] .ww-faq__q").length,
+          scrollMode: document.documentElement.dataset.wwScroll,
+          gutter: innerWidth - document.documentElement.clientWidth,
+          thumb: (() => { const t = document.querySelector("[data-testid=scroll-thumb]"); return t && !t.hidden ? Math.round(t.getBoundingClientRect().height) : 0; })(),
           overflow: document.documentElement.scrollWidth > document.documentElement.clientWidth,
         };
       });
@@ -382,10 +444,13 @@ async function checkSite(browser) {
       if (width >= 900 && !r.stairs) fail(`${label}: the city stack is not a staircase`);
       if (width < 600 && r.cols !== 2) fail(`${label}: the phone stack has ${r.cols} columns, want 2`);
       if (r.more !== "/cities") fail(`${label}: view more points to ${r.more}`);
-      if (r.facts !== 4 || r.tiles !== 4 || r.faq < 5) fail(`${label}: facts ${r.facts}, feature tiles ${r.tiles}, faq rows ${r.faq}`);
+      if (r.facts !== 4 || r.featCards !== 3 || r.honestRows !== 3 || r.wheel !== 7 || r.beyond !== 3 || r.plates !== "live,build,planned" || r.openRows !== 4 || r.faq < 5) fail(`${label}: facts ${r.facts}, feature cards ${r.featCards}, honest rows ${r.honestRows}, wheel ${r.wheel}, beyond ${r.beyond}, plates ${r.plates}, open rows ${r.openRows}, faq rows ${r.faq}`);
+      if (r.statuses !== 9) fail(`${label}: ${r.statuses} feature status marks, want 9 (3 features, 3 beyond, 3 plates)`);
+      // the page scrollbar floats over the page: no native gutter, a thumb drawn instead (not on a touch device)
+      if (r.scrollMode !== "custom" || r.gutter !== 0 || r.thumb < 48) fail(`${label}: scrollbar mode ${r.scrollMode}, gutter ${r.gutter}px, thumb ${r.thumb}px`);
       if (r.overflow) fail(`${label}: horizontal overflow`);
       await page.screenshot({ path: path.join(SHOTS, `site-${theme}-${width}.png`) });
-      console.log(`ok   ${label}: no nav boundary, scrollbar ${r.bar}px, stack of ${r.cards} (${r.cols} columns), ${r.facts} facts, ${r.tiles} tiles, ${r.faq} faq rows`);
+      console.log(`ok   ${label}: no nav boundary, gutter ${r.gutter}px, thumb ${r.thumb}px, stack of ${r.cards} (${r.cols} columns), ${r.facts} facts, ${r.beyond + 3} cards, plates ${r.plates}, ${r.statuses} status marks, ${r.faq} faq rows`);
       await context.close();
     }
   }
@@ -410,6 +475,7 @@ try {
   await checkShellKeyboard(browser);
   if (ROUTES.includes("/")) await checkChrome(browser);
   if (ROUTES.includes("/")) await checkSite(browser);
+  if (ROUTES.includes("/about")) await checkInnerChrome(browser);
   await checkReducedMotion(browser);
   for (const route of ROUTES) if (DRAWN.test(route)) await checkDrawnScene(browser, route);
   for (const route of ROUTES) if (DRAWN.test(route)) await checkDrawnCrop(browser, route);

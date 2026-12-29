@@ -4,7 +4,7 @@ import HeroScenery from "./_ww/kit/HeroScenery";
 import PrepaintScript from "./_ww/kit/PrepaintScript";
 import HomeFaq from "./_ww/home/HomeFaq";
 import HomeNow from "./_ww/home/HomeNow";
-import { HomeCities, HomeFacts, HomeFeatures } from "./_ww/home/HomeSections";
+import { HomeBeyond, HomeCities, HomeFeatures, HomeHonest, HomeOpen, HomeRoadmap } from "./_ww/home/HomeSections";
 import { TAGLINE } from "@/lib/ww/site";
 
 export const metadata = {
@@ -32,10 +32,14 @@ export default async function HomePage() {
 
       <HomeNow />
 
-      {/* under the hero: four counts, five cities as a stack of pictures, four features, a FAQ. No call to action, no logo wall. */}
-      <HomeFacts />
+      {/* under the hero, in Zephium's lander order: five cities as a stack of pictures, the features (a scene and a source for every city,
+          honest states, beyond the website, the roadmap with four figures), link rows, a FAQ. No call to action, no logo wall. */}
       <HomeCities />
       <HomeFeatures />
+      <HomeHonest />
+      <HomeBeyond />
+      <HomeRoadmap />
+      <HomeOpen />
       <HomeFaq />
     </>
   );

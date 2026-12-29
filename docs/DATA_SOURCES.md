@@ -187,3 +187,13 @@ Each `[VERIFY]` from BUILD_PLAN is resolved here against the official source, wi
 
 - 2026-11-26 | AQ health text (P3-08) | CPCB per-band impact wording quoted unchanged from the sources above. US, EAQI, DAQI, PSI: link only, no text written (`web/src/lib/aqi/health.ts`). | see health.ts
 - 2026-11-28 | Roster change: Brisbane out, Rio de Janeiro and McMurdo Station in (owner) | lat/lon/elevation from Open-Meteo geocoding (GeoNames): Rio de Janeiro -22.90642,-43.18223 (12 m, America/Sao_Paulo); McMurdo Station -77.84114,166.75272 (10 m, Antarctica/McMurdo, country code AQ). `elevation_dem_m` not stored: the Open-Meteo elevation API could not be reached (robots/proxy). METAR via aviationweather.gov, live 2026-11-28: SBGL, SBRJ (Rio), NZCM (McMurdo/Williams Field). NZWD last reported 2026-11-27 (special report only), NZIR returned nothing. The 2026-11-26 Brisbane row above is history: Brisbane is no longer a city. | https://open-meteo.com/en/docs/geocoding-api , https://aviationweather.gov/data/api/
+
+## National sources: Australia, Sweden, India (W2-22, 2026-12-29)
+
+| Country | Source | Result |
+|---|---|---|
+| Sweden | SMHI open data, station observations | **Used.** CC BY 4.0, "Source: SMHI" and a note that the data is modified. Terms (Swedish): https://www.smhi.se/data/om-smhis-data/villkor-for-anvandning |
+| Australia | Bureau of Meteorology | **Not used.** The terms pages refuse automated reading (HTTP 403, 2026-12-29). The reading of 2026-11-25 stands: default terms limit supplying material to others, and real-time products are a paid service. Sydney and Melbourne keep Open-Meteo and METAR. A person still has to read https://www.bom.gov.au/copyright in a browser to confirm, or ask BoM. |
+| India | CPCB via data.gov.in (air quality) | **Used**, needs `DATA_GOV_IN_API_KEY`. GODL-India. |
+| India | IMD (temperature) | **No usable IMD source.** https://api.imd.gov.in is an account-based gateway whose documentation and registration links answered 404, and no reuse terms were found (2026-12-29). Indian cities use METAR and Open-Meteo. |
+

@@ -1,0 +1,7 @@
+{
+  "url": "https://opendata-download-metobs.smhi.se/api/version/1.0/parameter/1/station/97200/period/latest-hour/data.json",
+  "fetchedAt": "2026-12-29T14:10:36.230Z",
+  "kind": "recorded",
+  "status": 200,
+  "contentType": "application/json;charset=UTF-8"
+}

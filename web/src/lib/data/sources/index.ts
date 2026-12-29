@@ -8,9 +8,10 @@ import { dwdPoi } from "./dwd-poi";
 import { nea } from "./nea-data-gov-sg";
 import { nwsObs } from "./nws-obs";
 import { openaq, MAX_LOCATIONS } from "./openaq";
+import { smhiMetobs, SMHI_REQUESTS_PER_STATION } from "./smhi-metobs";
 import { openMeteoAq } from "./open-meteo-aq";
 import { estimateCost, OM_MODELS, openMeteoForecast } from "./open-meteo-forecast";
-import { DWD_STATIONS, NWS_STATIONS } from "./stations";
+import { DWD_STATIONS, NWS_STATIONS, SMHI_STATIONS } from "./stations";
 
 export type AdapterEntry = { adapter: SourceAdapter; cost: (slug: string) => number };
 
@@ -26,4 +27,5 @@ export const ADAPTERS: Readonly<Record<string, AdapterEntry>> = {
   openaq: { adapter: openaq, cost: () => 1 + MAX_LOCATIONS },
   "cpcb-data-gov-in": { adapter: cpcb, cost: () => 1 },
   "defra-uk-air": { adapter: defraUkAir, cost: () => 5 },
+  "smhi-metobs": { adapter: smhiMetobs, cost: (slug) => (SMHI_STATIONS[slug]?.length ?? 1) * SMHI_REQUESTS_PER_STATION },
 };

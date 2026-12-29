@@ -34,6 +34,7 @@ function query(table: string) {
 }
 
 let user: { id: string } = { id: "u1" };
+vi.mock("next/server", () => ({ after: (task: () => unknown) => void task() }));
 vi.mock("next/headers", () => ({ cookies: async () => ({ getAll: () => [], set: () => {}, delete: () => {} }) }));
 vi.mock("@supabase/ssr", () => ({ createServerClient: () => ({ auth: { getUser: async () => ({ data: { user } }) }, from: query }) }));
 vi.mock("@supabase/supabase-js", () => ({ createClient: () => ({ from: query }) }));
@@ -57,7 +58,7 @@ import { DELETE } from "./[id]/route";
 import { GET, POST } from "./route";
 
 const account = (method = "GET", body?: object) => new Request("http://site/api/account/keys", { method, body: body ? JSON.stringify(body) : undefined });
-const call = (key: string) => cities(new Request("http://site/api/v1/cities", { headers: { authorization: `Bearer ${key}` } }));
+const call = (key: string, from = "203.0.113.1") => cities(new Request("http://site/api/v1/cities", { headers: { authorization: `Bearer ${key}`, "x-forwarded-for": from } }));
 
 beforeAll(() => {
   for (const n of ["NEXT_PUBLIC_SUPABASE_URL", "NEXT_PUBLIC_SUPABASE_ANON_KEY", "SUPABASE_SERVICE_ROLE_KEY", "UPSTASH_REDIS_REST_URL", "UPSTASH_REDIS_REST_TOKEN"]) vi.stubEnv(n, "x");
@@ -89,6 +90,21 @@ describe("API keys", () => {
 
     expect((await DELETE(account("DELETE"), { params: Promise.resolve({ id: record.id }) })).status).toBe(200);
     expect((await call(key)).status).toBe(401);
+  });
+
+  it("note the last use at most every five minutes, and stop with the developer role", async () => {
+    const { key, record } = (await (await POST(account("POST", { name: "later" }))).json()) as { key: string; record: { id: string } };
+    const row = tables.api_keys.find((r) => r.id === record.id)!;
+    const recent = new Date().toISOString();
+    row.last_used_at = recent;
+    await call(key);
+    expect(row.last_used_at).toBe(recent);
+    row.last_used_at = "2000-01-01T00:00:00.000Z";
+    await call(key);
+    await vi.waitFor(() => expect(row.last_used_at).not.toBe("2000-01-01T00:00:00.000Z"));
+    tables.entitlements[0].role = "user";
+    expect((await call(key, "203.0.113.2")).status).toBe(401);
+    tables.entitlements[0].role = "developer";
   });
 
   it("answer 401 for a key that does not exist", async () => {

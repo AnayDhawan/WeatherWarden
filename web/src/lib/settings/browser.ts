@@ -17,7 +17,7 @@ export function browserSettings(): SettingsStore {
     }
     store = createSettingsStore(storage);
     const local = store;
-    if (document.cookie.includes("ww-signed-in=1")) void import("./sync").then((m) => m.syncSettings(local));
+    if (/(^|; )ww-signed-in=1(;|$)/.test(document.cookie)) void import("./sync").then((m) => m.syncSettings(local));
   }
   return store;
 }

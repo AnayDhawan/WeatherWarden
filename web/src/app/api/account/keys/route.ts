@@ -26,6 +26,13 @@ export function POST(req: Request) {
     if (active.data.length >= MAX_ACTIVE) return answer({ error: "too-many-keys", max: MAX_ACTIVE }, 409);
     const { key, hash, prefix } = makeKey();
     const { data, error } = await admin.from("api_keys").insert({ user_id: user.id, name, key_hash: hash, key_prefix: prefix }).select(COLUMNS).single();
-    return error ? answer({ error: "store-failed" }, 502) : answer({ key, record: data }, 201);
+    if (error) return answer({ error: "store-failed" }, 502);
+    // Requests made at the same moment can all pass the count above, so count again and take this one back.
+    const now = await admin.from("api_keys").select("id").eq("user_id", user.id).is("revoked_at", null);
+    if (now.error || now.data.length > MAX_ACTIVE) {
+      await admin.from("api_keys").delete().eq("id", data.id);
+      return answer({ error: "too-many-keys", max: MAX_ACTIVE }, 409);
+    }
+    return answer({ key, record: data }, 201);
   });
 }

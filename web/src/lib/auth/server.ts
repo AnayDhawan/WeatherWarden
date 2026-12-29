@@ -1,4 +1,5 @@
 // Supabase on the server. The browser never talks to Supabase itself: it calls our routes, and the session lives in cookies.
+import "server-only";
 import { createServerClient } from "@supabase/ssr";
 import { createClient, type SupabaseClient, type User } from "@supabase/supabase-js";
 import { cookies } from "next/headers";
@@ -29,7 +30,7 @@ export function adminClient(): SupabaseClient {
 
 export async function markSignedIn(signedIn: boolean): Promise<void> {
   const jar = await cookies();
-  if (signedIn) jar.set(SIGNED_IN_COOKIE, "1", { path: "/", sameSite: "lax", maxAge: 60 * 60 * 24 * 365 });
+  if (signedIn) jar.set(SIGNED_IN_COOKIE, "1", { path: "/", sameSite: "lax", secure: process.env.NODE_ENV === "production", maxAge: 60 * 60 * 24 * 365 });
   else jar.delete(SIGNED_IN_COOKIE);
 }
 

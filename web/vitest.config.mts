@@ -9,6 +9,8 @@ export default defineConfig({
     // not read on its own.
     alias: {
       "@": fileURLToPath(new URL("./src", import.meta.url)),
+      // Next resolves this one itself; outside Next it is the empty module.
+      "server-only": fileURLToPath(new URL("./node_modules/next/dist/compiled/server-only/empty.js", import.meta.url)),
     },
   },
   test: {

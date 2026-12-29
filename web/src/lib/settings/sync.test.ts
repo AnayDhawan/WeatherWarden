@@ -1,6 +1,6 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { createSettingsStore } from "./store";
-import { syncSettings } from "./sync";
+import { SAVE_AFTER_MS, syncSettings } from "./sync";
 
 function server(settings: object | null, status = 200) {
   const puts: string[] = [];
@@ -18,7 +18,12 @@ describe("settings sync", () => {
     await syncSettings(store, s.send);
     expect(store.get().units).toBe("imperial");
     expect(s.puts).toEqual([]);
+    vi.useFakeTimers();
+    store.set({ units: "imperial" });
     store.set({ units: "metric" });
+    vi.advanceTimersByTime(SAVE_AFTER_MS);
+    vi.useRealTimers();
+    expect(s.puts).toHaveLength(1);
     expect(s.puts[0]).toContain('"metric"');
   });
 

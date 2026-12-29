@@ -20,7 +20,8 @@ curl -H "Authorization: Bearer $WW_API_KEY" https://weather-warden.vercel.app/ap
 ```
 
 - A key looks like `ww_live_` and 43 characters. It is shown once, when it is made; the database holds only its SHA-256 hash.
-- An unknown or revoked key answers 401 `{"error":"bad-api-key"}`.
+- An unknown or revoked key, or one whose owner is no longer a developer, answers 401 `{"error":"bad-api-key"}`.
+- Sign-in mails (`POST /auth/email`) are limited to 3 a minute per address.
 - Keyed answers are `Cache-Control: private, no-store`.
 - Keep keys on a server. Never put one in a web page or an app you ship.
 

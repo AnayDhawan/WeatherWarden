@@ -35,7 +35,6 @@ brand/press-kit/press-kit.md:Do not call it UCIP
 
 # Folders copied from UCIP as is (step 1 of the follow-up pass). Allowed by path, any old-brand string.
 data/*:ucip|urbanwarden|urban warden|urban-warden|urban climate intelligence|on watch|pixel leaf
-clients/*:ucip|urbanwarden|urban warden|urban-warden|urban climate intelligence|on watch|pixel leaf
 config/ucip-legacy/*:ucip|urbanwarden|urban warden|urban-warden|urban climate intelligence|on watch|pixel leaf
 .github/*:ucip|urbanwarden|urban warden|urban-warden|urban climate intelligence|on watch|pixel leaf
 

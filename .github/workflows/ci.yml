@@ -53,6 +53,21 @@ jobs:
       - run: npm run build
       - run: npm test
 
+  clients:
+    name: client libraries
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+      - run: npm ci && npm run build && npm test && npm pack --dry-run
+        working-directory: clients/typescript
+      # Dry run: builds the Python package, uploads nothing.
+      - run: PYTHONPATH=src python3 -m unittest discover tests && pipx run build
+        working-directory: clients/python
+
   secrets:
     name: secret scan
     runs-on: ubuntu-latest

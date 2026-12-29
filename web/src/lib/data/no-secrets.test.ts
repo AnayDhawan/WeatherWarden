@@ -14,6 +14,7 @@ const SERVER_ONLY = [
   "src/lib/data/registry",
   "src/lib/data/snapshot/server",
   "src/lib/data/snapshot/store",
+  "src/lib/auth/server",
   "src/lib/data/snapshot/service",
   "src/lib/data/snapshot/build",
   "src/lib/data/cityQuery",
@@ -21,7 +22,7 @@ const SERVER_ONLY = [
 ];
 const ENV_NAMES = [...new Set(SOURCES.flatMap((s) => s.envVars))];
 // Server secrets that are not source keys; checked in the build output only.
-const SERVER_SECRETS = ["UPSTASH_REDIS_REST_TOKEN", "CRON_SECRET"];
+const SERVER_SECRETS = ["UPSTASH_REDIS_REST_TOKEN", "CRON_SECRET", "SUPABASE_SERVICE_ROLE_KEY"];
 
 function walk(dir: string): string[] {
   return fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => {

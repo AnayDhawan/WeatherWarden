@@ -13,7 +13,7 @@ The site is `web/`, deployed as a Vercel project named `weather-warden` at `weat
 
 ## Environment variables
 
-Names only; the list is `web/.env.example` and `src/lib/data/envExample.test.ts` keeps it in step with the source registry. Set each in Production and Preview. All are server side: none starts with `NEXT_PUBLIC_`, so none reaches the browser.
+Names only; the list is `web/.env.example` and `src/lib/data/envExample.test.ts` keeps it in step with the source registry. Set each in Production and Preview. All are used on the server only. The two `NEXT_PUBLIC_SUPABASE_` names are public by design, but no client code reads them.
 
 | Name | Needed for | If missing |
 |---|---|---|
@@ -24,6 +24,9 @@ Names only; the list is `web/.env.example` and `src/lib/data/envExample.test.ts`
 | `DATA_GOV_SG_API_KEY` | Higher limits for Singapore NEA | NEA runs at the keyless limit |
 | `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | API rate limit (both, or neither) | no rate limit |
 | `CRON_SECRET` | the hourly snapshot job (also a GitHub Actions secret) | the job answers 401 |
+| `NEXT_PUBLIC_SUPABASE_URL` | accounts. Supabase, Project Settings, API, Project URL | accounts answer 503 |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | accounts. Same page, anon public key | accounts answer 503 |
+| `SUPABASE_SERVICE_ROLE_KEY` | account delete and API keys. Same page, service_role key. Server only | accounts answer 503 |
 | `MET_OFFICE_API_KEY` | planned, unused | none |
 
 A skipped source is listed as skipped in every snapshot's provenance; it is never counted as a failure. Never paste a key into an issue, a pull request or chat.

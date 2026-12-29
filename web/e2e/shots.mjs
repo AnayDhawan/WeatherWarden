@@ -19,7 +19,7 @@ const SHOTS = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "
 const AXE = fs.readFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "node_modules", "axe-core", "axe.min.js"), "utf-8");
 const WIDTHS = [1280, 390];
 // every city with a drawn scene
-const DRAWN = /^\/(new-york-city|mumbai|singapore|berlin|delhi-ncr|london|paris|sydney|melbourne|san-francisco|dubai|nairobi|stockholm|bengaluru|rio-de-janeiro|mcmurdo-antarctica)$/;
+const DRAWN = /^\/(new-york-city|mumbai|singapore|berlin|delhi|london|paris|sydney|melbourne|san-francisco|dubai|nairobi|stockholm|bengaluru|rio-de-janeiro|mcmurdo-antarctica)$/;
 const THEMES = ["night", "day"];
 
 const name = (route) => (route === "/" ? "home" : route.slice(1).replace(/[^A-Za-z0-9]+/g, "-"));
@@ -165,15 +165,38 @@ async function checkInnerChrome(browser) {
         const bs = box ? getComputedStyle(box) : null;
         const lb = logo ? logo.getBoundingClientRect() : null;
         const ab = about ? about.getBoundingClientRect() : null;
+        const pill = document.querySelector("[data-testid=footer-download]");
+        const api = document.querySelector("[data-testid=footer-api]");
+        const mark = document.querySelector("[data-testid=footer-mark]");
+        const ft = document.querySelector("[data-testid=ww-footer]");
         return {
           about: about ? about.textContent.length : 0,
           belowLogo: Boolean(lb && ab && ab.top >= lb.top),
           box: Boolean(box), border: bs ? bs.borderTopWidth : null, controls: box ? box.querySelectorAll("input[type=radio]").length : 0,
+          // the Zephium footer: a headline with two pills, the lit wordmark, three headed link columns, the credits and a base bar
+          headline: document.querySelector(".ww-footer__headline")?.textContent.replace(/\s+/g, " ").trim() ?? "",
+          pills: [pill, api].map((a) => (a ? { href: a.getAttribute("href"), radius: getComputedStyle(a).borderTopLeftRadius, h: Math.round(a.getBoundingClientRect().height) } : null)),
+          heads: [...document.querySelectorAll(".ww-footer__links .ww-footer__head")].map((h) => h.textContent),
+          mark: mark ? Math.round(mark.getBoundingClientRect().height) : 0,
+          credits: document.querySelectorAll("[data-testid=footer-credits] li").length,
+          disclaimer: document.querySelector("[data-testid=footer-disclaimer]")?.textContent.length ?? 0,
+          placeholders: ft.querySelectorAll("[data-testid=placeholder]").length,
+          base: document.querySelectorAll(".ww-footer__base p").length,
+          wide: ft.getBoundingClientRect().width,
+          vw: document.documentElement.clientWidth,
         };
       });
       if (foot.about < 60 || !foot.belowLogo) fail(`${label}: footer description ${foot.about} chars, under the logo ${foot.belowLogo}`);
       if (!foot.box || foot.border !== "1px" || foot.controls !== 3) fail(`${label}: theme box ${foot.box}, border ${foot.border}, ${foot.controls} options`);
-      console.log(`ok   ${label}: strip ${top.stripH}px, header clear then solid, footer description ${foot.about} chars, theme box with ${foot.controls} options`);
+      if (!/^Weather you can check\. Every number, with its source\.$/.test(foot.headline)) fail(`${label}: footer headline is "${foot.headline}"`);
+      if (!foot.pills[0] || !/\/releases$/.test(foot.pills[0].href) || !foot.pills[1] || foot.pills[1].href !== "/docs/api") fail(`${label}: footer pills ${JSON.stringify(foot.pills)}`);
+      else if (foot.pills.some((p) => p.radius !== "999px" || p.h < 44)) fail(`${label}: footer pills are not fully round and 44px or more tall (${JSON.stringify(foot.pills)})`);
+      if (foot.heads.join(",") !== "Product,Resources,Legal") fail(`${label}: footer columns are ${foot.heads.join(",")}`);
+      if (foot.mark < 20) fail(`${label}: the footer wordmark is ${foot.mark}px tall`);
+      if (foot.credits < 3) fail(`${label}: footer credits show ${foot.credits} sources`);
+      if (foot.disclaimer < 60 || foot.placeholders !== 0) fail(`${label}: footer disclaimer ${foot.disclaimer} chars, ${foot.placeholders} placeholder lines`);
+      if (foot.base !== 2 || Math.abs(foot.wide - foot.vw) > 2) fail(`${label}: footer base bar has ${foot.base} lines, footer ${foot.wide}px wide of ${foot.vw}px`);
+      console.log(`ok   ${label}: strip ${top.stripH}px, header clear then solid, footer description ${foot.about} chars, theme box with ${foot.controls} options, call to action, lit wordmark ${foot.mark}px, ${foot.heads.length} link columns, ${foot.credits} credits`);
       await context.close();
     }
   }
@@ -434,7 +457,10 @@ async function checkSite(browser) {
           faq: document.querySelectorAll("[data-testid=home-faq] .ww-faq__q").length,
           scrollMode: document.documentElement.dataset.wwScroll,
           gutter: innerWidth - document.documentElement.clientWidth,
-          thumb: (() => { const t = document.querySelector("[data-testid=scroll-thumb]"); return t && !t.hidden ? Math.round(t.getBoundingClientRect().height) : 0; })(),
+          thumb: (() => { const k = document.querySelector("[data-testid=scroll-track]"); const t = document.querySelector("[data-testid=scroll-thumb]"); return t && k && !k.hidden ? Math.round(t.getBoundingClientRect().height) : 0; })(),
+          // the bar floats under the header, never over the nav: its top is at or below the header's bottom edge
+          thumbTop: (() => { const t = document.querySelector("[data-testid=scroll-thumb]"); return t ? Math.round(t.getBoundingClientRect().top) : null; })(),
+          headerBottom: Math.round(hd.getBoundingClientRect().bottom),
           overflow: document.documentElement.scrollWidth > document.documentElement.clientWidth,
         };
       });
@@ -448,9 +474,10 @@ async function checkSite(browser) {
       if (r.statuses !== 9) fail(`${label}: ${r.statuses} feature status marks, want 9 (3 features, 3 beyond, 3 plates)`);
       // the page scrollbar floats over the page: no native gutter, a thumb drawn instead (not on a touch device)
       if (r.scrollMode !== "custom" || r.gutter !== 0 || r.thumb < 48) fail(`${label}: scrollbar mode ${r.scrollMode}, gutter ${r.gutter}px, thumb ${r.thumb}px`);
+      if (r.thumbTop === null || r.thumbTop < r.headerBottom - 1) fail(`${label}: the scroll thumb starts at ${r.thumbTop}px, over the header (its bottom edge is ${r.headerBottom}px)`);
       if (r.overflow) fail(`${label}: horizontal overflow`);
       await page.screenshot({ path: path.join(SHOTS, `site-${theme}-${width}.png`) });
-      console.log(`ok   ${label}: no nav boundary, gutter ${r.gutter}px, thumb ${r.thumb}px, stack of ${r.cards} (${r.cols} columns), ${r.facts} facts, ${r.beyond + 3} cards, plates ${r.plates}, ${r.statuses} status marks, ${r.faq} faq rows`);
+      console.log(`ok   ${label}: no nav boundary, gutter ${r.gutter}px, thumb ${r.thumb}px from ${r.thumbTop}px (header ends at ${r.headerBottom}px), stack of ${r.cards} (${r.cols} columns), ${r.facts} facts, ${r.beyond + 3} cards, plates ${r.plates}, ${r.statuses} status marks, ${r.faq} faq rows`);
       await context.close();
     }
   }

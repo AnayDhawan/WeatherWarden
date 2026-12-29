@@ -4,15 +4,13 @@ import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useEffect, useSyncExternalStore, type ReactNode } from "react";
-import { FOOTER_GROUPS, navGroups } from "@/lib/routes";
-import { ABOUT, REPO_URL, TAGLINE } from "@/lib/ww/site";
+import { navGroups } from "@/lib/routes";
 import { THEME_PREPAINT, useTheme } from "@/lib/ww/theme";
-import CopySlot from "./kit/CopySlot";
 import DitherEdge from "./kit/DitherEdge";
 import HeroScenery from "./kit/HeroScenery";
 import NavMenu from "./NavMenu";
 import ScrollThumb from "./ScrollThumb";
-import ThemeControl from "./ThemeControl";
+import SiteFooter from "./footer/SiteFooter";
 import "./ww.css";
 import "./kit/kit.css";
 
@@ -29,8 +27,8 @@ const getScrolled = () => window.scrollY > 0;
 const getScrolledServer = () => false;
 
 /**
- * The frame every route shares: skip link, a sticky header with the wordmark and the nav menus, main, and a footer with the logo, the
- * theme control, three columns of links and the data credits. The theme is system (the device decides), day or dark; the footer is always charcoal.
+ * The frame every route shares: skip link, a sticky header with the wordmark and the nav menus, main, and the footer (SiteFooter: a call to action,
+ * the lit wordmark, the logo and theme control, three columns of links, the data credits). The theme is system (the device decides), day or dark; the footer is always charcoal.
  * On the home page the header stays hidden at the top (the hero carries the logo) and shows solid once the visitor starts scrolling;
  * tabbing into it brings it into view too.
  */
@@ -85,52 +83,7 @@ export default function WwShell({ children, credits, cities = [] }: { children: 
           {children}
         </main>
       </div>
-      <footer className="ww-footer" data-theme="night" data-testid="ww-footer">
-        <div className="ww-footer__inner">
-          <div className="ww-footer__brand">
-            <Image className="ww-footer__logo" src="/brand/logo/wordmark-on-dark.svg" alt="WeatherWarden" width={1526} height={200} unoptimized />
-            <p className="ww-tagline" data-testid="footer-tagline">
-              {TAGLINE}
-            </p>
-            <p className="ww-footer__about" data-testid="footer-about">
-              {ABOUT}
-            </p>
-          </div>
-          <div className="ww-footer__side">
-            <nav className="ww-footer__links" aria-label="Footer">
-              {FOOTER_GROUPS.map((group) => (
-                <div className="ww-footer__col" key={group.label}>
-                  <p className="ww-footer__head">{group.label}</p>
-                  <ul>
-                    {group.links.map((l) => (
-                      <li key={l.href}>
-                        {l.external ? (
-                          <a href={l.href} target="_blank" rel="noopener noreferrer">
-                            {l.label}
-                          </a>
-                        ) : (
-                          <Link href={l.href}>{l.label}</Link>
-                        )}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
-            </nav>
-            <div className="ww-footer__themebox" data-testid="footer-themebox">
-              <p className="ww-footer__head">theme</p>
-              <ThemeControl />
-            </div>
-          </div>
-          <div className="ww-footer__bottom">
-            <CopySlot id="footer.disclaimer" className="ww-footer__disclaimer" />
-            {credits}
-            <p className="ww-footer__legal">
-              © WeatherWarden. Code under the <a href={`${REPO_URL}/blob/main/LICENSE`} target="_blank" rel="noopener noreferrer">Apache License 2.0</a>.
-            </p>
-          </div>
-        </div>
-      </footer>
+      <SiteFooter credits={credits} />
       <ScrollThumb />
     </div>
   );

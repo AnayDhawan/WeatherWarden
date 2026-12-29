@@ -78,14 +78,30 @@ describe("selected states in the stylesheets", () => {
     expect(shell).not.toMatch(/ConditionGlyph/);
     // the control is in the footer, not the header
     const header = /<header[\s\S]*?<\/header>/.exec(shell)![0];
-    const footer = /<footer[\s\S]*?<\/footer>/.exec(shell)![0];
     expect(header).not.toMatch(/ThemeControl/);
+    expect(shell).toMatch(/<SiteFooter credits=\{credits\} \/>/);
+    const footer = /<footer[\s\S]*?<\/footer>/.exec(css("footer/SiteFooter.tsx"))![0];
     expect(footer).toMatch(/<ThemeControl \/>/);
     // always charcoal: the footer element scopes the night tokens, paints the page background token and shows only the light-on-dark logo
     expect(footer).toMatch(/<footer[^>]*data-theme="night"/);
     expect(footer).not.toMatch(/wordmark\.svg/);
-    expect(ww).toMatch(/\.ww-footer \{[^}]*background: var\(--ww-bg\);[^}]*color: var\(--ww-fg\)/);
+    expect(css("footer/footer.css")).toMatch(/\.ww-footer \{[^}]*background: var\(--ww-bg\);[^}]*color: var\(--ww-fg\)/);
     expect(THEMES.night.bg.toLowerCase()).toBe("#111827");
+  });
+
+  it("the footer is a copy of Zephium's: pills and social icons round through one variable, hairlines are the text colour at low alpha, no shadows", () => {
+    const footer = css("footer/footer.css");
+    expect(footer).toMatch(/--ww-footer-pill-radius: 999px;/);
+    expect(footer).toMatch(/\.ww-footer__pill \{[^}]*border-radius: var\(--ww-footer-pill-radius\)/);
+    expect(footer).toMatch(/\.ww-footer__social a \{[^}]*border-radius: var\(--ww-footer-pill-radius\)/);
+    expect(footer).toMatch(/--ww-footer-line: color-mix\(in srgb, var\(--ww-fg\) \d+%, transparent\)/);
+    // the link grid is 1.6fr and three equal columns
+    expect(footer).toMatch(/grid-template-columns: 1\.6fr repeat\(3, 1fr\)/);
+    // two body sizes only, from the tokens
+    expect(footer).not.toMatch(/box-shadow|text-shadow|drop-shadow/);
+    expect(footer.replace(/\/\*[\s\S]*?\*\//g, "")).not.toMatch(/font-size: \d/);
+    // the old footer rules are gone from ww.css
+    expect(css("ww.css")).not.toMatch(/\.ww-footer/);
   });
 
   it("the scrollbar is gray with rounded ends and no background of its own", () => {
@@ -98,14 +114,23 @@ describe("selected states in the stylesheets", () => {
     for (const t of Object.values(THEMES)) expect(ratio(t["border-strong"], t.bg)).toBeGreaterThanOrEqual(3);
   });
 
-  it("the page scrollbar floats over the page: the native one is hidden, a rounded gray bar takes its place", () => {
+  it("the page scrollbar floats over the page: the native one is hidden, a rounded gray bar takes its place on a track that starts under the header", () => {
     const ww = css("ww.css");
     expect(ww).toMatch(/html\[data-ww-scroll="custom"\] \{ scrollbar-width: none; --ww-sbw: 0px; \}/);
     expect(ww).toMatch(/html\[data-ww-scroll="custom"\]::-webkit-scrollbar \{ display: none; \}/);
+    // the track is fixed to the right edge and the window's bottom; ScrollThumb sets its top to the header's bottom edge
+    expect(ww).toMatch(/\.ww-scrolltrack \{[^}]*position: fixed;[^}]*right: 0;[^}]*bottom: 0;[^}]*width: 18px;/);
+    // under the header (z-index 40) and its open menus (45), above the page
+    const z = Number(/\.ww-scrolltrack \{[^}]*z-index: (\d+)/.exec(ww)![1]);
+    expect(z).toBe(39);
+    expect(Number(/\.ww-header \{[^}]*z-index: (\d+)/.exec(ww)![1])).toBeGreaterThan(z);
+    expect(Number(/\.ww-nav__panel \{[^}]*z-index: (\d+)/.exec(ww)![1])).toBeGreaterThan(z);
     expect(ww).toMatch(/\.ww-scrollthumb::before \{[^}]*border-radius: 999px;[^}]*background: var\(--ww-border-strong\)/);
-    // high contrast mode and no-JavaScript visitors keep the native bar
+    // the bar widens under the pointer and while it is dragged
+    expect(ww).toMatch(/\.ww-scrolltrack:hover \.ww-scrollthumb::before, \.ww-scrollthumb\[data-drag\]::before \{ inset: 2px;/);
+    // high contrast mode and no-JavaScript visitors keep the native bar, and so do touch screens (the prepaint script does not turn the custom bar on)
     expect(ww).toMatch(/forced-colors: active[^}]*\{[^}]*scrollbar-width: auto/);
-    expect(ww).toMatch(/html:not\(\[data-ww-scroll="custom"\]\) \.ww-scrollthumb \{ display: none; \}/);
+    expect(ww).toMatch(/html:not\(\[data-ww-scroll="custom"\]\) \.ww-scrolltrack \{ display: none; \}/);
   });
 });
 

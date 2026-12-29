@@ -6,7 +6,7 @@
  * /docs/[slug]) are not listed: the sitemap enumerates them from config and docs.ts.
  */
 import { DOCS } from "@/lib/ww/docs";
-import { REPO_URL } from "@/lib/ww/site";
+import { DOWNLOAD_URL, REPO_URL } from "@/lib/ww/site";
 
 export type Route = {
   path: string;
@@ -84,33 +84,38 @@ export function navGroups(cities: readonly { slug: string; name: string }[]): Na
 export type FooterLink = { label: string; href: string; external?: boolean };
 export type FooterGroup = { label: string; links: readonly FooterLink[] };
 
-/** The footer's three link columns (the brand block sits beside them). External links open in a new tab. */
+/** The footer's three link columns, to the right of the brand block. External links open in a new tab. */
 export const FOOTER_GROUPS: readonly FooterGroup[] = [
   {
-    label: "explore",
+    label: "Product",
     links: [
-      { label: "Home", href: "/" },
       { label: "Cities", href: "/cities" },
       { label: "Dashboard", href: "/dashboard" },
       { label: "Settings", href: "/settings" },
+      { label: "About", href: "/about" },
+      // TODO(phase-3): the Mac app is not built yet; DOWNLOAD_URL is the Releases page until it is
+      { label: "Download", href: DOWNLOAD_URL, external: true },
     ],
   },
   {
-    label: "learn",
+    label: "Resources",
     links: [
-      { label: "About", href: "/about" },
-      { label: "Methodology", href: "/methodology" },
       { label: "Docs", href: "/docs" },
       { label: "API", href: "/docs/api" },
+      { label: "Methodology", href: "/methodology" },
       { label: "Sources", href: "/sources" },
+      { label: "Source code", href: REPO_URL, external: true },
+      { label: "Report an issue", href: `${REPO_URL}/issues/new/choose`, external: true },
+      { label: "Contributing", href: `${REPO_URL}/blob/main/CONTRIBUTING.md`, external: true },
     ],
   },
   {
-    label: "connect",
+    label: "Legal",
     links: [
-      { label: "GitHub", href: REPO_URL, external: true },
-      { label: "Report an issue", href: `${REPO_URL}/issues/new/choose`, external: true },
-      { label: "Contributing", href: `${REPO_URL}/blob/main/CONTRIBUTING.md`, external: true },
+      { label: "Apache License 2.0", href: `${REPO_URL}/blob/main/LICENSE`, external: true },
+      { label: "Brand and art licence", href: `${REPO_URL}/blob/main/brand/LICENSE`, external: true },
+      { label: "Security policy", href: `${REPO_URL}/blob/main/SECURITY.md`, external: true },
+      { label: "Code of conduct", href: `${REPO_URL}/blob/main/CODE_OF_CONDUCT.md`, external: true },
     ],
   },
 ];

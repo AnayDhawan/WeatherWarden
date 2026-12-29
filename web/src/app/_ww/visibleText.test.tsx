@@ -7,6 +7,7 @@ import MethodologyPage from "@/app/methodology/page";
 import DashboardPage from "@/app/dashboard/page";
 import SourcesPage from "@/app/sources/page";
 import FooterCredits from "./FooterCredits";
+import SiteFooter from "./footer/SiteFooter";
 import { loadCities } from "@/lib/ww/config";
 import { LABELLED_CODES, plainCode } from "@/lib/ww/labels";
 import { leaks, textOutsideCode } from "@/lib/ww/visibleText";
@@ -62,6 +63,8 @@ describe("no TODO and no raw codes on public pages", () => {
 
   it("the footer credits and /sources, rendered from the registry, carry no code and no setting name", () => {
     check("footer credits", render(<FooterCredits />).container);
+    // the whole footer, with its credits where the layout puts them: the call to action, the link columns, the disclaimer and the base bar
+    check("site footer", render(<SiteFooter credits={<FooterCredits />} />).container);
     check("sources", render(<SourcesPage />).container);
   });
 

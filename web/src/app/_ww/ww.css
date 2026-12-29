@@ -191,62 +191,6 @@
 }
 .ww-skip:focus { top: 0.5rem; }
 /*
- * Footer: always charcoal, in both themes (the footer element carries data-theme="night", so every night token applies inside it).
- * The brand block (logo, a small dim tagline, then a short description of the app) beside three link columns (explore, learn, connect) with the theme
- * control in a box of its own under them, then a rule with the disclaimer, the data credits and the legal line. On a phone the columns become one wrapped row per group, no headings.
- */
-.ww-footer {
-  margin-top: var(--ww-space-6);
-  background: var(--ww-bg);
-  color: var(--ww-fg);
-  border-top: 2px solid var(--ww-accent);
-}
-.ww-footer__inner {
-  box-sizing: border-box;
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: var(--ww-space-4);
-  width: 100%;
-  max-width: 72rem;
-  margin: 0 auto;
-  padding: var(--ww-space-5) 1rem var(--ww-space-4);
-}
-.ww-footer__logo { display: block; height: 2.75rem; width: auto; max-width: 100%; image-rendering: pixelated; }
-.ww-footer .ww-tagline { margin: var(--ww-space-1) 0 0; font-size: var(--ww-fs-small); font-weight: 400; color: var(--ww-dim); }
-.ww-footer__about { margin: var(--ww-space-2) 0 0; max-width: 26rem; font-size: var(--ww-fs-small); line-height: 1.6; color: var(--ww-fg); }
-.ww-footer__side { display: grid; gap: var(--ww-space-4); align-content: start; }
-/* the theme control sits in a box of its own, apart from the brand block and the links: its label on the left, the three choices on the right */
-.ww-footer__themebox { display: flex; align-items: center; justify-content: space-between; gap: var(--ww-space-2); box-sizing: border-box; width: 100%; max-width: 24rem; padding: var(--ww-space-1) var(--ww-space-2); border: 1px solid var(--ww-border-strong); border-radius: var(--ww-radius); }
-.ww-footer__themebox .ww-footer__head { margin: 0 !important; }
-.ww-footer__head { margin: 0 0 var(--ww-space-1) !important; font: 500 var(--ww-fs-small)/1.4 var(--ww-font-body), var(--ww-script-fallback); text-transform: lowercase; color: var(--ww-dim); }
-.ww-footer__links { display: flex; flex-direction: column; }
-.ww-footer__col .ww-footer__head { display: none; }
-.ww-footer__links ul { display: flex; flex-wrap: wrap; gap: 0 var(--ww-space-3); list-style: none; margin: 0; padding: 0; font-size: var(--ww-fs-small); }
-.ww-footer__links li { margin: 0; }
-.ww-footer__links a { display: inline-flex; align-items: center; min-height: 2.25rem; }
-@media (max-width: 40rem) {
-  .ww-footer__links a { min-height: 44px; }
-}
-@media (min-width: 40rem) {
-  .ww-footer__links { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--ww-space-4); }
-  .ww-footer__col .ww-footer__head { display: block; }
-  .ww-footer__links ul { display: block; }
-}
-@media (min-width: 56rem) {
-  .ww-footer__inner { grid-template-columns: 1fr 2fr; gap: var(--ww-space-5) var(--ww-space-6); }
-}
-.ww-footer__bottom { grid-column: 1 / -1; display: grid; gap: var(--ww-space-3); border-top: 1px solid var(--ww-border); padding-top: var(--ww-space-3); }
-.ww-footer__disclaimer, .ww-footer__legal { margin: 0; font-size: var(--ww-fs-small); line-height: 1.5; color: var(--ww-dim); }
-.ww-shell .ww-footer__legal a { color: inherit; text-decoration-color: var(--ww-border-strong); }
-/* every credit line is the same dim small text, links included (the link is underlined, not recoloured) */
-.ww-footer__creditlist { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--ww-space-1) var(--ww-space-4); font-size: var(--ww-fs-small); line-height: 1.5; color: var(--ww-dim); }
-.ww-footer__creditlist li { margin: 0; overflow-wrap: anywhere; }
-.ww-shell .ww-footer__creditlist a { color: inherit; text-decoration-color: var(--ww-border-strong); }
-@media (min-width: 40rem) {
-  .ww-footer__creditlist { grid-template-columns: repeat(2, 1fr); }
-}
-
-/*
  * Theme control: system, day or dark, as one pill of three real radio buttons (the input is invisible and covers its segment, so the
  * browser gives the arrow keys, the tab stop and the announcement). Footer version: three 44 px icon segments (monitor, sun, moon).
  * The current segment is filled with the accent, charcoal on top; the rest are dim. The colours come from the tokens of the footer it sits in.
@@ -390,21 +334,25 @@
 /*
  * The page scrollbar floats. A native bar reserves a strip beside the page and fills it with the page background (white beside a night hero),
  * so it can never be see-through. When the prepaint script sets html[data-ww-scroll="custom"] (any device with a fine pointer), the native bar is
- * hidden and ScrollThumb draws the same gray rounded bar over the page, with nothing behind it. Menus and boxes inside the page keep the native
- * thin bar above. Forced-colors mode and visitors without JavaScript keep the native bar.
+ * hidden and ScrollThumb draws the same gray rounded bar over the page, with nothing behind it. Its track starts at the header's bottom edge
+ * (ScrollThumb sets `top` from the header's height), so the bar never paints over the nav, and it ends at the bottom of the window. The track is
+ * 18 px wide and takes clicks (a click pages up or down); the bar is 10 px wide and grows to 14 px under the pointer. z-index 39 is under the
+ * header (40) and its open menus (45). Menus and boxes inside the page keep the native thin bar above. Forced-colors mode and visitors without
+ * JavaScript keep the native bar.
  */
 html[data-ww-scroll="custom"] { scrollbar-width: none; --ww-sbw: 0px; }
 html[data-ww-scroll="custom"]::-webkit-scrollbar { display: none; }
-.ww-scrollthumb { position: fixed; top: 0; right: 0; width: 18px; z-index: 60; cursor: default; touch-action: none; }
-.ww-scrollthumb[hidden] { display: none; }
-/* the bar is 10 px wide with fully rounded ends inside a wider grab area */
+.ww-scrolltrack { position: fixed; top: 0; right: 0; bottom: 0; width: 18px; z-index: 39; cursor: default; touch-action: none; }
+.ww-scrolltrack[hidden] { display: none; }
+.ww-scrollthumb { position: absolute; top: 0; left: 0; right: 0; }
+/* the bar is 10 px wide with fully rounded ends inside the wider grab area */
 .ww-scrollthumb::before { content: ""; position: absolute; inset: 2px 4px; border-radius: 999px; background: var(--ww-border-strong); }
-.ww-scrollthumb:hover::before, .ww-scrollthumb[data-drag]::before { background: var(--ww-dim); }
-html:not([data-ww-scroll="custom"]) .ww-scrollthumb { display: none; }
+.ww-scrolltrack:hover .ww-scrollthumb::before, .ww-scrollthumb[data-drag]::before { inset: 2px; background: var(--ww-dim); }
+html:not([data-ww-scroll="custom"]) .ww-scrolltrack { display: none; }
 @media (forced-colors: active) {
   html[data-ww-scroll="custom"] { scrollbar-width: auto; --ww-sbw: 10px; }
   html[data-ww-scroll="custom"]::-webkit-scrollbar { display: block; }
-  .ww-scrollthumb { display: none !important; }
+  .ww-scrolltrack { display: none !important; }
 }
 
 /* Docs home: a card per page. */

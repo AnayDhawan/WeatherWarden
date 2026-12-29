@@ -1,0 +1,174 @@
+/*
+ * Footer: a copy of Zephium's footer in WeatherWarden's brand. Always the night palette, in both themes (the footer element carries
+ * data-theme="night", so every night token resolves inside it). From the top: a call to action with a round white pill and a round
+ * translucent pill, the wordmark set across the page and lit by the pointer, a link grid (brand block, then Product, Resources and Legal),
+ * the data notes and credits, and a base bar. JetBrains Mono at the two body sizes (16 px and 13 px) except the call to action's headline.
+ * Hairlines are the text colour at a low alpha (color-mix on the tokens), so they sit on the page in any palette. No shadows.
+ * --ww-footer-pill-radius rounds the pills and the social icons; set it to var(--ww-radius) to bring them back to the site's 8 px card radius.
+ * Selectors carry two classes so they win over the shell's element rules (links, paragraphs, headings) whatever order the files load in.
+ */
+.ww-footer {
+  --ww-footer-pill-radius: 999px;
+  --ww-footer-line: color-mix(in srgb, var(--ww-fg) 14%, transparent);
+  --ww-footer-line-soft: color-mix(in srgb, var(--ww-fg) 9%, transparent);
+  position: relative;
+  overflow: hidden;
+  margin-top: 0;
+  background: var(--ww-bg);
+  color: var(--ww-fg);
+  /* night on night has no edge of its own, so the footer carries a rule on top */
+  border-top: 1px solid var(--ww-border);
+  font-size: var(--ww-fs-small);
+  line-height: 1.5;
+}
+.ww-footer .ww-footer__inner {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 72rem;
+  margin-inline: auto;
+  padding-inline: 1rem;
+}
+.ww-footer p { margin: 0; max-width: none; }
+.ww-footer ul { list-style: none; margin: 0; padding: 0; }
+.ww-footer li { margin: 0; }
+
+/* the call to action: the last word on the left, the downloads on the right, both standing on the wordmark below */
+.ww-footer .ww-footer__cta {
+  display: grid;
+  gap: var(--ww-space-4);
+  padding-block: clamp(96px, 12vw, 168px) clamp(48px, 6vw, 80px);
+}
+.ww-footer .ww-footer__headline {
+  margin: 0;
+  /* the section heading size once the home page defines one; until then the same scale of its own */
+  font-size: var(--ww-section-size, clamp(1.5rem, 0.9rem + 2.4vw, 2.25rem));
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.ww-footer .ww-footer__headline span { display: block; color: color-mix(in srgb, var(--ww-fg) 45%, transparent); }
+.ww-footer .ww-footer__get { display: grid; justify-items: start; }
+.ww-footer .ww-footer__pills { display: flex; flex-wrap: wrap; gap: 10px; }
+.ww-footer .ww-footer__pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  height: 48px;
+  padding-inline: 22px;
+  border: 1px solid var(--ww-footer-line);
+  border-radius: var(--ww-footer-pill-radius);
+  background: color-mix(in srgb, var(--ww-fg) 8%, transparent);
+  color: var(--ww-fg);
+  font-size: var(--ww-fs-body);
+  font-weight: 600;
+  line-height: 1;
+  text-decoration: none;
+}
+.ww-footer .ww-footer__pill:hover { background: color-mix(in srgb, var(--ww-fg) 14%, transparent); }
+/* the white pill: the text colour as the fill, the page colour as the text */
+.ww-footer .ww-footer__pill--primary { border-color: var(--ww-fg); background: var(--ww-fg); color: var(--ww-bg); }
+.ww-footer .ww-footer__pill--primary:hover { background: color-mix(in srgb, var(--ww-fg) 86%, var(--ww-bg)); }
+.ww-footer .ww-footer__note { margin-top: var(--ww-space-2); max-width: 28rem; color: var(--ww-dim); text-wrap: pretty; }
+@media (min-width: 56.25rem) {
+  .ww-footer .ww-footer__cta { grid-template-columns: 1fr auto; align-items: end; gap: 3rem; }
+  .ww-footer .ww-footer__get { justify-items: end; text-align: right; }
+  .ww-footer .ww-footer__pills { justify-content: flex-end; }
+}
+
+/* the wordmark: the letters are a shade off the ground; the lit layer above them shows only inside a soft circle around the pointer */
+.ww-footer .ww-footer__mark { box-sizing: border-box; width: 100%; max-width: 72rem; margin-inline: auto; padding-inline: 1rem; }
+.ww-footer .ww-footer__markart { --x: 50%; --y: 45%; position: relative; aspect-ratio: 1497.6 / 128; overflow: hidden; }
+.ww-footer .ww-footer__markart svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.ww-footer .ww-footer__light {
+  -webkit-mask-image: radial-gradient(circle clamp(180px, 24vw, 340px) at var(--x) var(--y), #000, transparent 72%);
+  mask-image: radial-gradient(circle clamp(180px, 24vw, 340px) at var(--x) var(--y), #000, transparent 72%);
+}
+.ww-footer .ww-footer__lit {
+  fill: color-mix(in srgb, var(--ww-fg) 8%, transparent);
+  stroke: color-mix(in srgb, var(--ww-fg) 85%, transparent);
+  stroke-width: 1.2;
+}
+
+/* the hairline the letters stand on, then the link grid */
+.ww-footer .ww-footer__rule { border-top: 1px solid var(--ww-footer-line); }
+.ww-footer .ww-footer__rule--soft { border-top-color: var(--ww-footer-line-soft); }
+.ww-footer .ww-footer__top { display: grid; gap: 3rem 2rem; padding-block: 64px 56px; }
+.ww-footer .ww-footer__cols { display: grid; grid-template-columns: repeat(2, 1fr); gap: 2rem; align-content: start; }
+@media (min-width: 56.25rem) {
+  .ww-footer .ww-footer__top { grid-template-columns: 1.6fr repeat(3, 1fr); }
+  /* the three columns are grid cells of the footer grid itself */
+  .ww-footer .ww-footer__cols { display: contents; }
+}
+@media (min-width: 40rem) and (max-width: 56.1875rem) {
+  .ww-footer .ww-footer__cols { grid-template-columns: repeat(3, 1fr); }
+}
+
+.ww-footer .ww-footer__home { display: inline-flex; background: none; text-decoration: none; }
+.ww-footer .ww-footer__logo { display: block; height: 2rem; width: auto; max-width: 100%; image-rendering: pixelated; }
+.ww-footer .ww-footer__tagline { margin-top: var(--ww-space-2); color: var(--ww-fg); font-weight: 500; }
+.ww-footer .ww-footer__about { margin-top: var(--ww-space-1); max-width: 24rem; color: var(--ww-dim); line-height: 1.6; }
+.ww-footer .ww-footer__social { display: flex; flex-wrap: wrap; gap: 8px; margin-top: var(--ww-space-3); }
+.ww-footer .ww-footer__social a {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--ww-footer-line);
+  border-radius: var(--ww-footer-pill-radius);
+  color: var(--ww-dim);
+  text-decoration: none;
+}
+.ww-footer .ww-footer__social a:hover { background: color-mix(in srgb, var(--ww-fg) 8%, transparent); color: var(--ww-fg); }
+.ww-footer .ww-footer__social svg { display: block; width: 16px; height: 16px; fill: currentColor; }
+/* the theme control sits in a box of its own: its label on the left, the three choices on the right */
+.ww-footer .ww-footer__themebox {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ww-space-2);
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 24rem;
+  margin-top: var(--ww-space-3);
+  padding: var(--ww-space-1) var(--ww-space-2);
+  border: 1px solid var(--ww-footer-line);
+  border-radius: var(--ww-radius);
+}
+
+/* the column and block headings: 13 px, the text colour (credits and notes use the same class) */
+.ww-footer .ww-footer__head { margin: 0; font: 600 var(--ww-fs-small)/1.4 var(--ww-font-body), var(--ww-script-fallback); letter-spacing: 0; text-transform: none; color: var(--ww-fg); }
+.ww-footer .ww-footer__head::first-letter { text-transform: uppercase; }
+.ww-footer .ww-footer__links ul { display: grid; gap: 0; margin-top: var(--ww-space-1); }
+.ww-footer .ww-footer__links a { display: inline-flex; align-items: center; min-height: 2rem; color: var(--ww-dim); text-decoration: none; }
+.ww-footer .ww-footer__links a:hover { color: var(--ww-fg); text-decoration: underline; text-decoration-color: var(--ww-accent); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+
+/* data notes and credits, lined up with the link grid: the note under the brand block, the credits across the three columns */
+.ww-footer .ww-footer__data { display: grid; gap: var(--ww-space-4) 2rem; padding-block: var(--ww-space-4); }
+.ww-footer .ww-footer__disclaimer { margin-top: var(--ww-space-1); max-width: 24rem; color: var(--ww-dim); line-height: 1.6; }
+.ww-footer .ww-footer__credits .ww-footer__head { margin-bottom: var(--ww-space-1); }
+/* every credit line is the same dim small text, links included (the link is underlined, not recoloured) */
+.ww-footer .ww-footer__creditlist { display: grid; gap: var(--ww-space-1) var(--ww-space-4); color: var(--ww-dim); line-height: 1.5; }
+.ww-footer .ww-footer__creditlist li { overflow-wrap: anywhere; }
+.ww-footer .ww-footer__creditlist a { color: inherit; text-decoration: underline; text-decoration-color: var(--ww-border-strong); }
+@media (min-width: 40rem) {
+  /* two columns that flow, so a short credit next to a long one does not leave a hole */
+  .ww-footer .ww-footer__creditlist { display: block; column-count: 2; column-gap: var(--ww-space-4); }
+  .ww-footer .ww-footer__creditlist li { break-inside: avoid; margin-bottom: var(--ww-space-1); }
+}
+@media (min-width: 56.25rem) {
+  .ww-footer .ww-footer__data { grid-template-columns: 1.6fr repeat(3, 1fr); }
+  .ww-footer .ww-footer__credits { grid-column: 2 / -1; }
+}
+
+/* the base bar: licence on the left, who made it on the right */
+.ww-footer .ww-footer__base { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; padding-block: 22px 28px; color: var(--ww-dim); }
+.ww-footer .ww-footer__base a { color: var(--ww-fg); text-decoration: underline; text-decoration-color: var(--ww-border-strong); text-underline-offset: 3px; }
+.ww-footer .ww-footer__base a:hover { text-decoration-color: var(--ww-accent); }
+
+/* a phone: links are 44 px tall, the social icons too */
+@media (max-width: 40rem) {
+  .ww-footer .ww-footer__links a { min-height: 44px; }
+  .ww-footer .ww-footer__social a { width: 44px; height: 44px; }
+}

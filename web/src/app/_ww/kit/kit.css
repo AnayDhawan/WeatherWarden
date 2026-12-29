@@ -301,6 +301,11 @@
   .ww-scenehero__stage { aspect-ratio: 13 / 14; max-height: calc(min(var(--cap-vh, 62), 60) * 1svh); }
 }
 
+/* Whole picture (the city page): the stage is the 16:9 art itself at every width, so nothing is cropped and nothing sits on top of it. The title block
+   goes below it in the page. The canvas fills the stage, so crop.ts leaves it at left 0. */
+.ww-scenehero[data-fit="whole"] .ww-scenehero__stage { aspect-ratio: 16 / 9; max-height: none; }
+.ww-scenehero[data-fit="whole"] .ww-drawn { top: 0; bottom: auto; left: 0; width: 100%; height: 100%; transform: none; }
+
 /* /design kit specimen */
 .ww-glyphrow { display: grid; grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr)); gap: var(--ww-space-2); list-style: none; margin: 0; padding: 0; width: 100%; }
 .ww-glyphrow li { display: flex; flex-direction: column; align-items: center; gap: var(--ww-space-1); font-size: var(--ww-fs-small); }

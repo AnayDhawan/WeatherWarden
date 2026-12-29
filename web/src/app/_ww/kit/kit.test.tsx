@@ -416,6 +416,29 @@ describe("SceneHero", () => {
     expect(at("2026-11-28T12:35:00Z")).toBe("dusk");
   });
 
+  it("whole: shows the picture at 16:9 with no scrim and no dither seam over the art, and keeps the caption", () => {
+    render(
+      <SceneHero slug="rio-de-janeiro" now={new Date("2026-11-28T06:50:00Z")} whole>
+        <span>Title that must not sit on the art</span>
+      </SceneHero>,
+    );
+    expect(screen.getByTestId("scene-hero").getAttribute("data-fit")).toBe("whole");
+    expect(screen.queryByTestId("scrim")).toBeNull();
+    expect(screen.queryByTestId("dither-edge")).toBeNull();
+    expect(screen.queryByText("Title that must not sit on the art")).toBeNull();
+    expect(screen.getByTestId("scene-text")).toHaveTextContent("Scene shows local time in Rio de Janeiro");
+  });
+
+  it("the default hero is not whole: it keeps the scrim and the dither seam", () => {
+    render(
+      <SceneHero slug="mumbai" now={new Date("2026-11-28T06:50:00Z")}>
+        <span>Mumbai chip</span>
+      </SceneHero>,
+    );
+    expect(screen.getByTestId("scene-hero").getAttribute("data-fit")).toBeNull();
+    expect(screen.getByTestId("dither-edge")).toBeInTheDocument();
+  });
+
   it("puts children in the scrim and throws for a city with no config", () => {
     render(
       <SceneHero slug="mumbai" now={new Date("2026-11-28T06:50:00Z")}>

@@ -14,6 +14,8 @@ export type SceneHeroFrameProps = {
   /** Keep the sky in step with the city clock. Off when the time is frozen. */
   live: boolean;
   capVh: number;
+  /** Whole picture: 16:9 at every width, no cap, no scrim, no dither seam over the art. */
+  whole?: boolean;
   scene?: ReactNode;
   children?: ReactNode;
 };
@@ -25,7 +27,7 @@ const subscribeMinute = (cb: () => void) => {
 const minuteNow = () => Math.floor(Date.now() / 60_000);
 
 /** The hero box: sky poster, optional scene, scrim slot, dither seam and the one-line text equivalent. Full-bleed, a drawn scene included. */
-export default function SceneHeroFrame({ cityName, lat, lon, initial, live, capVh, scene, children }: SceneHeroFrameProps) {
+export default function SceneHeroFrame({ cityName, lat, lon, initial, live, capVh, whole = false, scene, children }: SceneHeroFrameProps) {
   // A static page holds the build's sky. The inline pre-paint script (lib/sky/prepaint.ts) fixes the HTML before the first paint; React reads
   // the clock through a minute tick, so a client-side navigation renders the right sky at once and the sky stays current.
   const minute = useSyncExternalStore(subscribeMinute, minuteNow, () => null);
@@ -42,6 +44,7 @@ export default function SceneHeroFrame({ cityName, lat, lon, initial, live, capV
       style={{ ["--cap-vh" as string]: capVh } as CSSProperties}
       data-phase={sky.phase}
       data-scene={scene ? "1" : undefined}
+      data-fit={whole ? "whole" : undefined}
       data-testid="scene-hero"
       data-prepaint={live ? "sky" : undefined}
       data-lat={lat}
@@ -56,8 +59,8 @@ export default function SceneHeroFrame({ cityName, lat, lon, initial, live, capV
           </div>
         ) : null}
         {/* The scrim sits on the art at the bottom left, in line with the page column: a poster or a drawn scene, the same. */}
-        {children ? <Scrim className="ww-scenehero__scrim">{children}</Scrim> : null}
-        <DitherEdge />
+        {children && !whole ? <Scrim className="ww-scenehero__scrim">{children}</Scrim> : null}
+        {whole ? null : <DitherEdge />}
       </div>
       {caption}
     </figure>

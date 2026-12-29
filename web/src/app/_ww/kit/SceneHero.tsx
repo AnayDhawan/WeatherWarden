@@ -13,6 +13,8 @@ export type SceneHeroProps = {
   now?: Date;
   /** Height cap in vh on desktop (60 svh at most on a phone). Home uses 62, shorter pages 40 or 30. */
   capVh?: number;
+  /** Show the whole 16:9 picture, edge to edge, uncropped at any width, with nothing laid over it and no dither seam. The height cap is ignored. */
+  whole?: boolean;
   /** Overrides the scene. Left out, a city with a drawn scene gets it and any other city shows only the sky poster. */
   scene?: ReactNode;
   /** Goes in the scrim at the bottom left of the hero. */
@@ -27,6 +29,7 @@ export default function SceneHero({
   slug,
   now,
   capVh = 62,
+  whole = false,
   scene,
   children,
 }: SceneHeroProps) {
@@ -53,6 +56,7 @@ export default function SceneHero({
         initial={initial}
         live={now === undefined}
         capVh={capVh}
+        whole={whole}
         scene={drawn}
       >
         {children}

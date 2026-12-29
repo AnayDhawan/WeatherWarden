@@ -37,6 +37,22 @@ jobs:
         working-directory: .
         run: bash scripts/check-rebrand.sh
 
+  mcp:
+    name: mcp server
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: mcp/server
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+      - run: npm ci
+      - run: npm run build
+      - run: npm test
+
   secrets:
     name: secret scan
     runs-on: ubuntu-latest

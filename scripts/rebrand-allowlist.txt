@@ -25,8 +25,6 @@ web/src/lib/cities/mumbai.json:ucip-mum
 web/src/lib/cities/pune.json:ucip-mum
 
 # Live GitHub repository URLs of the source repo
-mcp/server/README.md:AnayDhawan/UCIP
-mcp/server/package.json:AnayDhawan/UCIP
 web/legacy-ucip/src/app/api/v1/meta/route.ts:AnayDhawan/UCIP
 web/legacy-ucip/src/app/components/SiteFooter.test.tsx:AnayDhawan/UCIP
 web/legacy-ucip/src/app/components/SiteFooter.tsx:AnayDhawan/UCIP

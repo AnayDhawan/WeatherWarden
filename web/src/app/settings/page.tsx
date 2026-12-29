@@ -1,6 +1,5 @@
 import { SOURCES } from "@/lib/data/registry/sources";
 import Breadcrumb from "../_ww/kit/Breadcrumb";
-import CopySlot from "../_ww/kit/CopySlot";
 import PageHeader from "../_ww/kit/PageHeader";
 import SettingsForm, { type SourceOption } from "../_ww/settings/SettingsForm";
 
@@ -18,7 +17,15 @@ function aqSources(): SourceOption[] {
 export default function SettingsPage() {
   return (
     <>
-      <PageHeader title="Settings" breadcrumb={<Breadcrumb items={[{ label: "home", href: "/" }, { label: "settings" }]} />} lede={<CopySlot id="settings.lede" />} />
+      <PageHeader
+        title="Settings"
+        breadcrumb={<Breadcrumb items={[{ label: "home", href: "/" }, { label: "settings" }]} />}
+        lede={
+          <p data-testid="settings-lede">
+            Settings are saved in this browser, on this device. There is no account, and nothing here is sent to a server.
+          </p>
+        }
+      />
       <SettingsForm sources={aqSources()} />
     </>
   );

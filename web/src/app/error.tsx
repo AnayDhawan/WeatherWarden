@@ -1,7 +1,7 @@
 "use client";
 
-import Placeholder from "./_ww/Placeholder";
 import { useBoundaryErrorReporting } from "@/lib/reportBoundaryError";
+import { REPO_URL } from "@/lib/ww/site";
 
 export default function AppError({
   error,
@@ -15,7 +15,9 @@ export default function AppError({
   return (
     <>
       <h1>Something went wrong</h1>
-      <Placeholder />
+      <p data-testid="error-text">
+        The page could not load. Try again. If it keeps failing, report it in a <a href={`${REPO_URL}/issues/new/choose`}>GitHub issue</a>.
+      </p>
       <button type="button" className="ww-toggle" onClick={retry}>
         Try again
       </button>

@@ -8,20 +8,19 @@
  */
 
 import type { Metadata } from "next";
-import { SITE_URL, TAGLINE } from "./ww/site";
+import { SITE_URL } from "./ww/site";
 
 export const SITE_NAME = "WeatherWarden";
 export const SITE_TITLE = "WeatherWarden";
-// TODO: real description. The tagline stands in until the copy is written.
-export const SITE_DESCRIPTION = TAGLINE;
+/** The site description for search results and share cards. */
+export const SITE_DESCRIPTION = "Weather, air quality and heat stress for cities around the world, each number with its source and date. Free and open source, forever.";
 
 /** The generic share card. Ward pages use their own file-based image instead. */
 export const SHARE_IMAGE = {
   url: "/og-image.png",
   width: 1200,
   height: 630,
-  // TODO: real alt text for the share image.
-  alt: "WeatherWarden",
+  alt: "WeatherWarden, with the tagline E2E Worldwide Weather Data, over a pixel art night scene of a green park under a full moon",
   type: "image/png",
 };
 

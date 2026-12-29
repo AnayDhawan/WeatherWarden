@@ -5,10 +5,12 @@ import { GET } from "./openapi.json/route";
 import { leaks, textOutsideCode } from "@/lib/ww/visibleText";
 
 describe("/docs/api", () => {
-  it("lists every endpoint from the spec, the limits, and the spec link; prose stays a placeholder", () => {
+  it("lists every endpoint from the spec, the limits, the spec link and a written introduction", () => {
     const { container } = render(<ApiDocPage />);
     expect(screen.getByRole("heading", { level: 1, name: "API" })).toBeInTheDocument();
-    expect(screen.getByTestId("placeholder")).toBeInTheDocument();
+    expect(screen.queryByTestId("placeholder")).toBeNull();
+    expect(screen.getByTestId("api-intro")).toHaveTextContent("The API serves the same snapshots as the site");
+    expect(screen.getByTestId("api-intro")).toHaveTextContent("attribution");
     const rows = screen.getByTestId("api-endpoints").querySelectorAll("tbody tr");
     expect(rows).toHaveLength(7);
     expect(screen.getByText("/city/{slug}/ward/{ward}")).toBeInTheDocument();

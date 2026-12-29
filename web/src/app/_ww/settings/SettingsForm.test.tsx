@@ -29,6 +29,13 @@ describe("SettingsForm", () => {
     expect(browserSettings().get().animations).toBe("off");
   });
 
+  it("explains the air quality standard and where the settings live, in written copy", () => {
+    const { container } = render(<SettingsForm sources={SOURCES} />);
+    expect(screen.getByTestId("aqi-standard-note")).toHaveTextContent("US AQI is the headline scale for every city");
+    expect(screen.getByTestId("device-only-note")).toHaveTextContent("stored only in this browser");
+    expect(container.querySelector("[data-copy-slot]")).toBeNull();
+  });
+
   it("reset asks first, then restores the defaults", () => {
     render(<SettingsForm sources={SOURCES} />);
     fireEvent.click(screen.getByLabelText("local index"));

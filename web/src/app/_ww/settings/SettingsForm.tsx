@@ -6,7 +6,6 @@ import { browserSettings, useSettings } from "@/lib/settings/browser";
 import { AQI_STANDARDS, ANIMATIONS, LANGUAGES, UNITS, type Settings } from "@/lib/settings/schema";
 import { setChoice } from "@/lib/ww/theme";
 import Button from "../kit/Button";
-import CopySlot from "../kit/CopySlot";
 import PixelPanel from "../kit/PixelPanel";
 import ThemeControl from "../ThemeControl";
 import "./settings.css";
@@ -77,7 +76,10 @@ export default function SettingsForm({ sources }: { sources: SourceOption[] }) {
       </Row>
       <Row>
         <Segmented name="aqiStandard" legend="air quality index" options={AQI_STANDARDS} value={s.aqiStandard} onPick={(v) => change({ aqiStandard: v })} />
-        <CopySlot id="settings.aqi-standard" />
+        <p className="ww-cardnote" data-testid="aqi-standard-note">
+          US AQI is the headline scale for every city, so cities can be compared. The local index follows the city: India NAQI, European AQI or UK DAQI. Both are computed from the
+          same readings.
+        </p>
         <p className="ww-setlink">
           <Link href="/methodology">methodology</Link>
         </p>
@@ -137,7 +139,9 @@ export default function SettingsForm({ sources }: { sources: SourceOption[] }) {
           </Button>
         )}
       </div>
-      <CopySlot id="settings.device-only" className="ww-muted" />
+      <p className="ww-muted" data-testid="device-only-note">
+        These settings are stored only in this browser. Clearing site data resets them, and export saves a copy as a file.
+      </p>
     </PixelPanel>
   );
 }

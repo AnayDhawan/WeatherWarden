@@ -2,7 +2,6 @@ import { loadCities, loadWards } from "@/lib/ww/config";
 import { tempKind } from "@/lib/ww/cityView";
 import { loadCityData } from "@/lib/ww/snapshots";
 import Breadcrumb from "../_ww/kit/Breadcrumb";
-import CopySlot from "../_ww/kit/CopySlot";
 import PageHeader from "../_ww/kit/PageHeader";
 import CityDirectory, { type CityItem } from "../_ww/picker/CityDirectory";
 
@@ -13,8 +12,10 @@ export const metadata = {
 export default async function CitiesPage() {
   const cities = loadCities();
   const items: CityItem[] = [];
+  let replayed = false;
   for (const c of cities) {
     const d = await loadCityData(c.slug);
+    if (d.replay) replayed = true;
     const wards = loadWards(c.slug).length;
     const unit = c.ward_unit;
     items.push({
@@ -34,8 +35,13 @@ export default async function CitiesPage() {
       <PageHeader
         title="Cities"
         breadcrumb={<Breadcrumb items={[{ label: "home", href: "/" }, { label: "cities" }]} />}
-        chips={[`${cities.length} cities`, "sample data"]}
-        lede={<CopySlot id="cities.lede" />}
+        chips={[`${cities.length} cities`, ...(replayed ? ["recorded data, replayed"] : [])]}
+        lede={
+          <p data-testid="cities-lede">
+            Every city has a pixel scene drawn in code and lit by its real time of day. Search by name or country, sort by local time, and open a city for its forecast, air
+            quality and heat stress. Each temperature on a card shows its date and whether it was observed or modelled.
+          </p>
+        }
       />
       <CityDirectory cities={items} />
     </>

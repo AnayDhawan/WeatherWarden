@@ -1,8 +1,8 @@
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import Placeholder from "../../_ww/Placeholder";
 import Breadcrumb from "../../_ww/kit/Breadcrumb";
 import PageHeader from "../../_ww/kit/PageHeader";
+import { DOC_BODIES } from "../../_ww/docs/DocContent";
 import { DOCS, docBySlug } from "@/lib/ww/docs";
 
 export const dynamicParams = false;
@@ -21,11 +21,16 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 export default async function DocPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const doc = docBySlug(slug);
-  if (!doc) notFound();
+  const body = DOC_BODIES[slug];
+  if (!doc || !body) notFound();
   return (
     <>
-      <PageHeader title={doc.title} breadcrumb={<Breadcrumb items={[{ label: "home", href: "/" }, { label: "docs", href: "/docs" }, { label: doc.title }]} />} />
-      <Placeholder />
+      <PageHeader
+        title={doc.title}
+        breadcrumb={<Breadcrumb items={[{ label: "home", href: "/" }, { label: "docs", href: "/docs" }, { label: doc.title }]} />}
+        lede={<p data-testid="doc-lede">{doc.summary}</p>}
+      />
+      {body()}
     </>
   );
 }

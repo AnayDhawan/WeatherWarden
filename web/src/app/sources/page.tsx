@@ -1,5 +1,4 @@
 import AttributionLine from "../_ww/AttributionLine";
-import Placeholder from "../_ww/Placeholder";
 import Breadcrumb from "../_ww/kit/Breadcrumb";
 import PageHeader from "../_ww/kit/PageHeader";
 import { SOURCES } from "@/lib/data/registry/sources";
@@ -10,12 +9,25 @@ export const metadata = {
 
 const yesNo = (v: boolean | "unclear") => (v === "unclear" ? "unclear" : v ? "yes" : "no");
 
-/** Attribution and licence for every data source, straight from the registry. Planned and blocked sources are listed so their absence is explained. */
+/**
+ * Attribution and licence for every data source, straight from the registry. Sources that are not in use are listed so their absence is explained.
+ * TODO(phase-3): not built yet. The Met Office adapter (registry status "planned") has no fixture; BoM (status "blocked") never gets one.
+ */
 export default function SourcesPage() {
   return (
     <>
       <PageHeader title="Sources" breadcrumb={<Breadcrumb items={[{ label: "home", href: "/" }, { label: "sources" }]} />} />
-      <Placeholder />
+      <div data-testid="sources-intro">
+        <p>
+          Every number on WeatherWarden comes from one of the sources below, with its credit, its licence and a link to its terms. Station readings come from national
+          agencies and open networks. Forecasts and air quality model values come from open third party models.
+        </p>
+        <p>
+          Licences differ, so each entry says whether the source allows commercial use and redistribution. WeatherWarden is non commercial. Where a licence is unclear, for
+          example METAR reports outside the United States, only the combined number is shown, never the raw report. The credits are repeated in the footer and in every API
+          answer.
+        </p>
+      </div>
       <ul className="ww-sources">
         {SOURCES.map((s) => (
           <li key={s.id} id={s.id} className="ww-sources__item">
@@ -25,7 +37,7 @@ export default function SourcesPage() {
             </p>
             <p>
               Licence: {s.license}. <a href={s.termsUrl}>Terms</a> (checked {s.checkedOn}).
-              {s.status && s.status !== "active" ? ` Status: ${s.status}.` : ""}
+              {s.status && s.status !== "active" ? " Not in use." : ""}
             </p>
             <p>
               Commercial use: {yesNo(s.commercialUse)}. Redistribution: {yesNo(s.redistribution)}.

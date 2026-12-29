@@ -1,4 +1,4 @@
-/** /methodology: every topic has a section with a placeholder body and a method card; the method ids are the ones the code writes. */
+/** /methodology: every topic has a written section and a method card; the method ids are the ones the code writes. */
 import fs from "node:fs";
 import path from "node:path";
 import { render, screen } from "@testing-library/react";
@@ -7,14 +7,31 @@ import MethodologyPage from "@/app/methodology/page";
 import { LIMITS, REPO_FILE_URL, SECTIONS } from "./sections";
 
 describe("/methodology", () => {
-  it("has the six topics in order, each an anchored section with a placeholder body", () => {
+  it("has the six topics in order, each an anchored section with its written body and no placeholder", () => {
     const { container } = render(<MethodologyPage />);
     const ids = [...container.querySelectorAll(".ww-method__section")].map((s) => s.id);
     expect(ids).toEqual(["temperature", "air-quality", "heat", "verdict", "accuracy", LIMITS.id]);
     for (const s of container.querySelectorAll(".ww-method__section")) {
-      expect(s.textContent).toContain("Placeholder: final copy not written yet.");
+      expect(s.textContent).not.toContain("Placeholder");
       expect(s.querySelector(`a[href="#${s.id}"]`)).not.toBeNull();
     }
+    for (const s of SECTIONS) {
+      const section = container.querySelector(`#${s.id}`)!;
+      expect(s.body.length).toBeGreaterThanOrEqual(2);
+      for (const paragraph of s.body) expect(section.textContent).toContain(paragraph);
+    }
+    expect(screen.getByTestId("method-lede")).toHaveTextContent("what each method can and cannot tell you");
+    expect(screen.getByTestId("limits-list").querySelectorAll("li")).toHaveLength(LIMITS.items.length);
+    expect(container.querySelector('[data-copy-slot]')).toBeNull();
+  });
+
+  it("states the sourced figures exactly: 60 minute limit, 3 degree spread, Singapore bands, 200 paired hours", () => {
+    render(<MethodologyPage />);
+    const text = document.body.textContent ?? "";
+    expect(text).toContain("older than 60 minutes is not used");
+    expect(text).toContain("more than 3 degrees C");
+    expect(text).toContain("below 31 degrees C is low, 31 up to 33 is moderate and 33 and above is high");
+    expect(text).toContain("at least 200 paired hours");
   });
 
   it("gives every topic but the limits a method card with an id and an honest state", () => {

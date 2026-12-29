@@ -1,6 +1,5 @@
 import Link from "next/link";
 import Breadcrumb from "../_ww/kit/Breadcrumb";
-import CopySlot from "../_ww/kit/CopySlot";
 import PageHeader from "../_ww/kit/PageHeader";
 import PixelPanel from "../_ww/kit/PixelPanel";
 import PlaceTile from "../_ww/dashboard/PlaceTile";
@@ -13,21 +12,31 @@ export const metadata = {
 };
 
 /**
- * The dashboard shell. The watchlist itself (saving places on this device, adding, reordering, my location) is P8X and waits for the R-8X release
- * box, so this page is the finished empty state and one sample tile built from the recorded replay, for review. No storage, no data leaves the device.
+ * The dashboard: a watchlist of up to six places kept on this device, with one tile per place.
+ * TODO(phase-3): not built yet. Saving, adding, reordering and "use my location" are not wired. The page shows the empty state and one tile built from the recorded
+ * replay, so the tile design can be reviewed. No storage, and no data leaves the device.
  */
 export default async function DashboardPage() {
-  const sample = loadCity("mumbai")!;
-  const data = await loadCityData(sample.slug);
+  const example = loadCity("mumbai")!;
+  const data = await loadCityData(example.slug);
   return (
     <>
-      <PageHeader title="Dashboard" breadcrumb={<Breadcrumb items={[{ label: "home", href: "/" }, { label: "dashboard" }]} />} lede={<CopySlot id="dashboard.lede" />} />
+      <PageHeader
+        title="Dashboard"
+        breadcrumb={<Breadcrumb items={[{ label: "home", href: "/" }, { label: "dashboard" }]} />}
+        lede={
+          <p data-testid="dashboard-lede">
+            Keep up to six places on one page. A tile shows the city scene, the current temperature with its date and the next 24 hours. Your places are saved only on this
+            device.
+          </p>
+        }
+      />
       <p className="ww-cardnote" data-testid="dash-count">
         0 of 6 places
       </p>
 
-      <PixelPanel as="section" title="no places yet" className="ww-dashempty">
-        <CopySlot id="dashboard.empty" />
+      <PixelPanel as="section" title="no places saved" className="ww-dashempty">
+        <p data-testid="dash-empty">Add a city, a ward or your own location. Each place becomes a tile with its scene, its temperature and the next 24 hours.</p>
         <div className="ww-dashempty__actions">
           <Link className="ww-btn" href="/cities">
             pick a city
@@ -40,14 +49,14 @@ export default async function DashboardPage() {
           </button>
         </div>
         <p className="ww-cardnote" id="dash-hold">
-          saving places and my location come in a later release
+          Your location is rounded on your device and never stored.
         </p>
       </PixelPanel>
 
-      <h2>sample tile</h2>
-      <p className="ww-cardnote">a tile as it will look, built from the sample data; not a place you saved</p>
+      <h2>What a place looks like</h2>
+      <p className="ww-cardnote">This tile shows Mumbai. It is an example, not one of your places.</p>
       <div className="ww-dashgrid">
-        <PlaceTile city={sample} data={data} />
+        <PlaceTile city={example} data={data} />
       </div>
     </>
   );

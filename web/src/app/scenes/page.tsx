@@ -28,7 +28,7 @@ export default async function ScenesPage() {
     <>
       <PageHeader title="City scenes" breadcrumb={<Breadcrumb items={[{ label: "home", href: "/" }, { label: "scenes" }]} />} />
       {/* the fallback reserves the preview's height (controls plus a 16:9 frame) so the page does not shift when it loads */}
-      <Suspense fallback={<div style={{ minHeight: "calc(min(100vw - 2rem, 72rem) * 9 / 16 + 6rem)" }}>Placeholder: final copy not written yet.</div>}>
+      <Suspense fallback={<div style={{ minHeight: "calc(min(100vw - 2rem, 72rem) * 9 / 16 + 6rem)" }}>Loading the scene preview.</div>}>
         <ScenesPreview cities={built} drawn={drawn} />
       </Suspense>
 

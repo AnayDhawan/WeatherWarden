@@ -3,7 +3,6 @@ import type { Metadata } from "next";
 import { tempKind, usAqiLevel } from "@/lib/ww/cityView";
 import { loadCities, loadCity, loadWard, loadWards } from "@/lib/ww/config";
 import { plainCode } from "@/lib/ww/labels";
-import CopySlot from "@/app/_ww/kit/CopySlot";
 import { loadCityData } from "@/lib/ww/snapshots";
 import Breadcrumb from "@/app/_ww/kit/Breadcrumb";
 import Button from "@/app/_ww/kit/Button";
@@ -53,11 +52,6 @@ export default async function WardPage({ params }: { params: Promise<{ city: str
         <p data-testid="honesty-line">
           Nothing on this page is measured. Neighbourhood values are modelled from satellite and forecast data, not measured on your street.
         </p>
-        <p>
-          <span className="ww-label" data-testid="sample-label">
-            sample data
-          </span>
-        </p>
       </PixelPanel>
 
       <div className="ww-wardcols">
@@ -65,7 +59,7 @@ export default async function WardPage({ params }: { params: Promise<{ city: str
           <div className="ww-wardid" data-testid="ward-archetype">
             {icon ? <PixelIcon set="ward" name={icon} scale={6} /> : null}
             <h2 className="ww-wardid__name">{ward.name}</h2>
-            {icon ? <p className="ww-cardnote">archetype: {plainCode(icon)}</p> : <CopySlot id="ward.archetype" className="ww-cardnote" />}
+            {icon ? <p className="ww-cardnote">archetype: {plainCode(icon)}</p> : <p className="ww-cardnote">archetype: none assigned</p>}
             {ward.areas.length > 0 ? (
               <ul className="ww-wardid__chips" aria-label="Areas">
                 {ward.areas.map((a) => (
@@ -97,8 +91,16 @@ export default async function WardPage({ params }: { params: Promise<{ city: str
               <p className="ww-cardnote" data-testid="station-line">
                 city level{view.aqStationKm !== null ? `, nearest air quality station ${view.aqStationKm.toFixed(1)} km` : ""}
               </p>
-              {/* the snapshot has no temperature station distance yet (BUILD_STATUS QW4) */}
-              {view.tempStationKm === null ? <CopySlot id="ward.temperature-station" className="ww-cardnote" /> : <p className="ww-cardnote">nearest temperature station {view.tempStationKm.toFixed(1)} km</p>}
+              {/* the snapshot carries the temperature station distance (BUILD_STATUS QW4) and omits it when the temperature is modelled */}
+              {view.tempStationKm === null ? (
+                <p className="ww-cardnote" data-testid="temp-station-line">
+                  temperature: a model value, no station used
+                </p>
+              ) : (
+                <p className="ww-cardnote" data-testid="temp-station-line">
+                  nearest temperature station {view.tempStationKm.toFixed(1)} km
+                </p>
+              )}
             </>
           ) : (
             <Stat label="temperature" value={null} state="no live data" date={null} />

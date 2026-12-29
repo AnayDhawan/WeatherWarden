@@ -2,7 +2,6 @@ import { getSource } from "@/lib/data/registry/sources";
 import type { CitySnapshot, Provenance } from "@/lib/data/types";
 import { failedSources } from "@/lib/ww/cityView";
 import { plainCode, plainNote } from "@/lib/ww/labels";
-import Placeholder from "../Placeholder";
 import { formatAge, formatDataDate } from "../kit/states";
 
 function status(p: Provenance): "used" | "skipped" | "failed" {
@@ -46,8 +45,8 @@ export default function ProvenanceList({ provenance, snapshot, clock }: { proven
               {snapshot.now.temp.flags.length ? ` (${snapshot.now.temp.flags.map(plainCode).join(", ")})` : ""}
             </dd>
             <dt>temperature station distance</dt>
-            <dd>
-              <Placeholder />
+            <dd data-testid="temp-station-distance">
+              {snapshot.now.temp.nearestStationKm !== undefined ? `${snapshot.now.temp.nearestStationKm.toFixed(1)} km from the city centre` : "none, the temperature is a model value"}
             </dd>
             <dt>air quality</dt>
             <dd>

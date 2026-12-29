@@ -6,7 +6,6 @@ import { cityDay, cityHour, codeIcon, freshness, missingParts, tempKind, usAqiLe
 import type { City } from "@/lib/ww/config";
 import { plainCode } from "@/lib/ww/labels";
 import type { CityData } from "@/lib/ww/snapshots";
-import CopySlot from "../kit/CopySlot";
 import PixelPanel from "../kit/PixelPanel";
 import Stat from "../kit/Stat";
 import StateBadge from "../kit/StateBadge";
@@ -31,7 +30,7 @@ export default function CityDataBlock({ city, data, plain = false, ward = false 
   const as = plain ? "div" : "section";
   const replay = data.replay ? (
     <p className="ww-replay" data-testid="replay-label">
-      sample data, recorded {formatDataDate(data.status === "ok" ? data.snapshot.generatedAt : data.clock)}, replayed
+      recorded {formatDataDate(data.status === "ok" ? data.snapshot.generatedAt : data.clock)}, replayed
     </p>
   ) : null;
 
@@ -123,9 +122,13 @@ export default function CityDataBlock({ city, data, plain = false, ward = false 
         <div className="ww-status__grid">
           <PixelPanel title="status">
             <p className="ww-verdict__line" data-testid="verdict-line">
-              no verdict level: heat bands are not sourced yet
+              no verdict level: a level needs a published band for every part, and heat stress has one only in Singapore
             </p>
-            <CopySlot id="city.verdict" />
+            {/* TODO(phase-3): not built yet. There is no verdict engine; this line says why no level is shown. */}
+            <p className="ww-cardnote" data-testid="status-note">
+              Each part of this status uses a published scale: US AQI categories for air, advisory bands for heat. Where a part has no published scale, its values are shown without
+              a level.
+            </p>
             <p className="ww-cardnote">
               accuracy: <StateBadge state="unvalidated" whyHref="/methodology" />
             </p>
@@ -178,7 +181,9 @@ function NoLiveData({ city, data, replay, as }: { city: City; data: Extract<City
         <p className="ww-verdict__line" data-testid="no-live-reason">
           {allDown ? "all sources down" : `no live data: ${plainCode(data.reason)}`}
         </p>
-        <CopySlot id="city.no-live-data" />
+        <p className="ww-cardnote" data-testid="no-live-note">
+          A number is shown only when a source has reported it within the last 60 minutes. Until one does, this page shows none rather than an old or invented value.
+        </p>
       </PixelPanel>
       <details className="ww-status" data-testid="status-panel">
         <summary>what was tried</summary>

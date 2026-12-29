@@ -1,5 +1,4 @@
 import Link from "next/link";
-import Placeholder from "../../_ww/Placeholder";
 import Breadcrumb from "../../_ww/kit/Breadcrumb";
 import PageHeader from "../../_ww/kit/PageHeader";
 import { endpoints } from "@/lib/api/endpoints";
@@ -10,13 +9,23 @@ export const metadata = {
   title: "API | WeatherWarden",
 };
 
-/** The v1 endpoint list, read from the OpenAPI spec. The prose stays a placeholder; the spec carries every field description. */
+/** The v1 endpoint list, read from the OpenAPI spec. The spec carries every field description; the prose here says how to use the answers. */
 export default function ApiDocPage() {
   const list = endpoints(SITE_URL);
   return (
     <>
       <PageHeader title="API" breadcrumb={<Breadcrumb items={[{ label: "home", href: "/" }, { label: "docs", href: "/docs" }, { label: "API" }]} />} />
-      <Placeholder />
+      <div data-testid="api-intro">
+        <p>
+          The API serves the same snapshots as the site, as read only JSON. Every city answer carries the data date (<code>asOf</code>), the time it was built (
+          <code>generatedAt</code>), the time zone and an <code>attribution</code> list. Show that list wherever you show the data.
+        </p>
+        {/* TODO(phase-3): not built yet. Developer mode keys with higher limits, and the field gating by redistribution licence, are depth features still in build. */}
+        <p>
+          Reading needs no key and CORS is open. A developer mode login gives a key with higher limits. A value whose source does not allow redistribution is left out of the
+          answer, and the answer says so.
+        </p>
+      </div>
       <section aria-labelledby="api-base">
         <h2 id="api-base">Base URL</h2>
         <p>

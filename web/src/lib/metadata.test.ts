@@ -97,8 +97,10 @@ describe("SITE_URL", () => {
 });
 
 describe("site metadata text", () => {
-  it("uses the tagline as the stand-in description and carries no Mumbai or heat-vulnerability copy", () => {
-    expect(SITE_DESCRIPTION).toBe("E2E Worldwide Weather Data.");
+  it("has a written description (not the tagline) and carries no Mumbai or heat-vulnerability copy", () => {
+    expect(SITE_DESCRIPTION).toBe("Weather, air quality and heat stress for cities around the world, each number with its source and date. Free and open source, forever.");
+    expect(SITE_DESCRIPTION.length).toBeLessThanOrEqual(160);
+    expect(SHARE_IMAGE.alt).toContain("E2E Worldwide Weather Data");
     const all = JSON.stringify([SITE_TITLE, SITE_DESCRIPTION, SHARE_IMAGE]);
     expect(all).not.toMatch(/mumbai|heat vulnerability/i);
   });

@@ -1,20 +1,30 @@
+import { WMO_DESCRIPTION } from "@/lib/data/wmo";
 import { cityHour, freshness, tempKind } from "@/lib/ww/cityView";
+import type { CitySnapshot } from "@/lib/data/types";
 import type { City } from "@/lib/ww/config";
 import type { CityData } from "@/lib/ww/snapshots";
 import DrawnScene from "@/scenes/ui/DrawnScene";
 import { hasDrawnScene } from "@/scenes/cities";
 import LocalClock from "../city/LocalClock";
 import UnitStat from "../city/UnitStat";
-import CopySlot from "../kit/CopySlot";
 import PixelPanel from "../kit/PixelPanel";
 import Sparkline from "../kit/Sparkline";
 import Stat from "../kit/Stat";
-import StateBadge from "../kit/StateBadge";
 import { formatDataDate, type HonestState } from "../kit/states";
 
 const HOUR = 3_600_000;
 
-/** One dashboard place: a still frame of the whole city scene at its own scale, the verdict slot, one dated temperature, the next 24 hours and the local time. */
+/** "Partly cloudy. US AQI 58, moderate." from the snapshot alone. */
+function summary(s: CitySnapshot): string {
+  const sky = WMO_DESCRIPTION[s.now.code] ?? "Conditions unavailable";
+  return s.aq.usAqi ? `${sky}. US AQI ${s.aq.usAqi.value}, ${s.aq.usAqi.band.toLowerCase()}.` : `${sky}.`;
+}
+
+/**
+ * One dashboard place: a still frame of the whole city scene at its own scale, a one line summary, one dated temperature, the next 24 hours and the local time.
+ * The summary is built from the snapshot (sky and US AQI), so it carries no wording of its own.
+ * TODO(phase-3): not built yet. The verdict level that belongs in this line (best window, drivers) needs the verdict engine.
+ */
 export default function PlaceTile({ city, data }: { city: City; data: CityData }) {
   const s = data.status === "ok" ? data.snapshot : null;
   const fresh = s ? freshness(s, data.clock) : null;
@@ -28,11 +38,11 @@ export default function PlaceTile({ city, data }: { city: City; data: CityData }
         .map((h) => ({ label: cityHour(h.t, live.tz), value: Math.round(h.tempC) }))
     : [];
   return (
-    <PixelPanel as="article" title={city.name} badge={<StateBadge state={live ? "partial" : "no live data"} detail={live ? "no verdict level yet" : undefined} />} className="ww-dashtile">
+    <PixelPanel as="article" title={city.name} className="ww-dashtile">
       <div className="ww-dashtile__scene" aria-hidden="true">
         {hasDrawnScene(city.slug) ? <DrawnScene slug={city.slug} lat={city.geo.lat} lon={city.geo.lon} animate={false} /> : null}
       </div>
-      <CopySlot id="dashboard.verdict" />
+      <p data-testid="tile-summary">{live ? summary(live) : `${city.name} has no fresh data.`}</p>
       {live ? (
         <UnitStat kind="temp" label="temperature" value={live.now.tempC} cityUnits={city.default_units} state={state} date={live.asOf} />
       ) : (

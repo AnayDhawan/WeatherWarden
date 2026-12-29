@@ -31,8 +31,11 @@ beforeEach(() => {
 describe("city data block from the recorded replay", () => {
   it.each(ANCHORS)("%s: every card renders, every number carries a data date, no verdict level is made up", async (slug) => {
     const { container } = show(slug, await data(slug));
-    expect(screen.getByTestId("replay-label")).toHaveTextContent("sample data");
+    expect(screen.getByTestId("replay-label")).toHaveTextContent("recorded 2026-11-26 14:15 UTC, replayed");
+    expect(container.textContent).not.toMatch(/sample|Placeholder/);
     expect(screen.getByTestId("verdict-line")).toHaveTextContent("no verdict level");
+    // the temperature station distance is a number for a station reading and words for a model value, never a placeholder line
+    expect(screen.getByTestId("temp-station-distance").textContent).toMatch(/^(\d+\.\d km from the city centre|none, the temperature is a model value)$/);
     expect(screen.getByTestId("hourly-strip").querySelectorAll("li")).toHaveLength(24);
     expect(screen.getByTestId("daily-list").querySelectorAll("li").length).toBeGreaterThan(1);
     // Singapore has an official advisory scheme (heat/bands.ts), so its estimated heat gets a band from it; no other city has one yet
@@ -64,7 +67,8 @@ describe("city data block from the recorded replay", () => {
     expect(status).not.toHaveAttribute("open");
     expect(within(status).getByTestId("provenance-list")).toBeInTheDocument();
     expect(within(status).getByTestId("verdict-line")).toBeInTheDocument();
-    expect(screen.getByTestId("replay-label")).toHaveTextContent("sample data");
+    expect(within(status).getByTestId("status-note")).toHaveTextContent("published scale");
+    expect(screen.getByTestId("replay-label")).toHaveTextContent("recorded 2026-11-26 14:15 UTC, replayed");
   });
 
   it("AQ settings: local index and a single source", async () => {
@@ -120,6 +124,8 @@ describe("city data block from the recorded replay", () => {
   it("a city with no recordings shows no live data", async () => {
     show("stockholm", await data("stockholm"));
     expect(screen.getByTestId("city-no-live-data")).toBeInTheDocument();
+    expect(screen.getByTestId("no-live-note")).toHaveTextContent("within the last 60 minutes");
+    expect(screen.queryByTestId("placeholder")).toBeNull();
   });
 
   it("hourly strip: one tab stop, arrow keys move between hours", async () => {

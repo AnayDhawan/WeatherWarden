@@ -13,25 +13,27 @@ describe("ward page", () => {
     expect(loadWards("mumbai")).toHaveLength(24);
   });
 
-  it("keeps the honesty line exactly, labels sample data, and every number says it is city-level", async () => {
+  it("keeps the honesty line exactly, labels the recording, and every number says it is city-level", async () => {
     const { container } = await show("F-S");
     expect(screen.getByTestId("honesty-line")).toHaveTextContent(
       "Nothing on this page is measured. Neighbourhood values are modelled from satellite and forecast data, not measured on your street."
     );
-    expect(screen.getByTestId("sample-label")).toHaveTextContent("sample data");
+    expect(screen.getByTestId("replay-label")).toHaveTextContent(/^recorded 2026-11-26 \d{2}:\d{2} UTC, replayed$/);
+    expect(container.textContent).not.toMatch(/sample/i);
     expect(screen.getByTestId("station-line")).toHaveTextContent("city level");
-    // the snapshot carries the temperature station distance (Mumbai: the airport METAR), so the page prints it instead of the placeholder
-    expect(container.textContent).toMatch(/nearest temperature station \d+(\.\d)? km/);
-    expect(container.querySelector('[data-copy-slot="ward.temperature-station"]')).toBeNull();
+    // the snapshot carries the temperature station distance (Mumbai: the airport METAR), so the page prints it
+    expect(screen.getByTestId("temp-station-line")).toHaveTextContent(/^nearest temperature station \d+(\.\d)? km$/);
+    expect(container.querySelector("[data-copy-slot]")).toBeNull();
     expect(screen.getByTestId("ward-banner")).toBeInTheDocument();
     expect(screen.getByTestId("hourly-strip")).toBeInTheDocument();
     const r = await axe.run(container, { rules: { "color-contrast": { enabled: false } } });
     expect(r.violations.map((v) => v.id)).toEqual([]);
   });
 
-  it("an archetype not decided yet shows the copy placeholder, never a guessed icon", async () => {
+  it("a ward with no archetype says none is assigned, never a guessed icon", async () => {
     await show("A");
-    expect(screen.getByTestId("ward-archetype")).toHaveTextContent("Placeholder: final copy not written yet.");
+    expect(screen.getByTestId("ward-archetype")).toHaveTextContent("archetype: none assigned");
+    expect(screen.queryByTestId("placeholder")).toBeNull();
     expect(screen.getByTestId("ward-archetype").querySelector("img")).toBeNull();
   });
 });

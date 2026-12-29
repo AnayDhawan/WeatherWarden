@@ -33,7 +33,7 @@ export default function GlobalError({
             WeatherWarden
           </p>
           <h1 style={{ fontSize: "1.75rem" }}>Something went wrong</h1>
-          <p style={{ lineHeight: 1.6 }}>Placeholder: final copy not written yet.</p>
+          <p style={{ lineHeight: 1.6 }}>The page could not load. Try again, or open the dashboard.</p>
           <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: "0.75rem", marginTop: "1.5rem" }}>
             <button
               onClick={retry}

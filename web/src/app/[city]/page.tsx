@@ -3,7 +3,6 @@ import type { Metadata } from "next";
 import { loadCities, loadCity, loadWards } from "@/lib/ww/config";
 import { loadCityData } from "@/lib/ww/snapshots";
 import Breadcrumb from "@/app/_ww/kit/Breadcrumb";
-import CopySlot from "@/app/_ww/kit/CopySlot";
 import SceneHero from "@/app/_ww/kit/SceneHero";
 import CityDataBlock from "@/app/_ww/city/CityDataBlock";
 import LocalClock from "@/app/_ww/city/LocalClock";
@@ -51,7 +50,9 @@ export default async function CityPage({ params }: { params: Promise<{ city: str
         <WardPicker city={city.slug} wards={wards.map((w) => ({ id: w.id, name: w.name, areas: w.areas }))} />
       ) : (
         <div data-testid="no-wards">
-          <CopySlot id="city.no-wards" />
+          <p>
+            No official ward unit is set for {city.name}, so every number on this page is for the whole city.
+          </p>
         </div>
       )}
     </>

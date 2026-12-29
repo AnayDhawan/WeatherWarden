@@ -32,6 +32,10 @@ export async function GET(req: Request) {
     write: writeStored,
   });
   for (const slug of result.changed) revalidatePath(`/${slug}`);
+  // These three show every city. Ward pages keep their hourly revalidate.
+  if (result.changed.length > 0) for (const page of ["/", "/cities", "/dashboard"]) revalidatePath(page);
+  if (result.degraded.length > 0) console.warn("snapshot job has no live data for", result.degraded);
   if (result.failed.length > 0) console.error("snapshot job failed for", result.failed);
-  return answer(result, result.failed.length > 0 ? 502 : 200);
+  // A dark city is reported, not fatal. Nothing built at all is.
+  return answer(result, result.failed.length > 0 || result.built.length === 0 ? 502 : 200);
 }

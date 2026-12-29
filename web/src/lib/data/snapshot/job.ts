@@ -11,7 +11,7 @@ export type JobDeps = {
   parallel?: number;
 };
 
-export type JobResult = { built: string[]; changed: string[]; failed: { city: string; reason: string }[] };
+export type JobResult = { built: string[]; changed: string[]; degraded: { city: string; reason: string }[]; failed: { city: string; reason: string }[] };
 
 // Times and ages move on every run, so they do not count as a change.
 const MOVING = new Set(["asOf", "generatedAt", "fetchedAt", "ageMin", "note"]);
@@ -21,7 +21,7 @@ export function dataOf(s: CitySnapshot): string {
 }
 
 export async function runSnapshotJob(deps: JobDeps): Promise<JobResult> {
-  const result: JobResult = { built: [], changed: [], failed: [] };
+  const result: JobResult = { built: [], changed: [], degraded: [], failed: [] };
   const queue = [...deps.cities];
 
   async function worker() {
@@ -29,7 +29,7 @@ export async function runSnapshotJob(deps: JobDeps): Promise<JobResult> {
       try {
         const data = await deps.build(slug);
         if (data.status !== "ok") {
-          result.failed.push({ city: slug, reason: data.reason });
+          result.degraded.push({ city: slug, reason: data.reason });
           continue;
         }
         const before = await deps.read(slug);

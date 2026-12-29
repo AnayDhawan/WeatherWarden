@@ -19,16 +19,23 @@ describe("snapshot job", () => {
   it("stores a city, and reports it as changed only when the numbers move", async () => {
     const store = memory();
     const first = await runSnapshotJob({ cities: ["berlin"], build, ...store });
-    expect(first).toEqual({ built: ["berlin"], changed: ["berlin"], failed: [] });
+    expect(first).toEqual({ built: ["berlin"], changed: ["berlin"], degraded: [], failed: [] });
     const second = await runSnapshotJob({ cities: ["berlin"], build, ...store });
-    expect(second).toEqual({ built: ["berlin"], changed: [], failed: [] });
+    expect(second).toEqual({ built: ["berlin"], changed: [], degraded: [], failed: [] });
   });
 
   it("reports a city that cannot be built and goes on with the rest", async () => {
     const store = memory();
     const r = await runSnapshotJob({ cities: ["stockholm", "berlin"], build, ...store, parallel: 1 });
     expect(r.built).toEqual(["berlin"]);
-    expect(r.failed.map((f) => f.city)).toEqual(["stockholm"]);
+    expect(r.degraded.map((f) => f.city)).toEqual(["stockholm"]);
+    expect(r.failed).toEqual([]);
+  });
+
+  it("counts a city whose build throws as failed, not degraded", async () => {
+    const r = await runSnapshotJob({ cities: ["berlin"], build: async () => Promise.reject(new Error("boom")), ...memory() });
+    expect(r.degraded).toEqual([]);
+    expect(r.failed).toEqual([{ city: "berlin", reason: "boom" }]);
   });
 
   it("does not call a source once the budget guard says no", async () => {

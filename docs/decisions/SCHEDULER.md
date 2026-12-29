@@ -20,7 +20,7 @@ GitHub turns a scheduled workflow off after 60 days with no repository activity;
 - Results go to Upstash Redis (already used by the rate limit) and expire after 2 hours.
 - Pages and `/api/v1` read the stored snapshot. The API uses it for up to 60 minutes, then builds its own.
 - Only city pages whose numbers changed are revalidated.
-- Any city that fails makes the route answer 502, so the run is red.
+- A city with no live data is listed in `degraded` and the run stays green. A thrown error, or no city built at all, answers 502, so the run is red.
 
 ## Budget
 

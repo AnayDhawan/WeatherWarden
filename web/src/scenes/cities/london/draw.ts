@@ -184,8 +184,9 @@ export function draw(c: Canvas): void {
   c.R(160, HOR + 23, W - 1, HOR + 24, "#2E8B3A");
   // trees
   for (const [tx, base] of [[22, HOR + 46], [300, HOR + 44]] as const) {
-    c.R(tx - 1, HOR + 14, tx + 1, base, "#5A3A22");
-    c.R(tx - 1, HOR + 14, tx - 1, base, "#7A5230");
+    // the trunk starts up inside the leaves (the canopy is drawn on top of it), so no gap shows between the two
+    c.R(tx - 1, HOR - 4, tx + 1, base, "#5A3A22");
+    c.R(tx - 1, HOR - 4, tx - 1, base, "#7A5230");
     canopy(c, tx, HOR - 2, 16, 12, tx);
   }
   lamp(c, 80, HOR + 4, HOR - 38);

@@ -239,7 +239,7 @@ def scene(W,H,P=6,seed=11,mode='night',moon=True,text_box=None,skyline=True,snap
         while c<C:
             bw=rr.randint(3,6); bh=rr.randint(int(R*.04),int(R*.17))
             if 0.18<c/C<0.55 or c/C>0.7: bh=int(bh*.55)
-            G.rect(c,base-bh,c+bw-1,base+6,K['sk'])
+            G.rect(c,base-bh,c+bw-1,base+14,K['sk'])  # runs down under the far hills, so a dip in the hills never shows a gap under a building
             for wy in range(base-bh+2,base-1,3):
                 for wx in range(c+1,c+bw-1,2):
                     if rr.random()<.30: G.put(wx,wy,K['win'])

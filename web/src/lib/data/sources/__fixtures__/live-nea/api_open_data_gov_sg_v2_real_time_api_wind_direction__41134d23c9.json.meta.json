@@ -1,0 +1,7 @@
+{
+  "url": "https://api-open.data.gov.sg/v2/real-time/api/wind-direction",
+  "fetchedAt": "2026-12-29T18:38:01.962Z",
+  "kind": "recorded",
+  "status": 200,
+  "contentType": "application/json; charset=utf-8"
+}

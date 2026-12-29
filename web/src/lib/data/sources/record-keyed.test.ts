@@ -8,6 +8,7 @@ import { describe, expect, it } from "vitest";
 import { cityQuery } from "../cityQuery";
 import { airnow } from "./airnow";
 import { cpcb } from "./cpcb-data-gov-in";
+import { createNea } from "./nea-data-gov-sg";
 import { openaq } from "./openaq";
 import { FIXTURE_DIR, recordingFetch } from "./testing";
 
@@ -34,5 +35,17 @@ describe.skipIf(!process.env.WW_RECORD_KEYED)("record keyed fixtures (network, k
     const r = await cpcb.fetch(cityQuery("mumbai"), { fetch: recordingFetch(globalThis.fetch, dir), now: () => new Date(), env });
     console.log(`cpcb mumbai: ok=${r.ok} obs=${r.observations.length} ${r.error ?? ""}`);
     expect(r.ok).toBe(true);
+  }, 120_000);
+
+  it("records NEA Singapore with the data.gov.sg key", async () => {
+    const dir = path.join(FIXTURE_DIR, "live-nea");
+    fs.rmSync(dir, { recursive: true, force: true });
+    const env = { DATA_GOV_SG_API_KEY: process.env.DATA_GOV_SG_API_KEY };
+    expect(env.DATA_GOV_SG_API_KEY).toBeTruthy();
+    const at = new Date();
+    const r = await createNea().fetch(cityQuery("singapore"), { fetch: recordingFetch(globalThis.fetch, dir), now: () => at, env });
+    console.log(`nea singapore: ok=${r.ok} obs=${r.observations.length} ${r.extras?.notes?.join("; ") ?? ""}`);
+    expect(r.ok).toBe(true);
+    fs.writeFileSync(path.join(dir, "RECORDED_AT.json"), `${JSON.stringify({ iso: at.toISOString() }, null, 2)}\n`);
   }, 120_000);
 });

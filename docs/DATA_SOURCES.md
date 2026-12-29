@@ -222,3 +222,7 @@ which is impossible in mg/m3. PM2.5 at the same hour, against OpenAQ station rea
 The adapter converts scores back (24 h means, 8 h for O3 and CO; scores above 400 are dropped). The source is switched off in the current
 blend (`fusion/aq-tiers.ts`): long means are not current readings. OpenAQ carries CPCB stations with hourly concentrations, sometimes late.
 
+## data.gov.sg with a key (checked 2026-12-30, W1-24)
+
+All NEA calls answered with `DATA_GOV_SG_API_KEY` sent as `x-api-key`; field names and `+08:00` stamps match the adapter. Recorded in
+`__fixtures__/live-nea/` and replayed by `live-nea.test.ts`.

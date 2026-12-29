@@ -28,6 +28,7 @@ Shared and frozen unless the owner of the change updates every consumer: `web/sr
 
 Format: `date | task | evidence (command, result, files touched)`
 
+- 2026-12-29 | 2026-12-30 PR 89 review: items 1, 2, 4, 6 fixed, key and account small points, CPCB no longer fetched, keyed data.gov.sg run recorded. Item 3: one local run built 16 of 16 in 29 s. Item 5: Vercel does not cache requests with Authorization. All checks green, 1498 tests.
 - 2026-12-29 | 2026-12-29 W1-24: live run with the data.gov.in key. avg_value is an index score, not a concentration: now converted back, CPCB kept out of the blend and of ?source (DATA_SOURCES.md). Question for Anay: keep it off, or show 24 h means somewhere? Default used: off. Supabase RLS test passed 3 of 3. All checks green, 1478 tests.
 - 2026-12-29 | 2026-12-29 W2-28: package names picked (docs/decisions/PACKAGES.md), clients/ rewritten for /api/v1 as weatherwarden (npm, PyPI), CI dry runs added. npm pack dry run done locally; the Python build dry run runs only in CI (no hatchling here). Nothing published. All checks green, 1475 tests.
 - 2026-12-29 | 2026-12-29 W2-27: curl on /<city> returns an ASCII card (/card/[city]); /embed/[city] is a framable page with its own strict CSP; both on /docs/recipes. Tried on a local production build. All checks green, 1475 tests.

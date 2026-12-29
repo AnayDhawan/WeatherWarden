@@ -1,0 +1,17 @@
+name: snapshot
+on:
+  schedule:
+    - cron: "7 * * * *"
+  workflow_dispatch:
+permissions: {}
+
+jobs:
+  build:
+    if: github.repository == 'AnayDhawan/WeatherWarden'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Build and store every city
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: curl --fail-with-body --silent --show-error --max-time 120 -H "Authorization: Bearer $CRON_SECRET" https://weather-warden.vercel.app/api/cron/snapshot

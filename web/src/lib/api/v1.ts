@@ -1,5 +1,6 @@
 // Shared parts of the /api/v1 routes: CORS, attribution, cache, rate limit and the error answers. Server only.
 import { getSnapshotService } from "@/lib/data/snapshot/server";
+import { readStored } from "@/lib/data/snapshot/store";
 import type { BuildAqOptionsLite } from "@/lib/data/snapshot/settings";
 import type { CitySnapshot, Provenance } from "@/lib/data/types";
 import { SITE_URL } from "@/lib/ww/site";
@@ -53,11 +54,23 @@ export async function guarded(req: Request, make: () => Response | Promise<Respo
   return res;
 }
 
+// The hourly snapshot is used while it is younger than the "now" stale limit.
+const STORED_MAX_MS = 60 * 60_000;
+
+async function storedFor(slug: string) {
+  const stored = await readStored(slug);
+  if (!stored) return null;
+  const ageMs = Date.now() - Date.parse(stored.storedAt);
+  if (ageMs < 0 || ageMs > STORED_MAX_MS) return null;
+  return { status: "ok" as const, snapshot: stored.snapshot, cache: { state: ageMs <= 10 * 60_000 ? "fresh" : "stale", ageMs } };
+}
+
 /** Checks the limit and the slug, loads the snapshot, and hands it to `make`. Every failure is already an answer. */
 export function withSnapshot(req: Request, slug: string, aq: BuildAqOptionsLite | undefined, make: (s: Served) => Response): Promise<Response> {
   return guarded(req, async () => {
     if (!SLUG.test(slug)) return fail(404, "unknown-city");
-    const r = await getSnapshotService().get(slug, aq);
+    // The stored snapshot is the blend; one chosen source is always built.
+    const r = (aq?.source ? null : await storedFor(slug)) ?? (await getSnapshotService().get(slug, aq));
     if (r.status === "unknown-city") return fail(404, "unknown-city");
     if (r.status === "no-live-data") {
       return fail(503, "no-live-data", { reason: r.reason, sources: r.provenance }, { "Cache-Control": "public, s-maxage=30, stale-while-revalidate=60", "Retry-After": "60" });

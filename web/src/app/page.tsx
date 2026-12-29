@@ -11,6 +11,9 @@ export const metadata = {
   title: "WeatherWarden",
 };
 
+// Picks up the hourly snapshot.
+export const revalidate = 3600;
+
 export default async function HomePage() {
   return (
     <>

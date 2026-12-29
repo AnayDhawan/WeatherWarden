@@ -12,6 +12,9 @@ export const metadata = {
   title: "Dashboard | WeatherWarden",
 };
 
+// Picks up the hourly snapshot.
+export const revalidate = 3600;
+
 /**
  * The dashboard shell. The watchlist itself (saving places on this device, adding, reordering, my location) is P8X and waits for the R-8X release
  * box, so this page is the finished empty state and one sample tile built from the recorded replay, for review. No storage, no data leaves the device.

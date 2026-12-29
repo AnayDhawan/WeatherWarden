@@ -13,12 +13,15 @@ const SERVER_ONLY = [
   "src/lib/data/cache",
   "src/lib/data/registry",
   "src/lib/data/snapshot/server",
+  "src/lib/data/snapshot/store",
   "src/lib/data/snapshot/service",
   "src/lib/data/snapshot/build",
   "src/lib/data/cityQuery",
   "src/lib/ww/config",
 ];
 const ENV_NAMES = [...new Set(SOURCES.flatMap((s) => s.envVars))];
+// Server secrets that are not source keys; checked in the build output only.
+const SERVER_SECRETS = ["UPSTASH_REDIS_REST_TOKEN", "CRON_SECRET"];
 
 function walk(dir: string): string[] {
   return fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
@@ -97,13 +100,14 @@ describe("build output has no keys", () => {
   }
 
   it.skipIf(!hasBuild)("no env var name or key value in .next/static or public/", () => {
-    const secretValues = ENV_NAMES.map((n) => process.env[n]).filter((v): v is string => !!v && v.length >= 8);
+    const names = [...ENV_NAMES, ...SERVER_SECRETS];
+    const secretValues = names.map((n) => process.env[n]).filter((v): v is string => !!v && v.length >= 8);
     const hits: string[] = [];
     for (const root of roots) {
       for (const f of allFiles(root)) {
         if (/\.(png|jpg|jpeg|webp|ico|woff2?|ttf|gif|mp4|webm)$/i.test(f)) continue;
         const text = fs.readFileSync(f, "utf8");
-        for (const n of ENV_NAMES) if (text.includes(n)) hits.push(`${path.relative(WEB, f)}: name ${n}`);
+        for (const n of names) if (text.includes(n)) hits.push(`${path.relative(WEB, f)}: name ${n}`);
         for (const v of secretValues) if (text.includes(v)) hits.push(`${path.relative(WEB, f)}: a key value`);
       }
     }

@@ -23,9 +23,14 @@ Names only; the list is `web/.env.example` and `src/lib/data/envExample.test.ts`
 | `DATA_GOV_IN_API_KEY` | CPCB air quality (India) | CPCB is skipped |
 | `DATA_GOV_SG_API_KEY` | Higher limits for Singapore NEA | NEA runs at the keyless limit |
 | `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | API rate limit (both, or neither) | no rate limit |
+| `CRON_SECRET` | the hourly snapshot job (also a GitHub Actions secret) | the job answers 401 |
 | `MET_OFFICE_API_KEY` | planned, unused | none |
 
 A skipped source is listed as skipped in every snapshot's provenance; it is never counted as a failure. Never paste a key into an issue, a pull request or chat.
+
+## Hourly snapshot job
+
+`.github/workflows/snapshot.yml` calls `/api/cron/snapshot` once an hour (why: `docs/decisions/SCHEDULER.md`). It needs `CRON_SECRET` with the same value in Vercel (Production) and in the repository (Settings, Secrets and variables, Actions), plus the Upstash pair in Vercel. Run it once by hand (Actions, snapshot, Run workflow) and check that the log lists all 16 cities in `built`.
 
 ## Preview deploys on pull requests
 
@@ -42,4 +47,4 @@ curl -s https://weather-warden.vercel.app/api/v1/cities | head -c 200
 curl -sI https://weather-warden.vercel.app/api/v1/city/singapore | grep -i -E "^(HTTP|cache-control|access-control-allow-origin|ratelimit-policy)"
 ```
 
-`ratelimit-policy` shows only when both Upstash variables are set. Pages still show the recorded sample until the switch in `web/src/lib/ww/snapshots.ts`; the API is live.
+`ratelimit-policy` shows only when both Upstash variables are set. Pages show the recorded sample until the first hourly snapshot is stored.

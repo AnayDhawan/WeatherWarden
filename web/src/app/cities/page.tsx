@@ -10,6 +10,9 @@ export const metadata = {
   title: "Cities | WeatherWarden",
 };
 
+// Picks up the hourly snapshot.
+export const revalidate = 3600;
+
 export default async function CitiesPage() {
   const cities = loadCities();
   const items: CityItem[] = [];

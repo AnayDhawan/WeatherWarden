@@ -1,11 +1,11 @@
-// City data for pages, server only. Until live keys and a scheduler exist, pages read the snapshot service fed by the recorded
-// fixture replay (lib/data/sources/testing.ts) at the recording's own clock. No keys are passed, so keyed sources are skipped and
-// their synthetic fixtures are never shown. A city with no recorded fixtures gets "no live data".
+// City data for pages, server only. A page shows the hourly stored snapshot when there is one. Without it, the recorded fixture
+// replay at the recording's own clock, with no keys, so synthetic keyed fixtures are never shown.
 import fs from "node:fs";
 import path from "node:path";
 import { cityQuery } from "../data/cityQuery";
 import { FIXTURE_DIR, replayFetch } from "../data/sources/testing";
 import { createCitySnapshotService } from "../data/snapshot/service";
+import { readStored } from "../data/snapshot/store";
 import type { CitySnapshot, Provenance } from "../data/types";
 import { loadCity } from "./config";
 import { localIndexFor } from "./localIndex";
@@ -48,7 +48,13 @@ function serviceFor(slug: string) {
   return svc;
 }
 
-export async function loadCityData(slug: string, svc = serviceFor(slug)): Promise<CityData> {
+/** With a service given, builds from it. Without one, the stored hourly snapshot, else the replay. */
+export async function loadCityData(slug: string, svc?: ReturnType<typeof replayService>): Promise<CityData> {
+  if (!svc) {
+    const stored = await readStored(slug, { next: { revalidate: 3600 } });
+    if (stored) return { status: "ok", snapshot: stored.snapshot, aqBySource: stored.aqBySource, clock: new Date().toISOString(), replay: false };
+    svc = serviceFor(slug);
+  }
   const local = localIndexFor(slug);
   const r = await svc.get(slug, local ? { local } : undefined);
   if (r.status === "unknown-city") throw new Error(`unknown city: ${slug}`);

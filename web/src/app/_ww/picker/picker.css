@@ -1,7 +1,11 @@
 /* City and ward pickers: search toolbar, city cards with a small sky strip, empty state. */
 .ww-toolbar { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--ww-space-2); margin: 0 0 var(--ww-space-1); }
 .ww-toolbar .ww-field__input { min-height: 44px; box-sizing: border-box; }
-.ww-citycard { display: flex !important; flex-direction: column; gap: 0.25rem; }
+/* a city card: the picture across the top, then the name, country, local time, area count and the data line */
+.ww-citycard { display: flex !important; flex-direction: column; padding: 0 !important; overflow: hidden; }
+.ww-citycard .ww-cityart { border-bottom: 1px solid var(--ww-border); }
+.ww-citycard__body { display: flex !important; flex-direction: column; gap: 0.25rem; padding: var(--ww-space-2); }
+.ww-citycard__areas { font-size: var(--ww-fs-small); }
 .ww-citycard__time { min-height: 1.4em; font-size: var(--ww-fs-small); color: var(--ww-dim); }
 .ww-citycard__data { display: flex !important; flex-wrap: wrap; align-items: center; gap: var(--ww-space-1); font-size: var(--ww-fs-small); }
 .ww-empty { padding: var(--ww-space-3); background: var(--ww-surface); border: 1px dashed var(--ww-border-strong); border-radius: var(--ww-radius); }

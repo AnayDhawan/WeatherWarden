@@ -5,6 +5,7 @@ import { useEffect, useId, useState } from "react";
 import { useSettings } from "@/lib/settings/browser";
 import { resolveUnits, showTemp } from "@/lib/settings/units";
 import { skyAt } from "@/lib/sky/sky";
+import CityArt from "../CityArt";
 import Button from "../kit/Button";
 import StateBadge from "../kit/StateBadge";
 import { formatDataDate, type HonestState } from "../kit/states";
@@ -14,7 +15,8 @@ export type CityItem = {
   slug: string;
   name: string;
   country: string;
-  wave: number;
+  /** "24 wards", "59 community districts": the city's own area count and unit, or null when it has no area registry yet. */
+  areas: string | null;
   tz: string;
   lat: number;
   lon: number;
@@ -23,7 +25,7 @@ export type CityItem = {
   temp: { c: number; date: string; state: HonestState } | null;
 };
 
-type Sort = "wave" | "name" | "time";
+type Sort = "default" | "name" | "time";
 
 /** Minutes past local midnight in `tz` at `now`. */
 function localMinutes(now: Date, tz: string): number {
@@ -45,33 +47,37 @@ function Card({ c, now }: { c: CityItem; now: Date | null }) {
   return (
     <li>
       <Link className="ww-card ww-citycard" href={`/${c.slug}`}>
-        <strong>{c.name}</strong>
-        <span className="ww-muted">{c.country}</span>
-        <span className="ww-citycard__time" data-testid="city-time">
-          {now && sky ? `${clock(localMinutes(now, c.tz))}, ${sky.polar === "up" ? "sun up all day" : sky.polar === "down" ? "sun down all day" : sky.phase}` : ""}
-        </span>
-        <span className="ww-citycard__data">
-          {c.temp && t ? (
-            <>
-              <StateBadge state={c.temp.state} />
-              <span>
-                {t.value}
-                {t.unit}, {formatDataDate(c.temp.date)}
-              </span>
-            </>
-          ) : (
-            <StateBadge state="no live data" />
-          )}
+        <CityArt slug={c.slug} />
+        <span className="ww-citycard__body">
+          <strong>{c.name}</strong>
+          <span className="ww-muted">{c.country}</span>
+          <span className="ww-citycard__time" data-testid="city-time">
+            {now && sky ? `${clock(localMinutes(now, c.tz))}, ${sky.polar === "up" ? "sun up all day" : sky.polar === "down" ? "sun down all day" : sky.phase}` : ""}
+          </span>
+          {c.areas ? <span className="ww-citycard__areas">{c.areas}</span> : null}
+          <span className="ww-citycard__data">
+            {c.temp && t ? (
+              <>
+                <StateBadge state={c.temp.state} />
+                <span>
+                  {t.value}
+                  {t.unit}, {formatDataDate(c.temp.date)}
+                </span>
+              </>
+            ) : (
+              <StateBadge state="no live data" />
+            )}
+          </span>
         </span>
       </Link>
     </li>
   );
 }
 
-/** The full city directory: search by name or country, sort by wave (grouped), name or local time. */
+/** The full city directory: a picture card per city, search by name or country, sort by the default order, name or local time. */
 export default function CityDirectory({ cities }: { cities: CityItem[] }) {
   const [q, setQ] = useState("");
-  const [sort, setSort] = useState<Sort>("wave");
+  const [sort, setSort] = useState<Sort>("default");
   const [now, setNow] = useState<Date | null>(null);
   const searchId = useId();
   const sortId = useId();
@@ -94,7 +100,6 @@ export default function CityDirectory({ cities }: { cities: CityItem[] }) {
       : sort === "time" && now
         ? [...shown].sort((a, b) => localMinutes(now, a.tz) - localMinutes(now, b.tz))
         : shown;
-  const waves = [...new Set(sorted.map((c) => c.wave))].sort((a, b) => a - b);
 
   return (
     <>
@@ -110,7 +115,7 @@ export default function CityDirectory({ cities }: { cities: CityItem[] }) {
             sort
           </label>
           <select id={sortId} className="ww-select" value={sort} onChange={(e) => setSort(e.target.value as Sort)} data-testid="city-sort">
-            <option value="wave">by wave</option>
+            <option value="default">default order</option>
             <option value="name">by name</option>
             <option value="time">by local time</option>
           </select>
@@ -126,19 +131,6 @@ export default function CityDirectory({ cities }: { cities: CityItem[] }) {
             clear search
           </Button>
         </div>
-      ) : sort === "wave" ? (
-        waves.map((w) => (
-          <section key={w} aria-labelledby={`wave-${w}`}>
-            <h2 id={`wave-${w}`}>Wave {w}</h2>
-            <ul className="ww-grid ww-grid--cities" data-testid="city-list">
-              {sorted
-                .filter((c) => c.wave === w)
-                .map((c) => (
-                  <Card key={c.slug} c={c} now={now} />
-                ))}
-            </ul>
-          </section>
-        ))
       ) : (
         <ul className="ww-grid ww-grid--cities" data-testid="city-list">
           {sorted.map((c) => (

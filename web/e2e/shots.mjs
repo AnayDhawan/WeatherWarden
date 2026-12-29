@@ -30,7 +30,7 @@ const fail = (msg) => {
 
 async function checkPage(browser, route, theme, width) {
   const label = `${route} ${theme} ${width}`;
-  const context = await browser.newContext({ viewport: { width, height: 900 } });
+  const context = await browser.newContext({ viewport: { width, height: 900 }, colorScheme: "dark" });
   await context.addInitScript((t) => {
     try {
       localStorage.setItem("ww-theme", t);
@@ -93,7 +93,7 @@ async function checkPage(browser, route, theme, width) {
 }
 
 async function checkShellKeyboard(browser) {
-  const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, colorScheme: "dark" });
   const page = await context.newPage();
   await page.goto(BASE + "/", { waitUntil: "networkidle" });
   await page.keyboard.press("Tab");
@@ -103,30 +103,35 @@ async function checkShellKeyboard(browser) {
   const mainFocused = await page.evaluate(() => document.activeElement?.id);
   if (mainFocused !== "main") fail(`keyboard: skip link leaves focus on "${mainFocused}"`);
 
-  const toggle = page.getByTestId("theme-toggle");
-  const box = await toggle.boundingBox();
-  if (!box || box.height < 44 || box.width < 44) fail(`keyboard: theme switch is ${box?.width}x${box?.height}`);
-  await toggle.focus();
+  // the theme control: three radios (system, day, dark), each 44 px or more, the label says what it picks, Space picks it, the focus ring shows
+  const group = page.getByTestId("theme-toggle");
+  const dayRadio = page.getByTestId("theme-day");
+  for (const id of ["theme-system", "theme-day", "theme-night"]) {
+    const box = await page.getByTestId(id).boundingBox();
+    if (!box || box.height < 44 || box.width < 44) fail(`keyboard: ${id} is ${box?.width}x${box?.height}`);
+  }
   const before = await page.getAttribute("[data-testid=ww-shell]", "data-theme");
+  await dayRadio.focus();
   await page.keyboard.press("Space");
   const after = await page.getAttribute("[data-testid=ww-shell]", "data-theme");
-  const checked = await toggle.getAttribute("aria-checked");
-  if (before === after) fail("keyboard: Space did not toggle the theme");
-  if ((after === "day") !== (checked === "true")) fail(`keyboard: aria-checked ${checked} with theme ${after}`);
-  const name = await toggle.evaluate((el) => el.textContent.trim());
-  if (!/day theme/i.test(name)) fail(`keyboard: switch label is "${name}"`);
-  const ring = await toggle.evaluate((el) => getComputedStyle(el).outlineStyle + " " + getComputedStyle(el).outlineWidth);
+  const htmlTheme = await page.evaluate(() => document.documentElement.dataset.theme);
+  if (before !== "night") fail(`keyboard: a dark device starts on ${before}, want night`);
+  if (after !== "day" || htmlTheme !== "day") fail(`keyboard: Space on the day radio gives shell ${after}, html ${htmlTheme}`);
+  const name = await dayRadio.getAttribute("aria-label");
+  if (!/day theme/i.test(name ?? "")) fail(`keyboard: radio label is "${name}"`);
+  if ((await group.getAttribute("role")) !== "radiogroup") fail("keyboard: the theme control is not a radiogroup");
+  const ring = await dayRadio.evaluate((el) => getComputedStyle(el.nextElementSibling).outlineStyle + " " + getComputedStyle(el.nextElementSibling).outlineWidth);
   if (!/solid 3px/.test(ring)) fail(`keyboard: focus ring is "${ring}"`);
-  console.log(`ok   keyboard: skip link, switch ${before} -> ${after}, label "${name}"`);
+  console.log(`ok   keyboard: skip link, theme ${before} -> ${after}, label "${name}"`);
   await context.close();
 }
 
 async function checkReducedMotion(browser) {
-  const context = await browser.newContext({ reducedMotion: "reduce" });
+  const context = await browser.newContext({ reducedMotion: "reduce", colorScheme: "dark" });
   const page = await context.newPage();
   await page.goto(BASE + "/design", { waitUntil: "networkidle" });
   const moving = await page.evaluate(() =>
-    [...document.querySelectorAll(".ww-btn, .ww-switch__knob")].filter((el) => parseFloat(getComputedStyle(el).transitionDuration) > 0).length,
+    [...document.querySelectorAll(".ww-btn, .ww-theme__face")].filter((el) => parseFloat(getComputedStyle(el).transitionDuration) > 0).length,
   );
   if (moving > 0) fail(`reduced motion: ${moving} elements still transition`);
   console.log("ok   reduced motion: no transitions");
@@ -134,7 +139,7 @@ async function checkReducedMotion(browser) {
 }
 
 async function checkDesignHeroes(browser) {
-  const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, colorScheme: "dark" });
   const page = await context.newPage();
   await page.goto(BASE + "/design", { waitUntil: "networkidle" });
   await page.waitForTimeout(800);
@@ -165,7 +170,7 @@ async function checkDesignHeroes(browser) {
 }
 
 async function checkWidgets(browser) {
-  const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, colorScheme: "dark" });
   const page = await context.newPage();
   await page.goto(BASE + "/design", { waitUntil: "networkidle" });
   const hits = page.locator(".ww-spark").first().locator(".ww-spark__hit");
@@ -190,7 +195,7 @@ async function checkWidgets(browser) {
 /** Drawn scene: ready after the lazy import, 16:9 and covering the hero, not blank, and identical before and after the site theme is toggled on the same page (the theme never touches the scene). */
 async function checkDrawnScene(browser, route) {
   const label = `drawn scene ${route}`;
-  const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, colorScheme: "dark" });
   await context.addInitScript(() => {
     try {
       localStorage.setItem("ww-theme", "night");
@@ -225,7 +230,7 @@ async function checkDrawnScene(browser, route) {
   if (before.colours < 20) fail(`${label}: canvas holds only ${before.colours} colours`);
   if (Math.abs(before.w / before.hgt - 16 / 9) > 0.02) fail(`${label}: canvas is ${before.w}x${before.hgt}, not 16:9`);
   if (!before.covers) fail(`${label}: canvas does not cover the hero`);
-  await page.getByTestId("theme-toggle").click();
+  await page.getByTestId("theme-day").check();
   await page.waitForTimeout(300);
   const after = await read();
   if (after.shell !== "day") fail(`${label}: toggle left the theme at ${after.shell}`);
@@ -237,7 +242,7 @@ async function checkDrawnScene(browser, route) {
 /** Phone window: the canvas covers the whole box (no blank edge) and the box shows the scene's focus region. */
 async function checkDrawnCrop(browser, route) {
   const label = `drawn crop ${route}`;
-  const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, colorScheme: "dark" });
   const page = await context.newPage();
   await page.goto(BASE + route, { waitUntil: "networkidle" });
   try {
@@ -262,7 +267,7 @@ async function checkDrawnCrop(browser, route) {
  *  and the nav is hidden until the visitor scrolls; then it is solid and sticky and the footer is whole. Other pages keep a sticky nav. */
 async function checkChrome(browser) {
   for (const [w, h] of [[1280, 800], [390, 844], [1920, 1080], [2560, 1080]]) {
-    const context = await browser.newContext({ viewport: { width: w, height: h } });
+    const context = await browser.newContext({ viewport: { width: w, height: h }, colorScheme: "dark" });
     const page = await context.newPage();
     await page.goto(BASE + "/", { waitUntil: "networkidle" });
     const label = `lander ${w}x${h}`;
@@ -334,12 +339,12 @@ async function checkChrome(browser) {
   }
 }
 
-// Nav has no boundary line, the scrollbar is the themed pixel one, the home picker is 4 x 4, every wave has 4 cities.
+// Nav has no boundary line, the scrollbar is the thin gray one, the home page has the 5 city stack (a staircase on a desktop, 2 columns on a phone) and /cities has 16 picture cards.
 async function checkSite(browser) {
   for (const theme of THEMES) {
     for (const width of WIDTHS) {
       const label = `site ${theme} ${width}`;
-      const context = await browser.newContext({ viewport: { width, height: 900 } });
+      const context = await browser.newContext({ viewport: { width, height: 900 }, colorScheme: "dark" });
       await context.addInitScript((t) => {
         try {
           localStorage.setItem("ww-theme", t);
@@ -347,41 +352,53 @@ async function checkSite(browser) {
       }, theme);
       const page = await context.newPage();
       await page.goto(BASE + "/", { waitUntil: "networkidle" });
-      await page.evaluate(() => window.scrollTo(0, 2000));
-      await page.waitForTimeout(300);
+      // the stack flies in once when it is scrolled to (about a second), so measure after that
+      await page.evaluate(() => document.querySelector("#cities").scrollIntoView());
+      await page.waitForTimeout(1600);
       const r = await page.evaluate(() => {
         const hd = document.querySelector("[data-testid=ww-header]");
         const cs = getComputedStyle(hd);
         const bar = innerWidth - document.documentElement.clientWidth;
-        const cards = [...document.querySelectorAll("[data-testid=city-list] .ww-card")].map((c) => c.getBoundingClientRect());
+        const cards = [...document.querySelectorAll("[data-testid=stack-card]")].map((c) => c.getBoundingClientRect());
         const lefts = new Set(cards.map((c) => Math.round(c.left)));
         const tops = new Set(cards.map((c) => Math.round(c.top)));
+        const more = document.querySelector("[data-testid=view-more-cities]");
         return {
           borderB: cs.borderBottomWidth, shadow: cs.boxShadow, bg: cs.backgroundColor,
           htmlTheme: document.documentElement.dataset.theme, bar,
           cards: cards.length, cols: lefts.size, rows: tops.size,
+          // a fan climbs: each card to the right of and above the one in front of it
+          stairs: cards.every((c, i) => i === 0 || (c.left > cards[i - 1].left && c.top < cards[i - 1].top)),
+          more: more ? more.getAttribute("href") : null,
+          facts: document.querySelectorAll("[data-testid=home-facts] li").length,
+          tiles: document.querySelectorAll(".ww-feat__tile").length,
+          faq: document.querySelectorAll("[data-testid=home-faq] .ww-faq__q").length,
           overflow: document.documentElement.scrollWidth > document.documentElement.clientWidth,
         };
       });
       if (r.borderB !== "0px" || r.shadow !== "none") fail(`${label}: header has a boundary (border ${r.borderB}, shadow ${r.shadow})`);
       if (r.htmlTheme !== theme) fail(`${label}: html data-theme is ${r.htmlTheme}`);
-      if (r.cards !== 16) fail(`${label}: ${r.cards} city cards`);
-      const wantCols = width >= 900 ? 4 : 2;
-      if (r.cols !== wantCols || r.rows !== 16 / wantCols) fail(`${label}: grid is ${r.cols} x ${r.rows}, want ${wantCols} x ${16 / wantCols}`);
+      if (r.cards !== 5) fail(`${label}: ${r.cards} cards in the city stack, want 5`);
+      if (width >= 900 && !r.stairs) fail(`${label}: the city stack is not a staircase`);
+      if (width < 600 && r.cols !== 2) fail(`${label}: the phone stack has ${r.cols} columns, want 2`);
+      if (r.more !== "/cities") fail(`${label}: view more points to ${r.more}`);
+      if (r.facts !== 4 || r.tiles !== 4 || r.faq < 5) fail(`${label}: facts ${r.facts}, feature tiles ${r.tiles}, faq rows ${r.faq}`);
       if (r.overflow) fail(`${label}: horizontal overflow`);
-      await page.evaluate(() => document.querySelector("#cities").scrollIntoView());
-      await page.waitForTimeout(300);
       await page.screenshot({ path: path.join(SHOTS, `site-${theme}-${width}.png`) });
-      console.log(`ok   ${label}: no nav boundary, scrollbar ${r.bar}px, picker ${r.cols} x ${r.rows}`);
+      console.log(`ok   ${label}: no nav boundary, scrollbar ${r.bar}px, stack of ${r.cards} (${r.cols} columns), ${r.facts} facts, ${r.tiles} tiles, ${r.faq} faq rows`);
       await context.close();
     }
   }
-  const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, colorScheme: "dark" });
   const page = await context.newPage();
   await page.goto(BASE + "/cities", { waitUntil: "networkidle" });
-  const waves = await page.evaluate(() => [...document.querySelectorAll("section[aria-labelledby^=wave-]")].map((s) => s.querySelectorAll(".ww-card").length));
-  if (waves.join() !== "4,4,4,4") fail(`/cities: cities per wave ${waves.join(",")}, want 4,4,4,4`);
-  else console.log("ok   /cities: 4 waves of 4 cities");
+  const cards = await page.evaluate(() => ({
+    cards: document.querySelectorAll("[data-testid=city-list] .ww-card").length,
+    pics: document.querySelectorAll("[data-testid=city-list] .ww-card .ww-cityart").length,
+    visible: [...document.querySelectorAll("[data-testid=city-list] .ww-cityart")].filter((i) => i.getBoundingClientRect().width > 0).length,
+  }));
+  if (cards.cards !== 16 || cards.pics !== 32 || cards.visible !== 16) fail(`/cities: ${cards.cards} cards, ${cards.pics} pictures, ${cards.visible} showing, want 16, 32, 16`);
+  else console.log("ok   /cities: 16 picture cards, one picture showing on each");
   await page.screenshot({ path: path.join(SHOTS, "cities-1280.png"), fullPage: true });
   await context.close();
 }

@@ -1,0 +1,118 @@
+/*
+ * Home page, under the hero: numbers, the city stack, the feature tiles and the FAQ.
+ * One card style everywhere (1 px border, 8 px radius, no shadow), two body text sizes, JetBrains Mono for headings and big numbers.
+ * Sections are a plain 4 rem apart; there is no band, no logo wall and no call to action.
+ */
+.ww-home-section { margin-top: var(--ww-space-8); }
+.ww-shell .ww-home-section h2 { margin: 0 0 var(--ww-space-1); }
+
+/* ---- numbers: four counts, big number over a small label, an accent rule above each ---- */
+.ww-facts { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--ww-space-3) var(--ww-space-2); list-style: none; margin: var(--ww-space-6) 0 0; padding: 0; }
+.ww-facts__item { display: flex; flex-direction: column; gap: 0.25rem; margin: 0; padding-top: var(--ww-space-1); border-top: 2px solid var(--ww-accent); }
+.ww-facts__num { font-family: var(--ww-font-num), var(--ww-script-fallback); font-size: 2.5rem; font-weight: 600; line-height: 1.1; }
+.ww-facts__label { font-size: var(--ww-fs-small); color: var(--ww-dim); }
+@media (min-width: 40rem) {
+  .ww-facts { grid-template-columns: repeat(4, 1fr); gap: var(--ww-space-4); }
+}
+
+/* ---- cities: text on the left, the stack on the right; one column on a phone ---- */
+.ww-citysec { display: grid; gap: var(--ww-space-4); align-items: center; scroll-margin-top: 5rem; }
+.ww-citysec__more { margin-top: var(--ww-space-1); }
+@media (min-width: 56rem) {
+  .ww-citysec { grid-template-columns: 0.8fr 1.2fr; gap: var(--ww-space-6); }
+}
+
+/*
+ * The stack: five cards fanned up and to the right in steps (no rotation, a turned pixel picture would blur). Card i sits 80 units right and
+ * 50 units up from card i-1, and the first city is in front. One unit is 1/620 of the stack's width, so the whole fan scales with its box.
+ * Each card is a name strip on top (always visible, even on the cards behind) and the 16:9 picture under it.
+ * On a narrow box the fan becomes a plain grid, two to a row.
+ */
+.ww-stackwrap { container-type: inline-size; width: 100%; max-width: 40rem; margin-inline: auto; }
+.ww-stack { position: relative; aspect-ratio: 620 / 413; list-style: none; margin: 0; padding: 0; }
+.ww-stack__item {
+  --u: calc(100cqw / 620);
+  position: absolute;
+  left: calc(var(--i) * 80 * var(--u));
+  top: calc((var(--n) - 1 - var(--i)) * 50 * var(--u));
+  width: calc(300 * var(--u));
+  z-index: calc(var(--n) - var(--i));
+  margin: 0;
+  transition: transform 0.15s steps(3);
+}
+.ww-stack__item:hover, .ww-stack__item:focus-within { z-index: 20; transform: translateY(calc(-12 * var(--u))); }
+.ww-shell .ww-stack__card {
+  display: block;
+  overflow: hidden;
+  background: var(--ww-surface);
+  border: 1px solid var(--ww-border-strong);
+  border-radius: var(--ww-radius);
+  color: var(--ww-fg);
+  text-decoration: none;
+}
+.ww-shell .ww-stack__card:hover, .ww-shell .ww-stack__card:focus-visible { border-color: var(--ww-accent); }
+.ww-shell .ww-stack__card:focus-visible { outline: 3px solid var(--ww-focus); outline-offset: 2px; }
+.ww-stack__head { display: flex; align-items: center; justify-content: space-between; gap: var(--ww-space-1); height: calc(44 * var(--u)); padding: 0 var(--ww-space-1); font-size: var(--ww-fs-small); white-space: nowrap; }
+.ww-stack__head strong { font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.ww-stack__head span { color: var(--ww-dim); min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.ww-stack .ww-cityart { border-top: 1px solid var(--ww-border-strong); }
+
+/* the fly-in, once, when the stack is first scrolled into view: back cards first, in steps */
+@keyframes ww-stack-in {
+  from { opacity: 0; transform: translate(calc(300 * var(--u)), calc(-120 * var(--u))); }
+}
+.ww-stackwrap[data-seen="1"] .ww-stack__item { animation: ww-stack-in 0.5s steps(6) backwards; animation-delay: calc((var(--n) - 1 - var(--i)) * 0.12s); }
+
+/* a narrow box (a phone): no fan, a grid of two, the last city across both columns */
+@container (max-width: 33rem) {
+  .ww-stack { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ww-space-1); aspect-ratio: auto; }
+  .ww-stack__item { position: static; width: auto; min-width: 0; transform: none !important; animation: none !important; --u: 1px; }
+  .ww-stack__item:last-child { grid-column: 1 / -1; }
+  .ww-stack__head { height: 2.25rem; }
+}
+
+/* ---- features: two rows, wide then narrow, narrow then wide. Each tile is a small picture over a title and one line. ---- */
+.ww-sechead { display: grid; gap: var(--ww-space-1); margin-bottom: var(--ww-space-4); align-items: end; }
+.ww-sechead p { margin: 0; }
+@media (min-width: 52rem) {
+  .ww-sechead { grid-template-columns: 1fr 1fr; gap: var(--ww-space-4); }
+}
+.ww-feat { display: grid; gap: var(--ww-space-2); grid-template-columns: 1fr; }
+.ww-feat__tile { display: flex; flex-direction: column; gap: var(--ww-space-1); margin: 0; padding: var(--ww-space-2); background: var(--ww-surface); border: 1px solid var(--ww-border); border-radius: var(--ww-radius); }
+.ww-shell .ww-feat__tile h3 { margin: var(--ww-space-1) 0 0; font-size: 1.0625rem; }
+.ww-feat__tile p { margin: 0; font-size: var(--ww-fs-small); }
+.ww-feat__pic { display: flex; flex-wrap: wrap; align-items: center; align-content: center; justify-content: center; gap: var(--ww-space-1); min-height: 11rem; padding: var(--ww-space-2); background: var(--ww-bg); border: 1px solid var(--ww-border); border-radius: var(--ww-radius-sm); overflow: hidden; }
+.ww-feat__pic--split { display: grid; grid-template-columns: 1fr 1fr; gap: 0; padding: 0; }
+.ww-feat__pic--split img { display: block; width: 100%; height: 100%; min-height: 11rem; object-fit: cover; image-rendering: pixelated; }
+.ww-feat__pic--split img:first-child { object-position: left center; }
+.ww-feat__pic--split img:last-child { object-position: right center; }
+.ww-feat__pic--icons { gap: var(--ww-space-2); }
+.ww-feat__pic--badges .ww-risk { flex: 0 0 auto; }
+@media (min-width: 52rem) {
+  .ww-feat { grid-template-columns: repeat(3, 1fr); }
+  .ww-feat__tile--wide { grid-column: span 2; }
+  .ww-feat__tile:nth-child(3) { grid-column: 1; }
+}
+
+/* ---- FAQ: heading on the left, topics on the right ---- */
+.ww-faq { display: grid; gap: var(--ww-space-3); }
+@media (min-width: 56rem) {
+  .ww-faq { grid-template-columns: 0.8fr 1.2fr; gap: var(--ww-space-6); }
+}
+.ww-faq__list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--ww-border-strong); }
+.ww-faq__item { margin: 0; border-bottom: 1px solid var(--ww-border-strong); }
+.ww-shell .ww-faq__item h3 { margin: 0; font-size: var(--ww-fs-body); font-weight: 500; }
+.ww-faq__q { display: flex; align-items: center; gap: var(--ww-space-2); width: 100%; min-height: 4rem; padding: 0 var(--ww-space-1); background: none; border: 0; color: var(--ww-fg); font: inherit; text-align: left; cursor: pointer; }
+.ww-faq__q:hover .ww-faq__label { text-decoration: underline; text-decoration-color: var(--ww-accent); text-underline-offset: 4px; }
+.ww-shell .ww-faq__q:focus-visible { outline: 3px solid var(--ww-focus); outline-offset: -3px; }
+.ww-faq__n { color: var(--ww-dim); font-size: var(--ww-fs-small); }
+.ww-faq__label { flex: 1 1 auto; }
+/* plus that turns into a cross: two 2 px bars */
+.ww-faq__icon { position: relative; flex: 0 0 auto; width: 14px; height: 14px; }
+.ww-faq__icon::before, .ww-faq__icon::after { content: ""; position: absolute; background: var(--ww-fg); }
+.ww-faq__icon::before { left: 0; right: 0; top: 6px; height: 2px; }
+.ww-faq__icon::after { top: 0; bottom: 0; left: 6px; width: 2px; }
+.ww-faq__item[data-open="1"] .ww-faq__icon::after { display: none; }
+.ww-faq__item[data-open="1"] .ww-faq__icon::before { background: var(--ww-accent); }
+.ww-faq__a { padding: 0 var(--ww-space-1) var(--ww-space-2); }
+.ww-faq__a p { margin: 0; }

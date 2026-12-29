@@ -1,9 +1,10 @@
 import Image from "next/image";
-import CityPicker from "./_ww/CityPicker";
 import DitherEdge from "./_ww/kit/DitherEdge";
 import HeroScenery from "./_ww/kit/HeroScenery";
 import PrepaintScript from "./_ww/kit/PrepaintScript";
+import HomeFaq from "./_ww/home/HomeFaq";
 import HomeNow from "./_ww/home/HomeNow";
+import { HomeCities, HomeFacts, HomeFeatures } from "./_ww/home/HomeSections";
 import { TAGLINE } from "@/lib/ww/site";
 
 export const metadata = {
@@ -31,8 +32,11 @@ export default async function HomePage() {
 
       <HomeNow />
 
-      <h2 id="cities">Choose your city</h2>
-      <CityPicker />
+      {/* under the hero: four counts, five cities as a stack of pictures, four features, a FAQ. No call to action, no logo wall. */}
+      <HomeFacts />
+      <HomeCities />
+      <HomeFeatures />
+      <HomeFaq />
     </>
   );
 }

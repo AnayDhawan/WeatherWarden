@@ -4,13 +4,20 @@ import { describe, expect, it, vi } from "vitest";
 import CityDirectory, { type CityItem } from "./CityDirectory";
 import WardPicker from "./WardPicker";
 
-const city = (slug: string, name: string, wave: number, tz: string): CityItem => ({ slug, name, country: "X", wave, tz, lat: 0, lon: 0, units: "metric", temp: null });
-const CITIES = [city("mumbai", "Mumbai", 1, "Asia/Kolkata"), city("berlin", "Berlin", 1, "Europe/Berlin"), city("dubai", "Dubai", 2, "Asia/Dubai")];
+const city = (slug: string, name: string, tz: string, areas: string | null = null): CityItem => ({ slug, name, country: "X", areas, tz, lat: 0, lon: 0, units: "metric", temp: null });
+const CITIES = [city("mumbai", "Mumbai", "Asia/Kolkata", "24 wards"), city("berlin", "Berlin", "Europe/Berlin"), city("dubai", "Dubai", "Asia/Dubai")];
 
 describe("CityDirectory", () => {
-  it("groups by wave by default, filters by search, and offers to clear an empty search", () => {
+  it("lists every city once in the default order with its picture and area count, filters by search, and offers to clear an empty search", () => {
     render(<CityDirectory cities={CITIES} />);
-    expect(screen.getByRole("heading", { name: "Wave 1" })).toBeInTheDocument();
+    expect(screen.queryByRole("heading")).toBeNull();
+    expect(screen.getAllByRole("link").map((a) => a.getAttribute("href"))).toEqual(["/mumbai", "/berlin", "/dubai"]);
+    // one day picture and one night picture per card, both decorative; only the area count that exists is shown
+    expect(document.querySelectorAll("img.ww-cityart--day")).toHaveLength(3);
+    expect(document.querySelectorAll("img.ww-cityart--night")).toHaveLength(3);
+    expect(document.querySelector('img[src="/city-art/mumbai-day.png"]')).not.toBeNull();
+    expect(screen.getByText("24 wards")).toBeInTheDocument();
+    expect(document.querySelectorAll(".ww-citycard__areas")).toHaveLength(1);
     fireEvent.change(screen.getByTestId("city-search"), { target: { value: "dub" } });
     expect(screen.getAllByRole("link").map((a) => a.getAttribute("href"))).toEqual(["/dubai"]);
     fireEvent.change(screen.getByTestId("city-search"), { target: { value: "atlantis" } });

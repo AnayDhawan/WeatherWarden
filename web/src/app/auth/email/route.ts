@@ -1,5 +1,6 @@
 // POST /auth/email {email}: mails a sign-in link. No passwords anywhere.
 import { accountsConfigured, answer, sameOrigin, userClient } from "@/lib/auth/server";
+import { checkEmailRateLimit } from "@/lib/rateLimit";
 
 export const dynamic = "force-dynamic";
 
@@ -11,6 +12,8 @@ export async function POST(req: Request) {
   const body = (await req.json().catch(() => null)) as { email?: unknown } | null;
   const email = typeof body?.email === "string" ? body.email.trim() : "";
   if (!EMAIL.test(email) || email.length > 254) return answer({ error: "bad-email" }, 400);
+  const limited = await checkEmailRateLimit(req.headers);
+  if (limited && !limited.ok) return answer({ error: "rate-limited", retryAfterSeconds: limited.retryAfterSeconds }, 429);
   const db = await userClient();
   const { error } = await db.auth.signInWithOtp({ email, options: { emailRedirectTo: `${new URL(req.url).origin}/auth/callback` } });
   if (error) return answer({ error: "could-not-send" }, error.status === 429 ? 429 : 502);

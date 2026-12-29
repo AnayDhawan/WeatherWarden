@@ -11,6 +11,10 @@ import { Redis } from "@upstash/redis";
 export const REQUESTS_PER_MINUTE = 120;
 /** Requests a minute per API key. */
 export const KEY_REQUESTS_PER_MINUTE = 600;
+/** Sign-in mails a minute per client. The mail quota is small and shared by everyone. */
+export const EMAILS_PER_MINUTE = 3;
+
+const PREFIX: Record<number, string> = { [REQUESTS_PER_MINUTE]: "weatherwarden-api", [KEY_REQUESTS_PER_MINUTE]: "weatherwarden-key", [EMAILS_PER_MINUTE]: "weatherwarden-email" };
 
 const limiters = new Map<number, Ratelimit | null>();
 
@@ -28,7 +32,7 @@ function getLimiter(perMinute: number): Ratelimit | null {
           redis: new Redis({ url, token }),
           limiter: Ratelimit.slidingWindow(perMinute, "1 m"),
           analytics: false,
-          prefix: perMinute === REQUESTS_PER_MINUTE ? "weatherwarden-api" : "weatherwarden-key",
+          prefix: PREFIX[perMinute],
         })
       : null;
   limiters.set(perMinute, limiter);
@@ -157,6 +161,10 @@ async function limit(perMinute: number, key: string): Promise<RateLimitResult | 
 /** Null means no opinion (no store configured, or the store failed): the request proceeds. */
 export function checkRateLimit(headers: Headers): Promise<RateLimitResult | null> {
   return limit(REQUESTS_PER_MINUTE, hashedKey(rateLimitKey(headers), process.env.UPSTASH_REDIS_REST_TOKEN ?? ""));
+}
+
+export function checkEmailRateLimit(headers: Headers): Promise<RateLimitResult | null> {
+  return limit(EMAILS_PER_MINUTE, hashedKey(rateLimitKey(headers), process.env.UPSTASH_REDIS_REST_TOKEN ?? ""));
 }
 
 /** A request with a valid API key is counted against the key's id, not the address. */

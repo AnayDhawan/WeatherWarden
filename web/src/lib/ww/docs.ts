@@ -4,6 +4,7 @@ export const DOCS = [
   { slug: "data-and-methods", title: "Data and methods" },
   { slug: "api", title: "API" },
   { slug: "mcp", title: "MCP" },
+  { slug: "recipes", title: "Recipes" },
   { slug: "faq", title: "FAQ" },
 ] as const;
 

@@ -9,27 +9,29 @@ import { Redis } from "@upstash/redis";
 
 /** Requests a minute per client, above anything a person browsing produces. */
 export const REQUESTS_PER_MINUTE = 120;
+/** Requests a minute per API key. */
+export const KEY_REQUESTS_PER_MINUTE = 600;
 
-let limiter: Ratelimit | null | undefined;
+const limiters = new Map<number, Ratelimit | null>();
 
-function getLimiter(): Ratelimit | null {
-  if (limiter !== undefined) return limiter;
+function getLimiter(perMinute: number): Ratelimit | null {
+  const made = limiters.get(perMinute);
+  if (made !== undefined) return made;
 
   const url = process.env.UPSTASH_REDIS_REST_URL;
   const token = process.env.UPSTASH_REDIS_REST_TOKEN;
 
   // No credentials means no limiting, not a crash.
-  if (!url || !token) {
-    limiter = null;
-    return limiter;
-  }
-
-  limiter = new Ratelimit({
-    redis: new Redis({ url, token }),
-    limiter: Ratelimit.slidingWindow(REQUESTS_PER_MINUTE, "1 m"),
-    analytics: false,
-    prefix: "weatherwarden-api",
-  });
+  const limiter =
+    url && token
+      ? new Ratelimit({
+          redis: new Redis({ url, token }),
+          limiter: Ratelimit.slidingWindow(perMinute, "1 m"),
+          analytics: false,
+          prefix: perMinute === REQUESTS_PER_MINUTE ? "weatherwarden-api" : "weatherwarden-key",
+        })
+      : null;
+  limiters.set(perMinute, limiter);
   return limiter;
 }
 
@@ -133,13 +135,12 @@ export type RateLimitResult = {
   retryAfterSeconds: number;
 };
 
-/** Null means no opinion (no store configured, or the store failed): the request proceeds. */
-export async function checkRateLimit(headers: Headers): Promise<RateLimitResult | null> {
-  const ratelimit = getLimiter();
+async function limit(perMinute: number, key: string): Promise<RateLimitResult | null> {
+  const ratelimit = getLimiter(perMinute);
   if (!ratelimit) return null;
 
   try {
-    const { success, limit, remaining, reset } = await ratelimit.limit(hashedKey(rateLimitKey(headers), process.env.UPSTASH_REDIS_REST_TOKEN ?? ""));
+    const { success, limit, remaining, reset } = await ratelimit.limit(key);
     return {
       ok: success,
       limit,
@@ -153,7 +154,17 @@ export async function checkRateLimit(headers: Headers): Promise<RateLimitResult 
   }
 }
 
-/** Test seam: forces the limiter to be rebuilt after env vars change. */
+/** Null means no opinion (no store configured, or the store failed): the request proceeds. */
+export function checkRateLimit(headers: Headers): Promise<RateLimitResult | null> {
+  return limit(REQUESTS_PER_MINUTE, hashedKey(rateLimitKey(headers), process.env.UPSTASH_REDIS_REST_TOKEN ?? ""));
+}
+
+/** A request with a valid API key is counted against the key's id, not the address. */
+export function checkKeyRateLimit(keyId: string): Promise<RateLimitResult | null> {
+  return limit(KEY_REQUESTS_PER_MINUTE, keyId);
+}
+
+/** Test seam: forces the limiters to be rebuilt after env vars change. */
 export function _resetRateLimitForTests() {
-  limiter = undefined;
+  limiters.clear();
 }

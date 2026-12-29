@@ -16,7 +16,7 @@ export const CACHE_STATIC = "public, s-maxage=3600, stale-while-revalidate=86400
 const BASE: Record<string, string> = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "GET, HEAD, OPTIONS",
-  "Access-Control-Allow-Headers": "Content-Type",
+  "Access-Control-Allow-Headers": "Content-Type, Authorization",
   "Access-Control-Expose-Headers": "Retry-After, RateLimit-Policy, RateLimit-Limit, RateLimit-Remaining, RateLimit-Reset, X-WW-Cache, X-WW-Cache-Age, X-WW-Attribution",
   "Access-Control-Max-Age": "86400",
   "X-WW-Attribution": `${SITE_URL}/sources`,
@@ -51,6 +51,8 @@ export async function guarded(req: Request, make: () => Response | Promise<Respo
   }
   const res = await make();
   for (const [k, v] of Object.entries(limited.headers)) res.headers.set(k, v);
+  // A keyed answer carries that key's limit, so no shared cache may keep it.
+  if (limited.keyed) res.headers.set("Cache-Control", "private, no-store");
   return res;
 }
 

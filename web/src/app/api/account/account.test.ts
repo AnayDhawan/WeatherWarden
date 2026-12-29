@@ -9,7 +9,7 @@ vi.mock("@supabase/ssr", () => ({
   createServerClient: () => ({
     auth: { getUser: async () => ({ data: { user: state.user } }), signOut: async () => ({}) },
     from: () => ({
-      select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: state.row, error: null }) }) }),
+      select: () => ({ eq: () => ({ data: [], maybeSingle: async () => ({ data: state.row, error: null }) }) }),
       upsert: async (row: unknown) => ((state.written = row), { error: null }),
     }),
   }),
@@ -53,7 +53,7 @@ describe("account routes", () => {
     state.row = { user_id: "u1", settings: { units: "metric" }, schema_version: 1 };
     const res = await exportGET(req());
     expect(res.headers.get("Content-Disposition")).toContain("attachment");
-    expect(await res.json()).toEqual({ email: "a@example.com", user_settings: state.row });
+    expect(await res.json()).toEqual({ email: "a@example.com", user_settings: state.row, api_keys: [] });
   });
 
   it("delete the signed-in user, but not for another site", async () => {

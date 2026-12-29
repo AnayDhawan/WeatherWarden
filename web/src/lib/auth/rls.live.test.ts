@@ -38,6 +38,17 @@ describe.skipIf(!process.env.WW_LIVE_AUTH)("row level security", () => {
     expect((await b.db.from("user_settings").select("*")).data).toHaveLength(1);
   });
 
+  it("shows a user only their own API keys, lets them revoke, and never lets a key come back", async () => {
+    const [a, b] = users;
+    const made = await admin.from("api_keys").insert({ user_id: b.id, name: "t", key_hash: `test-${b.id}`, key_prefix: "ww_live_test" }).select("id").single();
+    expect(made.error).toBeNull();
+    expect((await a.db.from("api_keys").select("id")).data).toEqual([]);
+    expect((await b.db.from("api_keys").insert({ user_id: b.id, name: "x", key_hash: "x", key_prefix: "x" })).error).not.toBeNull();
+    const revoke = await b.db.from("api_keys").update({ revoked_at: new Date().toISOString() }).eq("id", made.data!.id).select("id");
+    expect(revoke.data).toHaveLength(1);
+    expect((await b.db.from("api_keys").update({ revoked_at: null }).eq("id", made.data!.id)).error).not.toBeNull();
+  });
+
   it("lets nobody give themselves a role", async () => {
     const [a] = users;
     expect((await a.db.from("entitlements").insert({ user_id: a.id, role: "developer" })).error).not.toBeNull();

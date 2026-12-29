@@ -32,7 +32,9 @@ const csp = [
 // The embed page loads only its own font and styles, and any site may frame it.
 const embedCsp = "default-src 'none'; style-src 'unsafe-inline'; font-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors *";
 
-const citySlugs = fs.readdirSync("generated/config/cities").map((f) => f.replace(".yaml", ""));
+const cityDir = "generated/config/cities";
+const cityFiles = fs.existsSync(cityDir) ? fs.readdirSync(cityDir).filter((f) => f.endsWith(".yaml")) : [];
+const citySlugs = cityFiles.map((f) => f.replace(".yaml", ""));
 
 const nextConfig: NextConfig = {
   allowedDevOrigins: ["127.0.0.1", "localhost"],
@@ -49,6 +51,7 @@ const nextConfig: NextConfig = {
   // curl weather-warden.vercel.app/mumbai gets the text card instead of the page.
   async rewrites() {
     const source = `/:city(${citySlugs.join("|")})`;
+    if (citySlugs.length === 0) return { beforeFiles: [], afterFiles: [], fallback: [] };
     return { beforeFiles: [{ source, has: [{ type: "header", key: "user-agent", value: "curl/.*" }], destination: "/card/:city" }], afterFiles: [], fallback: [] };
   },
 };

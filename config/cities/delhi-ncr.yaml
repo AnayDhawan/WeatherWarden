@@ -1,6 +1,6 @@
 # weatherwarden city config. TODO fields are decided in W1. Scene fields are proposals.
 slug: delhi-ncr
-name: Delhi-NCR
+name: Delhi
 country: India
 country_code: IN
 wave: 2
@@ -22,8 +22,7 @@ scene:
   status: proposed
   terrain: flat plain, winter smog
   landmarks:
-    - India Gate
-    - Qutub Minar
+    - Red Fort
   wind_thresholds: null
 temperature_sources:
   local: []    # TODO: reliable local sources for this city

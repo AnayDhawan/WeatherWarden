@@ -120,10 +120,10 @@ describe("city config", () => {
     for (const slug of ["sydney", "melbourne"]) expect(loadCity(slug)?.wave).toBe(4);
   });
 
-  it("keeps every scene proposed, with at least two landmarks", () => {
+  it("keeps every scene proposed, with at least two landmarks (Delhi is the Red Fort alone, the owner's call on 2026-12-29)", () => {
     for (const c of cities) {
       expect(c.scene.status).toBe("proposed");
-      expect(c.scene.landmarks.length).toBeGreaterThanOrEqual(2);
+      expect(c.scene.landmarks.length).toBeGreaterThanOrEqual(c.slug === "delhi-ncr" ? 1 : 2);
     }
   });
 

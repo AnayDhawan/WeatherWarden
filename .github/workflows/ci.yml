@@ -31,6 +31,8 @@ jobs:
       # Build before test: the drawn-chunk size test only runs once a build exists.
       - run: npm run build
       - run: npm test
+      - run: npm run eval:typecheck
+      - run: npm run eval:test
       - run: npm run sync:check
       - run: npm run size
       - name: Check old names

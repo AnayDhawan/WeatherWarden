@@ -1,0 +1,135 @@
+{
+  "schema": 1,
+  "cities": {
+    "bengaluru": {
+      "tz": "Asia/Kolkata",
+      "status": "unvalidated",
+      "stations": [],
+      "reason": "No reference station registry verified for evaluation."
+    },
+    "berlin": {
+      "tz": "Europe/Berlin",
+      "status": "unvalidated",
+      "stations": [
+        "00400",
+        "00403",
+        "00420",
+        "00427",
+        "00433",
+        "EDDB"
+      ],
+      "reason": "Existing live station registry; historical availability, site independence and licence review pending."
+    },
+    "delhi": {
+      "tz": "Asia/Kolkata",
+      "status": "unvalidated",
+      "stations": [],
+      "reason": "No reference station registry verified for evaluation."
+    },
+    "dubai": {
+      "tz": "Asia/Dubai",
+      "status": "unvalidated",
+      "stations": [],
+      "reason": "No reference station registry verified for evaluation."
+    },
+    "london": {
+      "tz": "Europe/London",
+      "status": "unvalidated",
+      "stations": [],
+      "reason": "No reference station registry verified for evaluation."
+    },
+    "mcmurdo-antarctica": {
+      "tz": "Antarctica/McMurdo",
+      "status": "unvalidated",
+      "stations": [],
+      "reason": "No reference station registry verified for evaluation."
+    },
+    "melbourne": {
+      "tz": "Australia/Melbourne",
+      "status": "unvalidated",
+      "stations": [],
+      "reason": "No reference station registry verified for evaluation."
+    },
+    "mumbai": {
+      "tz": "Asia/Kolkata",
+      "status": "unvalidated",
+      "stations": [
+        "VABB",
+        "VAJJ",
+        "VANM"
+      ],
+      "reason": "Existing live station registry; historical availability, site independence and licence review pending."
+    },
+    "nairobi": {
+      "tz": "Africa/Nairobi",
+      "status": "unvalidated",
+      "stations": [],
+      "reason": "No reference station registry verified for evaluation."
+    },
+    "new-york-city": {
+      "tz": "America/New_York",
+      "status": "unvalidated",
+      "stations": [
+        "KNYC",
+        "KLGA",
+        "KJFK",
+        "KEWR",
+        "KTEB"
+      ],
+      "reason": "Existing live station registry; historical availability, site independence and licence review pending."
+    },
+    "paris": {
+      "tz": "Europe/Paris",
+      "status": "unvalidated",
+      "stations": [],
+      "reason": "No reference station registry verified for evaluation."
+    },
+    "rio-de-janeiro": {
+      "tz": "America/Sao_Paulo",
+      "status": "unvalidated",
+      "stations": [],
+      "reason": "No reference station registry verified for evaluation."
+    },
+    "san-francisco": {
+      "tz": "America/Los_Angeles",
+      "status": "unvalidated",
+      "stations": [],
+      "reason": "No reference station registry verified for evaluation."
+    },
+    "singapore": {
+      "tz": "Asia/Singapore",
+      "status": "unvalidated",
+      "stations": [
+        "S06",
+        "S102",
+        "S104",
+        "S106",
+        "S109",
+        "S111",
+        "S115",
+        "S116",
+        "S117",
+        "S121",
+        "S23",
+        "S24",
+        "S43",
+        "S44",
+        "S50",
+        "S80"
+      ],
+      "reason": "Existing live station registry; historical availability, site independence and licence review pending."
+    },
+    "stockholm": {
+      "tz": "Europe/Stockholm",
+      "status": "unvalidated",
+      "stations": [],
+      "reason": "No reference station registry verified for evaluation."
+    },
+    "sydney": {
+      "tz": "Australia/Sydney",
+      "status": "unvalidated",
+      "stations": [],
+      "reason": "No reference station registry verified for evaluation."
+    }
+  }
+}

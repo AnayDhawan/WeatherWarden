@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "city": "singapore",
+  "tz": "Asia/Singapore",
+  "kind": "fixture",
+  "provenance": ["Synthetic contract example only; not a weather observation or accuracy claim."],
+  "rows": []
+}

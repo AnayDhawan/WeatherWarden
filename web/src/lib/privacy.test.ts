@@ -13,7 +13,7 @@ const LON = 72.8543219;
 const TRACES = ["19.012", "72.854"];
 
 /** Everything the console and the network were given while `run` ran. */
-async function watch(run: () => Promise<Response>) {
+async function record(run: () => Promise<Response>) {
   const said: unknown[] = [];
   for (const m of ["log", "info", "warn", "error", "debug", "trace"] as const) {
     vi.spyOn(console, m).mockImplementation((...args) => void said.push(args));
@@ -40,7 +40,7 @@ describe("location", () => {
   });
 
   it("POST /api/locate neither logs, sends on nor repeats the position", async () => {
-    const out = await watch(() => locate(new Request("http://localhost/api/locate", { method: "POST", body: JSON.stringify({ lat: LAT, lon: LON }) })));
+    const out = await record(() => locate(new Request("http://localhost/api/locate", { method: "POST", body: JSON.stringify({ lat: LAT, lon: LON }) })));
     expect(out.res.status).toBe(200);
     expect(out.res.headers.get("cache-control")).toBe("no-store");
     for (const t of TRACES) {
@@ -50,14 +50,14 @@ describe("location", () => {
   });
 
   it("a bad position is refused without being logged", async () => {
-    const out = await watch(() => locate(new Request("http://localhost/api/locate", { method: "POST", body: `{"lat":${LAT},"lon":"${LON}"}` })));
+    const out = await record(() => locate(new Request("http://localhost/api/locate", { method: "POST", body: `{"lat":${LAT},"lon":"${LON}"}` })));
     expect(out.res.status).toBe(400);
     for (const t of TRACES) expect(out.said + out.body).not.toContain(t);
   });
 
   it("GET /api/where answers only the caller, and keeps nothing", async () => {
     const headers = { "x-vercel-ip-latitude": String(LAT), "x-vercel-ip-longitude": String(LON) };
-    const out = await watch(async () => where(new Request("http://localhost/api/where", { headers })));
+    const out = await record(async () => where(new Request("http://localhost/api/where", { headers })));
     expect(out.res.headers.get("cache-control")).toBe("private, no-store");
     for (const t of TRACES) expect(out.said).not.toContain(t);
   });

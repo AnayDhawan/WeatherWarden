@@ -31,6 +31,9 @@ export async function generateMetadata({ params }: { params: Promise<{ city: str
 }
 
 
+// Picks up the hourly snapshot.
+export const revalidate = 3600;
+
 export default async function WardPage({ params }: { params: Promise<{ city: string; ward: string }> }) {
   const { city: citySlug, ward: wardId } = await params;
   const city = loadCity(citySlug);

@@ -28,6 +28,8 @@ describe("web/.env.example", () => {
   });
 
   it("names nothing that would reach the browser or add a tracker", () => {
-    for (const n of names) expect(n).not.toMatch(/^NEXT_PUBLIC_|POSTHOG|SUPABASE/);
+    // These two are public by design (row level security protects the data); everything else stays server side.
+    const publicByDesign = ["NEXT_PUBLIC_SUPABASE_URL", "NEXT_PUBLIC_SUPABASE_ANON_KEY"];
+    for (const n of names.filter((x) => !publicByDesign.includes(x))) expect(n).not.toMatch(/^NEXT_PUBLIC_|POSTHOG/);
   });
 });

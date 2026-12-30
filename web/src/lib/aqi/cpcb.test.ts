@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
-import { CPCB_METHOD, cpcbAqi, cpcbBand, cpcbSubIndex } from "./cpcb";
+import { CPCB_METHOD, cpcbAqi, cpcbBand, cpcbConcentration, cpcbSubIndex } from "./cpcb";
 
 // BUILD_PLAN section 8, CPCB NAQI PM2.5 24h fixtures. 45 -> 75 and 150 -> 323 are published examples.
 const FIXTURES: Array<[number, number]> = [
@@ -132,5 +132,13 @@ describe("cpcbAqi (overall)", () => {
   it("does not mutate its input", () => {
     const input = Object.freeze({ pm25: Object.freeze(hours(45)), no2: Object.freeze(hours(30)), so2: Object.freeze(hours(20)) });
     expect(() => cpcbAqi(input)).not.toThrow();
+  });
+});
+
+describe("CPCB sub-index back to concentration", () => {
+  it("is the reverse of cpcbSubIndex and gives nothing above the table", () => {
+    expect(cpcbConcentration("pm25", 323)).toBeCloseTo(149.9, 1);
+    expect(cpcbConcentration("co", 50)).toBe(1);
+    expect(cpcbConcentration("pm10", 401)).toBeNull();
   });
 });

@@ -1,0 +1,7 @@
+{
+  "url": "https://api.data.gov.in/resource/3b01bcb8-0b14-4abf-b6f2-c1bfd384ba69?api-key=REDACTED&format=json&limit=1000&filters%5Bcity%5D=Mumbai",
+  "fetchedAt": "2026-12-29T14:45:07.533Z",
+  "kind": "recorded",
+  "status": 200,
+  "contentType": "application/json"
+}

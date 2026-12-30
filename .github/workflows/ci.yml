@@ -37,6 +37,37 @@ jobs:
         working-directory: .
         run: bash scripts/check-rebrand.sh
 
+  mcp:
+    name: mcp server
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: mcp/server
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+      - run: npm ci
+      - run: npm run build
+      - run: npm test
+
+  clients:
+    name: client libraries
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+      - run: npm ci && npm run build && npm test && npm pack --dry-run
+        working-directory: clients/typescript
+      # Dry run: builds the Python package, uploads nothing.
+      - run: PYTHONPATH=src python3 -m unittest discover tests && pipx run build==1.6.1
+        working-directory: clients/python
+
   secrets:
     name: secret scan
     runs-on: ubuntu-latest

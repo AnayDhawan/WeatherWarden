@@ -19,6 +19,7 @@ export const DEFAULT_BUDGETS: Record<string, BudgetConfig> = {
   // NWS and DWD publish no number; polite self-imposed caps.
   "nws-obs": { perMinute: 60, soft: 0.5 },
   "dwd-poi": { perMinute: 60, soft: 0.5 },
+  "smhi-metobs": { perMinute: 60, soft: 0.5 },
 };
 
 type Entry = { t: number; cost: number };

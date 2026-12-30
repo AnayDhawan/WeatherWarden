@@ -11,6 +11,9 @@ export const metadata = {
   title: "Dashboard | WeatherWarden",
 };
 
+// Picks up the hourly snapshot.
+export const revalidate = 3600;
+
 /**
  * The dashboard: a watchlist of up to six places kept on this device, with one tile per place.
  * TODO(phase-3): not built yet. Saving, adding, reordering and "use my location" are not wired. The page shows the empty state and one tile built from the recorded

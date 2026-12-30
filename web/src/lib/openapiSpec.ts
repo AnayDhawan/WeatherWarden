@@ -183,7 +183,7 @@ const schemas: Record<string, Schema> = {
   ),
   CityItem: obj({ slug: str, name: str, country: str, countryCode: str, tz: str, lat: num, lon: num, wards: { ...int, description: "Wards with a page; 0 when the city has none yet." } }, ["slug", "name", "country", "countryCode", "tz", "lat", "lon", "wards"]),
   Cities: obj({ schema: { type: "integer", const: 1 }, cities: { type: "array", items: ref("CityItem") }, attribution: ref("Attribution") }, ["schema", "cities", "attribution"]),
-  Error: obj({ error: { ...str, description: "A short code: `unknown-city`, `unknown-ward`, `bad-source`, `no-live-data`, `rate-limited`." }, allowed: { ...strings, description: "With `bad-source`: the values `source` accepts." }, attribution: ref("Attribution") }, ["error", "attribution"]),
+  Error: obj({ error: { ...str, description: "A short code: `unknown-city`, `unknown-ward`, `bad-source`, `no-live-data`, `rate-limited`, `bad-api-key`." }, allowed: { ...strings, description: "With `bad-source`: the values `source` accepts." }, attribution: ref("Attribution") }, ["error", "attribution"]),
   NoLiveData: obj({ error: { type: "string", const: "no-live-data" }, reason: str, sources: { type: "array", items: ref("Provenance"), description: "Every source tried and why it failed." }, attribution: ref("Attribution") }, ["error", "reason", "sources", "attribution"]),
   RateLimited: obj({ error: { type: "string", const: "rate-limited" }, retryAfterSeconds: int, limitPerMinute: int, attribution: ref("Attribution") }, ["error", "retryAfterSeconds", "limitPerMinute", "attribution"]),
 };
@@ -214,7 +214,7 @@ const responses: Record<string, Schema> = {
   NotFound: { description: "Unknown city or ward, or a malformed slug.", content: jsonBody("Error") },
   BadSource: { description: "`source` is not `blend` or an air quality source id. The body lists the allowed ones in `allowed`.", content: jsonBody("Error") },
   RateLimited: {
-    description: "More than 120 requests a minute from one client. Not cached.",
+    description: "More than 120 requests a minute from one client, or 600 with an API key. Not cached.",
     headers: { "Retry-After": { $ref: "#/components/headers/RetryAfter" }, "RateLimit-Policy": { $ref: "#/components/headers/Policy" }, "RateLimit-Limit": hdr("The limit, requests per minute.", int), "RateLimit-Remaining": hdr("Always 0 on a 429.", int), "RateLimit-Reset": hdr("Seconds until the window resets.", int) },
     content: jsonBody("RateLimited"),
   },
@@ -247,7 +247,7 @@ export function buildSpec(baseUrl: string, aqSources: readonly string[] = []): S
       title: "WeatherWarden API",
       version: "1.0.0",
       description:
-        "Read-only weather, air quality and heat data for 16 cities. No key, open CORS, cached at the edge. Every answer lists the sources it used in `attribution`; show them. Data keeps each source's licence (see /sources); the code is Apache-2.0.",
+        "Read-only weather, air quality and heat data for 16 cities. No key is needed; `Authorization: Bearer <key>` raises the rate limit, and an unknown or revoked key answers 401. Open CORS, cached at the edge. Every answer lists the sources it used in `attribution`; show them. Data keeps each source's licence (see /sources); the code is Apache-2.0.",
       license: { name: "Apache-2.0", url: "https://www.apache.org/licenses/LICENSE-2.0" },
     },
     servers: [{ url: `${baseUrl}/api/v1` }],

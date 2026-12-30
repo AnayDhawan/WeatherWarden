@@ -194,7 +194,7 @@ export const SOURCES: readonly SourceMeta[] = [
     termsUrl: "https://data.gov.in/government-open-data-license-india",
     checkedOn: CHECKED,
     notes:
-      "Resource 3b01bcb8-0b14-4abf-b6f2-c1bfd384ba69, one record per station and pollutant with min/max/avg, last_update 'dd-mm-yyyy HH:MM:SS' in IST. Field names were written from the public resource description and a synthetic fixture: [VERIFY] on first live call with a key. Whether avg_value is the last-hour or a 24-hour average per pollutant is [VERIFY]; treated as a 1-hour average and flagged cpcb-window-unverified. CPCB said in Nov 2026 that PM readings above 999 ug/m3 are excluded from its AQI: values above 999 are flagged analyser-range-exceeded, never capped.",
+      "Resource 3b01bcb8-0b14-4abf-b6f2-c1bfd384ba69, one record per station and pollutant, last_update 'dd-mm-yyyy HH:MM:SS' in IST. Checked live 2026-12-29: avg_value is the NAQI sub-index, not a concentration. It is converted back with the CPCB table (24 h means, 8 h for O3 and CO). Kept out of the current blend (aq-tiers.ts) because these are long means.",
   },
   {
     id: "defra-uk-air",
@@ -215,6 +215,27 @@ export const SOURCES: readonly SourceMeta[] = [
     checkedOn: CHECKED,
     notes:
       "API https://uk-air.defra.gov.uk/sos-ukair/api/v1 (52North SOS). The `near` filter is ignored by the server, so stations are filtered client-side; coordinates are [lat, lon]; 37 of 182 PM2.5 timeseries had no position. Hour-ending is inferred, not documented (value stamped 13:00Z was already published at 13:57Z; rechecked 2026-12-23: the 08:00Z value was there at 08:55Z, so it cannot be hour-beginning). Missing values are -99 and are skipped. Pollutant ids: 6001 PM2.5, 5 PM10, 8 NO2, 7 O3 (EEA vocabulary). SO2 and CO not requested yet.",
+  },
+  {
+    id: "smhi-metobs",
+    name: "SMHI open data (meteorological observations)",
+    provides: ["temp_c", "rh_pct", "wind_kmh", "gust_kmh", "wind_dir_deg", "precip_mm_h"],
+    kind: "observation",
+    auth: "none",
+    envVars: [],
+    timestamp: "instant",
+    variableSemantics: { precip_mm_h: "backward-avg-1h" },
+    cadenceMin: 60,
+    staleAfterMin: 180,
+    rateLimit: "No number published. The terms ask for documented APIs only, no bulk download and no repeated fetches of the same data.",
+    license: "CC BY 4.0 (SMHI open data terms)",
+    attribution: "Source: SMHI, CC BY 4.0 (modified: converted and combined by WeatherWarden)",
+    commercialUse: true,
+    redistribution: true,
+    termsUrl: "https://www.smhi.se/data/om-smhis-data/villkor-for-anvandning",
+    checkedOn: "2026-12-29",
+    notes:
+      "Latest-hour JSON per station and parameter (1 temperature, 3 wind direction, 4 wind speed m/s, 6 humidity, 7 hourly rain, 21 gust m/s). Stamps are UTC milliseconds. Not every station has every parameter (404). Quality codes G (checked) and Y (not yet checked) are both used.",
   },
   {
     id: "met-office-datahub",

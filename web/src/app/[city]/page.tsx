@@ -21,6 +21,9 @@ export async function generateMetadata({ params }: { params: Promise<{ city: str
   return { title: found ? `${found.name} | WeatherWarden` : "WeatherWarden" };
 }
 
+// Picks up the hourly snapshot.
+export const revalidate = 3600;
+
 export default async function CityPage({ params }: { params: Promise<{ city: string }> }) {
   const { city: slug } = await params;
   const city = loadCity(slug);

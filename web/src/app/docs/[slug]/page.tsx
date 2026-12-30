@@ -4,8 +4,12 @@ import Breadcrumb from "../../_ww/kit/Breadcrumb";
 import PageHeader from "../../_ww/kit/PageHeader";
 import { DOC_BODIES } from "../../_ww/docs/DocContent";
 import { DOCS, docBySlug } from "@/lib/ww/docs";
+import { MCP_SETUP, RECIPES, type Recipe } from "@/lib/ww/recipes";
+import CodeRecipe from "../../_ww/docs/CodeRecipe";
 
 export const dynamicParams = false;
+
+const CODE: Record<string, readonly Recipe[]> = { recipes: RECIPES, mcp: [MCP_SETUP] };
 
 // "api" has its own page at /docs/api.
 export function generateStaticParams() {
@@ -31,6 +35,9 @@ export default async function DocPage({ params }: { params: Promise<{ slug: stri
         lede={<p data-testid="doc-lede">{doc.summary}</p>}
       />
       {body()}
+      {(CODE[slug] ?? []).map((r) => (
+        <CodeRecipe key={r.id} recipe={r} />
+      ))}
     </>
   );
 }

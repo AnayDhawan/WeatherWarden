@@ -56,7 +56,6 @@ docs/specs/
 # The earlier project's pages, data and docs (the pages hold a personal email)
 web/legacy-ucip/
 config/ucip-legacy/
-docs/api.md
 docs/methodology.md
 docs/adding-a-city.md
 docs/accessibility-audit.md

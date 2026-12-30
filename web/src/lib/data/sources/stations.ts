@@ -1,5 +1,7 @@
 // Which sources and stations serve which city. Every id was checked against the live service on 2026-11-26 (docs/DATA_SOURCES.md).
 
+import { aqTierOf } from "../fusion/aq-tiers";
+
 export type DwdStation = {
   /** Display id: the POI (WMO) id when there is one, else the 10-minute id. */
   id: string;
@@ -55,6 +57,11 @@ export const METAR_STATIONS: Record<string, string[]> = {
   berlin: ["EDDB"],
 };
 
+/** SMHI station ids: Stockholm Observatoriekullen, Bromma and Arlanda. Checked against the live service on 2026-12-29. */
+export const SMHI_STATIONS: Record<string, string[]> = {
+  stockholm: ["98230", "97200", "97400"],
+};
+
 /** City name as CPCB / data.gov.in spells it in its `city` field. */
 export const CPCB_CITY: Record<string, string> = {
   mumbai: "Mumbai",
@@ -80,6 +87,8 @@ export function adapterIdsFor(slug: string): string[] {
   if (METAR_STATIONS[slug] && !NEA_CITIES.includes(slug) && !NWS_STATIONS[slug]) ids.push("aviationweather-metar");
   if (AIRNOW_CITIES.includes(slug)) ids.push("airnow");
   if (slug === "london") ids.push("defra-uk-air");
-  if (CPCB_CITY[slug]) ids.push("cpcb-data-gov-in");
+  // Not fetched while the blend has it switched off, to save the data.gov.in quota.
+  if (CPCB_CITY[slug] && aqTierOf("cpcb-data-gov-in")?.enabled) ids.push("cpcb-data-gov-in");
+  if (SMHI_STATIONS[slug]) ids.push("smhi-metobs");
   return ids;
 }

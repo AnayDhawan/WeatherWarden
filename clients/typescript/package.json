@@ -1,24 +1,16 @@
 {
-  "name": "@ucip/client",
+  "name": "weatherwarden",
   "private": true,
   "version": "0.1.0",
-  "description": "Typed client for the UCIP API: Mumbai ward-level heat vulnerability data and nature-based cooling recommendations.",
-  "keywords": [
-    "ucip",
-    "heat-vulnerability",
-    "urban-heat",
-    "climate",
-    "mumbai",
-    "geojson",
-    "open-data"
-  ],
-  "homepage": "https://github.com/AnayDhawan/UCIP/tree/main/clients/typescript",
+  "description": "Client for the WeatherWarden API: weather and air quality for 16 cities, with sources.",
+  "keywords": ["weather", "air-quality", "heat", "open-data"],
+  "homepage": "https://weather-warden.vercel.app/docs",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/AnayDhawan/UCIP.git",
+    "url": "git+https://github.com/AnayDhawan/WeatherWarden.git",
     "directory": "clients/typescript"
   },
-  "bugs": "https://github.com/AnayDhawan/UCIP/issues",
+  "bugs": "https://github.com/AnayDhawan/WeatherWarden/issues",
   "license": "Apache-2.0",
   "author": "Anay Dhawan",
   "type": "module",
@@ -30,22 +22,16 @@
       "default": "./dist/index.js"
     }
   },
-  "files": [
-    "dist",
-    "README.md"
-  ],
+  "files": ["dist", "README.md"],
   "engines": {
     "node": ">=18"
   },
   "sideEffects": false,
   "scripts": {
-    "generate": "tsx scripts/generate.ts",
-    "build": "npm run generate && tsc -p tsconfig.json",
-    "test": "vitest run",
-    "prepublishOnly": "npm run build && npm test"
+    "build": "tsc -p tsconfig.json",
+    "test": "vitest run"
   },
   "devDependencies": {
-    "tsx": "^4.19.2",
     "typescript": "^5.7.2",
     "vitest": "^5.1.0"
   }

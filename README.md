@@ -65,7 +65,8 @@ More detail, including optional environment variables: [docs/DEV_SETUP.md](docs/
 | `brand/` | Logo, wordmark, tokens, fonts, backgrounds; copied into `web/` by `npm run sync` |
 | `design/` | Page designs and the scene reference art |
 | `eval/` | Accuracy harness (not deployed) |
-| `pipeline/`, `data/`, `clients/` | Legacy code from the earlier Mumbai heat project (its old pages are parked under `web/`, outside the build) |
+| `clients/` | TypeScript and Python clients for `/api/v1`, not published yet |
+| `pipeline/`, `data/` | Legacy code from the earlier Mumbai heat project (its old pages are parked under `web/`, outside the build) |
 | `apps/` | Empty for now: the macOS desktop app is planned for a later phase |
 
 ## Contributing

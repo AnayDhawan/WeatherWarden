@@ -2,7 +2,7 @@ import Link from "next/link";
 import Breadcrumb from "../../_ww/kit/Breadcrumb";
 import PageHeader from "../../_ww/kit/PageHeader";
 import { endpoints } from "@/lib/api/endpoints";
-import { REQUESTS_PER_MINUTE } from "@/lib/rateLimit";
+import { KEY_REQUESTS_PER_MINUTE, REQUESTS_PER_MINUTE } from "@/lib/rateLimit";
 import { SITE_URL } from "@/lib/ww/site";
 
 export const metadata = {
@@ -67,6 +67,12 @@ export default function ApiDocPage() {
             <tr>
               <th scope="row">Rate limit</th>
               <td>{REQUESTS_PER_MINUTE} requests a minute per client; 429 with Retry-After beyond it</td>
+            </tr>
+            <tr>
+              <th scope="row">With an API key</th>
+              <td>
+                <code>Authorization: Bearer &lt;key&gt;</code>: {KEY_REQUESTS_PER_MINUTE} requests a minute per key; 401 for an unknown or revoked key
+              </td>
             </tr>
             <tr>
               <th scope="row">Cache</th>

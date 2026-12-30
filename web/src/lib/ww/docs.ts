@@ -4,6 +4,7 @@ export const DOCS = [
   { slug: "data-and-methods", title: "Data and methods", summary: "Where each number comes from, how fresh it is and what its state means." },
   { slug: "api", title: "API", summary: "Endpoints, parameters, limits and the OpenAPI description." },
   { slug: "mcp", title: "MCP", summary: "Connect an AI tool to the same data the site shows." },
+  { slug: "recipes", title: "Recipes", summary: "Copy and paste examples: a README badge, a chat message, Home Assistant, an embed and the terminal." },
   { slug: "faq", title: "FAQ", summary: "Short answers on cost, accounts, privacy, licences and wrong numbers." },
 ] as const;
 

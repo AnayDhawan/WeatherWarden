@@ -1,14 +1,10 @@
 # weatherwarden-mcp
 
-MCP server for [weatherwarden](https://github.com/AnayDhawan/UCIP): Mumbai ward-level
-heat vulnerability, with nature-based cooling recommendations.
+MCP server for [WeatherWarden](https://github.com/AnayDhawan/WeatherWarden): current weather and air quality for 16 cities.
 
-Lets an assistant answer "which Mumbai ward should we cool first, and what
-should go there" against the real dataset, rather than inventing an answer.
+## Run it
 
-## Install
-
-The package is not on npm yet, so run it from a clone of the repository:
+Not on npm yet. From a clone:
 
 ```bash
 cd mcp/server
@@ -16,57 +12,29 @@ npm ci
 npm run build
 ```
 
-Then point your MCP client at the built file, using the absolute path to your clone:
-
 ```json
 {
   "mcpServers": {
-    "weatherwarden": {
-      "command": "node",
-      "args": ["/absolute/path/to/weatherwarden/mcp/server/dist/index.js"]
-    }
+    "weatherwarden": { "command": "node", "args": ["/absolute/path/to/mcp/server/dist/index.js"] }
   }
 }
 ```
 
-No API key. Every tool reads the same public endpoints a browser would.
-
 ## Tools
 
-| Tool | Answers |
+| Tool | Returns |
 |---|---|
-| `list_wards` | Which wards to prioritise, ranked |
-| `get_ward` | One ward, its factor breakdown and its cited recommendations |
-| `lookup_ward` | Which ward contains a coordinate |
-| `get_recommendations` | What to do, for one ward or all of them |
-| `get_methodology` | How the index is built and what its limits are |
+| `get_city_now` | current weather, air quality, heat estimate |
+| `get_air_quality` | concentrations and indices |
+| `get_accuracy` | validation status (`not-validated` for now) |
 
-## Every response carries its caveats
+Each takes `city` (a slug) and returns the numbers, `provenance` or `attribution`, and `limits`.
 
-This is deliberate and it is the main design decision in the server.
-
-An assistant summarises whatever it is handed. A bare ranking comes back out as
-a confident recommendation with the uncertainty sanded off, which is exactly
-the failure this dataset is built to avoid. So each response includes a
-`_notes` array:
-
-- Ranks travel with the bootstrap result: every ward row carries
-  `rank_ci_low` and `rank_ci_high`, the note quotes the median and widest
-  interval in that response, and no ward's rank is certain. The interval covers
-  sampling uncertainty in the grid cells only.
-- Recommendations travel with the reason trees are absent where they are
-  absent. The plantability filter refuses native grassland (Veldman 2019), and
-  without that note an assistant reads a missing intervention as an oversight
-  and suggests planting it.
-- Proxies are named as proxies: `slum_pct` is mapped cluster boundaries, not a
-  census count, and land surface temperature is not air temperature.
-
-## Configuration
+## Settings
 
 | Variable | Default |
 |---|---|
 | `WEATHERWARDEN_BASE_URL` | `https://weather-warden.vercel.app` |
-
-Point it at a local instance if you are running one.
+| `WEATHERWARDEN_API_KEY` | none. A developer key raises the rate limit |
 
 Apache-2.0.

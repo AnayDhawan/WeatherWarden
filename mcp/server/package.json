@@ -2,19 +2,29 @@
   "name": "weatherwarden-mcp",
   "private": true,
   "version": "0.1.0",
-  "description": "MCP server for weatherwarden: Mumbai ward-level heat vulnerability, with cited nature-based cooling recommendations.",
-  "keywords": ["mcp", "model-context-protocol", "heat-vulnerability", "climate", "urban-heat", "mumbai"],
+  "description": "MCP server for WeatherWarden: weather and air quality for 16 cities, with sources.",
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "weather",
+    "air-quality"
+  ],
   "license": "Apache-2.0",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/AnayDhawan/UCIP.git",
-    "directory": "mcp-server"
+    "url": "git+https://github.com/AnayDhawan/WeatherWarden.git",
+    "directory": "mcp/server"
   },
   "type": "module",
-  "bin": { "weatherwarden-mcp": "./dist/index.js" },
+  "bin": {
+    "weatherwarden-mcp": "./dist/index.js"
+  },
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
-  "files": ["dist", "README.md"],
+  "files": [
+    "dist",
+    "README.md"
+  ],
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "test": "vitest run",
@@ -29,5 +39,7 @@
     "typescript": "^5.7.2",
     "vitest": "^5.1.0"
   },
-  "engines": { "node": ">=18" }
+  "engines": {
+    "node": ">=18"
+  }
 }

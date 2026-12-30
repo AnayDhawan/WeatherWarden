@@ -9,11 +9,8 @@ export default defineConfig({
     // not read on its own.
     alias: {
       "@": fileURLToPath(new URL("./src", import.meta.url)),
-      // The published client, resolved from source so the contract test
-      // checks the code that gets published rather than a stale build.
-      "@weatherwarden/client": fileURLToPath(
-        new URL("../clients/typescript/src/index.ts", import.meta.url)
-      ),
+      // Next resolves this one itself; outside Next it is the empty module.
+      "server-only": fileURLToPath(new URL("./node_modules/next/dist/compiled/server-only/empty.js", import.meta.url)),
     },
   },
   test: {

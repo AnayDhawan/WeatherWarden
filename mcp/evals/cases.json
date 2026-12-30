@@ -1,0 +1,6 @@
+[
+  { "ask": "What is the weather in Singapore right now?", "tool": "get_city_now", "city": "singapore", "expect": ["now.tempC", "now.basis", "provenance", "attribution", "limits"] },
+  { "ask": "How bad is the air in Mumbai, and is that measured?", "tool": "get_air_quality", "city": "mumbai", "expect": ["aq.kind", "aq.usAqi.value", "aq.pm25", "provenance", "attribution", "limits"] },
+  { "ask": "How accurate is the Singapore temperature?", "tool": "get_accuracy", "city": "singapore", "expect": ["status", "attribution", "limits"] },
+  { "ask": "What is the weather in Atlantis?", "tool": "get_city_now", "city": "atlantis", "error": "unknown-city" }
+]

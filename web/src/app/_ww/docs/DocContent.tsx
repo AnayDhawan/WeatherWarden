@@ -159,15 +159,26 @@ export const DOC_BODIES: Record<string, () => ReactNode> = {
 
       <Section title="Connect a client">
         <p>
-          The server runs over HTTP and over stdio for local clients. Anonymous use works at low limits. A developer mode login gives a key with higher limits.
+          The server runs over HTTP and over stdio for local clients. Anonymous use works at low limits. A developer mode login gives a key with higher limits. The setup block
+          at the end of this page starts the stdio server from a clone of the repository.
         </p>
-        <CopySlot id="docs.mcp-install" />
       </Section>
 
       <Section title="What it never does">
         <p>
           It has no tool that changes anything. Its answers hold numbers, states and WeatherWarden&apos;s own method text, so no text from a third party reaches the AI tool.
           A location is rounded before it is used and is never stored.
+        </p>
+      </Section>
+    </>
+  ),
+
+  recipes: () => (
+    <>
+      <Section title="Before you copy">
+        <p>
+          Each example reads the public API, so none of them needs a key. Keep the credit next to the numbers you show: every answer carries an <code>attribution</code> list,
+          and every source is on the <Link href="/sources">sources page</Link>.
         </p>
       </Section>
     </>

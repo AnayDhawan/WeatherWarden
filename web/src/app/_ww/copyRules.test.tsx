@@ -27,7 +27,7 @@ const BANNED =
 const PLANNING = /\b(phase|roadmap|soon|later release|not yet|being rewritten|in build|coming|planned)\b/i;
 
 /** The slots that stay placeholders because the thing is undecided. */
-const UNDECIDED = ["about.contact", "docs.client-packages", "docs.mcp-install"];
+const UNDECIDED = ["about.contact", "docs.client-packages"];
 
 /** The first match with 30 characters of context either side, so a failure names the sentence. */
 function around(text: string, re: RegExp): string | undefined {
@@ -67,7 +67,7 @@ describe("copy rules on the written pages", () => {
     rules("docs", render(<DocsPage />).container);
     rules("docs/api", render(<ApiDocPage />).container);
     for (const d of DOCS.filter((x) => x.slug !== "api")) {
-      const slots = d.slug === "getting-started" ? ["docs.client-packages"] : d.slug === "mcp" ? ["docs.mcp-install"] : [];
+      const slots = d.slug === "getting-started" ? ["docs.client-packages"] : [];
       rules(`docs/${d.slug}`, render(await DocPage({ params: Promise.resolve({ slug: d.slug }) })).container, slots);
     }
   });
@@ -86,6 +86,6 @@ describe("copy rules on the written pages", () => {
   });
 
   it("the only placeholders left are the undecided ones", () => {
-    expect(UNDECIDED).toEqual(["about.contact", "docs.client-packages", "docs.mcp-install"]);
+    expect(UNDECIDED).toEqual(["about.contact", "docs.client-packages"]);
   });
 });

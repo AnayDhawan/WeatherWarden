@@ -43,6 +43,7 @@ export async function runSnapshotJob(deps: JobDeps): Promise<JobResult> {
     }
   }
 
-  await Promise.all(Array.from({ length: deps.parallel ?? 4 }, worker));
+  // Eight at a time: 16 cities at four a time ran past the 60 s function limit on 2026-12-30 (504) and left every page without a fresh snapshot.
+  await Promise.all(Array.from({ length: deps.parallel ?? 8 }, worker));
   return result;
 }

@@ -223,6 +223,10 @@
 .ww-card strong, .ww-card span { display: block; }
 .ww-card strong { font-weight: 600; }
 .ww-card span { font-size: var(--ww-fs-small); }
+/* On a phone the endpoint table scrolls sideways instead of breaking words. */
+@media (max-width: 640px) {
+  [data-testid="api-endpoints"] :is(th, td, code) { white-space: nowrap; }
+}
 .ww-docshot { width: fit-content; max-width: 100%; margin: var(--ww-space-2) 0; }
 .ww-docshot img { display: block; max-width: 100%; height: auto; border: 1px solid var(--ww-border); border-radius: var(--ww-radius); }
 .ww-docshot figcaption { font-size: var(--ww-fs-small); color: var(--ww-dim); margin-top: var(--ww-space-1); }
@@ -360,7 +364,7 @@ html:not([data-ww-scroll="custom"]) .ww-scrolltrack { display: none; }
 
 /* Docs home: a card per page. */
 .ww-grid--docs { grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); }
-.ww-grid--docs .ww-card { min-height: 4.5rem; display: flex; align-items: center; }
+.ww-grid--docs .ww-card { min-height: 4.5rem; display: flex; flex-direction: column; justify-content: center; }
 /* Sources: a card per source, two columns on a desktop. The id is the anchor the footer and the data pages link to. */
 .ww-sources { display: grid; grid-template-columns: 1fr; gap: var(--ww-space-2); list-style: none; margin: 0; padding: 0; }
 .ww-sources__item { margin: 0; padding: var(--ww-space-2); background: var(--ww-surface); border: 1px solid var(--ww-border); border-radius: var(--ww-radius); scroll-margin-top: 5rem; }

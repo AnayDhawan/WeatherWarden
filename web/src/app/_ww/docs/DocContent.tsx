@@ -29,7 +29,8 @@ export const DOC_BODIES: Record<string, () => ReactNode> = {
 
       <Section title="Make one API call">
         <p>Reading needs no key. The first call lists the cities and the second returns one city.</p>
-        <pre>
+        {/* focusable so the sideways scroll works from the keyboard */}
+        <pre tabIndex={0} aria-label="API calls">
           <code>{`curl ${SITE_URL}/api/v1/cities\ncurl ${SITE_URL}/api/v1/city/mumbai`}</code>
         </pre>
         <p>
@@ -54,7 +55,7 @@ export const DOC_BODIES: Record<string, () => ReactNode> = {
       <Section title="Embed a city or print it in a shell">
         {/* TODO(phase-3): not built yet. The embed widget and the terminal card. */}
         <p>A small widget puts a city on any page. The terminal card prints one in a shell.</p>
-        <pre>
+        <pre tabIndex={0} aria-label="Terminal command">
           <code>{`curl ${SITE_URL}/mumbai`}</code>
         </pre>
         <p>Both show the same temperature, source and date as the site.</p>

@@ -447,14 +447,14 @@ async function checkSite(browser) {
           stairs: cards.every((c, i) => i === 0 || (c.left > cards[i - 1].left && c.top < cards[i - 1].top)),
           more: more ? more.getAttribute("href") : null,
           facts: document.querySelectorAll("[data-testid=home-facts] li").length,
-          featCards: document.querySelectorAll("[data-testid=home-features] .ww-fcard").length,
-          honestRows: document.querySelectorAll("[data-testid=home-honest] .ww-hairrow").length,
-          wheel: document.querySelectorAll("[data-testid=state-wheel] [data-testid=state-badge]").length,
-          beyond: document.querySelectorAll("[data-testid=home-beyond] .ww-fcard").length,
-          plates: [...document.querySelectorAll("[data-testid=home-roadmap] .ww-plate")].map((p) => p.dataset.status).join(","),
-          statuses: document.querySelectorAll("[data-testid=feature-status]").length,
+          tiles: [...document.querySelectorAll("[data-testid=home-features] article.ww-hcard")].map((t) => t.dataset.testid).join(","),
+          spans: new Set([...document.querySelectorAll(".ww-hfeat > .ww-reveal")].map((e) => Math.round(e.getBoundingClientRect().width))).size,
+          states: document.querySelectorAll("[data-testid=feat-sources] input[type=radio]").length,
+          featControls: document.querySelectorAll("[data-testid=home-features] input, [data-testid=home-features] button, [data-testid=home-features] select").length,
           openRows: document.querySelectorAll("[data-testid=home-open] a").length,
-          faq: document.querySelectorAll("[data-testid=home-faq] .ww-faq__q").length,
+          faq: document.querySelectorAll("[data-testid=home-faq] details").length,
+          // nothing the owner rejected: no status chips, no "sample values" tags, no checker desks, no now card
+          leftovers: document.querySelectorAll(".ww-status, .ww-desk__tag, .ww-fcard, .ww-plate, .ww-homenow-wrap, [data-testid=state-wheel], [data-testid=home-numbers], [data-testid=home-states], [data-testid=home-beyond]").length,
           scrollMode: document.documentElement.dataset.wwScroll,
           gutter: innerWidth - document.documentElement.clientWidth,
           thumb: (() => { const k = document.querySelector("[data-testid=scroll-track]"); const t = document.querySelector("[data-testid=scroll-thumb]"); return t && k && !k.hidden ? Math.round(t.getBoundingClientRect().height) : 0; })(),
@@ -470,14 +470,16 @@ async function checkSite(browser) {
       if (width >= 900 && !r.stairs) fail(`${label}: the city stack is not a staircase`);
       if (width < 600 && r.cols !== 2) fail(`${label}: the phone stack has ${r.cols} columns, want 2`);
       if (r.more !== "/cities") fail(`${label}: view more points to ${r.more}`);
-      if (r.facts !== 4 || r.featCards !== 3 || r.honestRows !== 3 || r.wheel !== 7 || r.beyond !== 3 || r.plates !== "live,build,planned" || r.openRows !== 4 || r.faq < 5) fail(`${label}: facts ${r.facts}, feature cards ${r.featCards}, honest rows ${r.honestRows}, wheel ${r.wheel}, beyond ${r.beyond}, plates ${r.plates}, open rows ${r.openRows}, faq rows ${r.faq}`);
-      if (r.statuses !== 9) fail(`${label}: ${r.statuses} feature status marks, want 9 (3 features, 3 beyond, 3 plates)`);
+      // six feature tiles in the owner's order, on different widths (on a phone they share one), the explorer the only control among them
+      const wantTiles = "feat-headlines,feat-share,feat-mac,feat-sources,feat-modes,feat-navigate";
+      if (r.facts !== 4 || r.tiles !== wantTiles || (width >= 900 && r.spans < 4) || r.states !== 7 || r.featControls !== 7 || r.openRows !== 4 || r.faq !== 6) fail(`${label}: facts ${r.facts}, feature tiles ${r.tiles}, tile widths ${r.spans}, state options ${r.states}, controls in the features ${r.featControls}, open rows ${r.openRows}, faq rows ${r.faq}`);
+      if (r.leftovers !== 0) fail(`${label}: ${r.leftovers} leftovers from the old home page (status chips, sample tags, desks, now card, wheel or the retired sections)`);
       // the page scrollbar floats over the page: no native gutter, a thumb drawn instead (not on a touch device)
       if (r.scrollMode !== "custom" || r.gutter !== 0 || r.thumb < 48) fail(`${label}: scrollbar mode ${r.scrollMode}, gutter ${r.gutter}px, thumb ${r.thumb}px`);
       if (r.thumbTop === null || r.thumbTop < r.headerBottom - 1) fail(`${label}: the scroll thumb starts at ${r.thumbTop}px, over the header (its bottom edge is ${r.headerBottom}px)`);
       if (r.overflow) fail(`${label}: horizontal overflow`);
       await page.screenshot({ path: path.join(SHOTS, `site-${theme}-${width}.png`) });
-      console.log(`ok   ${label}: no nav boundary, gutter ${r.gutter}px, thumb ${r.thumb}px from ${r.thumbTop}px (header ends at ${r.headerBottom}px), stack of ${r.cards} (${r.cols} columns), ${r.facts} facts, ${r.beyond + 3} cards, plates ${r.plates}, ${r.statuses} status marks, ${r.faq} faq rows`);
+      console.log(`ok   ${label}: no nav boundary, gutter ${r.gutter}px, thumb ${r.thumb}px from ${r.thumbTop}px (header ends at ${r.headerBottom}px), stack of ${r.cards} (${r.cols} columns), ${r.facts} facts, six feature tiles on ${r.spans} widths, ${r.states} state options, ${r.faq} faq rows`);
       await context.close();
     }
   }

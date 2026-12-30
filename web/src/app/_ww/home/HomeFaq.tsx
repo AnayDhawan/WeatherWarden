@@ -1,43 +1,31 @@
-"use client";
-// The home page FAQ: a heading on the left and a list of topics on the right. Each topic is a real button that opens its answer;
-// one answer is open at a time, and Escape on an open question closes it. A closed answer is hidden, so it is out of the tab order and away from screen readers too.
-import { useState } from "react";
-import CopySlot from "../kit/CopySlot";
-import { FAQ_TOPICS } from "./faqTopics";
+// Section four: Zephium's FAQ. Head on the left (0.8fr), six closed rows on the right (1.2fr). Native details and summary: keyboard and screen reader
+// support come from the browser, there is no script, and the rows are in one group so opening one closes the other (where the browser supports `name`).
 import Reveal from "./Reveal";
+import SectionHead from "./SectionHead";
+import { FAQ_TOPICS } from "./faqTopics";
 import "./home.css";
 
 export default function HomeFaq() {
-  const [open, setOpen] = useState<string | null>(null);
   return (
-    <section className="ww-home-section ww-faq" aria-labelledby="home-faq" data-testid="home-faq">
-      <Reveal className="ww-faq__head">
-        <h2 id="home-faq" className="ww-home-head">
-          FAQ
-        </h2>
-        <CopySlot id="home.faq-lede" className="ww-home-lede" />
+    <section className="ww-home-section ww-hfaq" aria-labelledby="home-faq" data-testid="home-faq">
+      <Reveal>
+        <SectionHead id="home-faq" first="Questions," second="answered." />
       </Reveal>
-      <ul className="ww-faq__list">
-        {FAQ_TOPICS.map((t, i) => {
-          const isOpen = open === t.id;
-          return (
-            <li key={t.id} className="ww-faq__item" data-open={isOpen ? "1" : undefined}>
-              <h3>
-                <button type="button" id={`faq-q-${t.id}`} className="ww-faq__q" aria-expanded={isOpen} aria-controls={`faq-a-${t.id}`} onClick={() => setOpen(isOpen ? null : t.id)} onKeyDown={(e) => e.key === "Escape" && isOpen && setOpen(null)}>
-                  <span className="ww-faq__n" aria-hidden="true">
-                    {String(i + 1).padStart(2, "0")}
-                  </span>
-                  <span className="ww-faq__label">{t.label}</span>
-                  <span className="ww-faq__icon" aria-hidden="true" />
-                </button>
-              </h3>
-              <div id={`faq-a-${t.id}`} role="region" aria-labelledby={`faq-q-${t.id}`} className="ww-faq__a" hidden={!isOpen}>
-                <CopySlot id={`home.faq-${t.id}`} />
-              </div>
+      <Reveal delay={0.1}>
+        <ul className="ww-hfaq__list">
+          {FAQ_TOPICS.map((t) => (
+            <li key={t.id} className="ww-hfaq__item">
+              <details name="home-faq">
+                <summary>
+                  <span>{t.q}</span>
+                  <span className="ww-hfaq__icon" aria-hidden="true" />
+                </summary>
+                <p>{t.a}</p>
+              </details>
             </li>
-          );
-        })}
-      </ul>
+          ))}
+        </ul>
+      </Reveal>
     </section>
   );
 }

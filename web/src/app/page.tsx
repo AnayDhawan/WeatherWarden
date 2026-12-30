@@ -2,9 +2,11 @@ import Image from "next/image";
 import DitherEdge from "./_ww/kit/DitherEdge";
 import HeroScenery from "./_ww/kit/HeroScenery";
 import PrepaintScript from "./_ww/kit/PrepaintScript";
+import HomeCities from "./_ww/home/HomeCities";
 import HomeFaq from "./_ww/home/HomeFaq";
-import HomeNow from "./_ww/home/HomeNow";
-import { HomeBeyond, HomeCities, HomeFeatures, HomeHonest, HomeOpen, HomeRoadmap } from "./_ww/home/HomeSections";
+import HomeFeatures from "./_ww/home/HomeFeatures";
+import HomeFigures from "./_ww/home/HomeFigures";
+import HomeOpen from "./_ww/home/HomeOpen";
 import { TAGLINE } from "@/lib/ww/site";
 
 export const metadata = {
@@ -30,17 +32,16 @@ export default async function HomePage() {
         <DitherEdge />
       </section>
 
-      <HomeNow />
-
-      {/* under the hero, in Zephium's lander order: five cities as a stack of pictures, the features (a scene and a source for every city,
-          honest states, beyond the website, the roadmap with four figures), link rows, a FAQ. No call to action, no logo wall. */}
-      <HomeCities />
-      <HomeFeatures />
-      <HomeHonest />
-      <HomeBeyond />
-      <HomeRoadmap />
-      <HomeOpen />
-      <HomeFaq />
+      {/* Under the hero, plain and sober on the one page ground, in Zephium's lander rhythm: a left head, then one wide visual, repeated. Order: four figures,
+          the cities, the six features (six tiles on a bento grid, one interactive), the FAQ, links to the code. Each part carries real components fed by the
+          recorded data. No pattern, no band, no call to action. */}
+      <div className="ww-home">
+        <HomeFigures />
+        <HomeCities />
+        <HomeFeatures />
+        <HomeFaq />
+        <HomeOpen />
+      </div>
     </>
   );
 }

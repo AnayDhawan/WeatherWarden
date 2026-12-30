@@ -32,6 +32,8 @@
   /* body text uses two sizes only */
   --ww-fs-body: 1rem;
   --ww-fs-small: 0.8125rem;
+  /* section headings (every home page section and the footer call to action): JetBrains Mono 600 at this size, two tone */
+  --ww-section-size: clamp(1.75rem, 1.1rem + 2.8vw, 3.25rem);
   /* Jersey 10 is for the page title only (CLAUDE.md, 2026-12-18): section headings, card titles and big numbers are JetBrains Mono */
   --ww-font-heading: var(--ww-font-body);
   --ww-font-num: var(--ww-font-body);

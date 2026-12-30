@@ -346,6 +346,3 @@
   bottom: calc(-1 * min(0.18 * var(--stage-h), var(--stage-h) - 100cqh));
   transform: translateX(-50%);
 }
-/* home: the one "now in <city>" panel under the hero, overlapping the hero's lower edge */
-.ww-homenow-wrap { position: relative; z-index: 1; max-width: 36rem; margin: calc(-1 * var(--ww-space-8)) auto var(--ww-space-4); }
-.ww-homenow .ww-stat__num { font-size: 3rem; }

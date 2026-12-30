@@ -1,15 +1,28 @@
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import axe from "axe-core";
+import fs from "node:fs";
+import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { loadCities } from "@/lib/ww/config";
-import { PLACEHOLDER, REPO_URL } from "@/lib/ww/site";
+import { REPO_URL } from "@/lib/ww/site";
+import { leaks, textOutsideCode } from "@/lib/ww/visibleText";
+import { HONEST_STATES } from "../kit/states";
+import HomeCities from "./HomeCities";
 import HomeFaq from "./HomeFaq";
+import HomeFeatures from "./HomeFeatures";
+import HomeFigures from "./HomeFigures";
+import HomeOpen from "./HomeOpen";
 import Reveal from "./Reveal";
-import StateWheel from "./StateWheel";
 import { FAQ_TOPICS } from "./faqTopics";
-import { BEYOND, PLATES, STATUS_WORDS } from "./homeFeatures";
-import { FEATURED_SLUGS, cityCount, featuredCities, homeFacts } from "./homeData";
-import { HomeBeyond, HomeCities, HomeFacts, HomeFeatures, HomeHonest, HomeOpen, HomeRoadmap } from "./HomeSections";
+import { COUNTED_ON, FEATURED_SLUGS, cityCount, featuredCities, homeFacts } from "./homeData";
+import { aqiNow, liveCity, nowTemp } from "./homeLive";
+import { STATE_MEANING, stateExamples } from "./stateExamples";
+import TileHeadlines from "./TileHeadlines";
+import TileMac from "./TileMac";
+import TileModes from "./TileModes";
+import TileNavigate from "./TileNavigate";
+import TileShare from "./TileShare";
+import TileSources from "./TileSources";
 
 afterEach(() => {
   cleanup();
@@ -19,124 +32,268 @@ afterEach(() => {
   window.history.replaceState(null, "", "/");
 });
 
+const HOME = path.join(process.cwd(), "src", "app", "_ww", "home");
+const DASHES = /[\u2013\u2014]/;
+const BANNED = /\b(delve|intricate|tapestry|pivotal|underscore|landscape|foster|testament|enhance|crucial|boast|elevate|robust|seamless|navigate|unlock|unleash|game-changer|leverage|realm|myriad|plethora|showcase|embark|harness|cutting-edge|state-of-the-art|meticulous|vibrant|bustling|stunning|renowned|world-class)\b/i;
+const PLANNING = /\b(phase|roadmap|soon|later release|not yet|being rewritten|in build|coming|planned)\b/i;
+
+/** Every section under the hero, rendered in page order. The async ones read the recorded snapshots. */
+async function renderHome() {
+  return render(
+    <>
+      <HomeFigures />
+      <HomeCities />
+      {await HomeFeatures()}
+      <HomeFaq />
+      <HomeOpen />
+    </>,
+  );
+}
+
+/** The words a visitor sees: no screen reader only text, no closed FAQ answers, no hidden pictures. */
+function visibleWords(root: Element): number {
+  const clone = root.cloneNode(true) as Element;
+  clone.querySelectorAll(".ww-sr, details:not([open]) > p, [hidden], script, style").forEach((n) => n.remove());
+  return (clone.textContent ?? "").split(/\s+/).filter(Boolean).length;
+}
+
 describe("home data", () => {
   it("the featured cities are five real cities, in the order listed", () => {
     expect(FEATURED_SLUGS).toHaveLength(5);
     expect(featuredCities().map((c) => c.slug)).toEqual([...FEATURED_SLUGS]);
   });
 
-  it("the four counts come from config and the registry", () => {
+  it("the four counts come from config and the registry, and carry the day they were counted", () => {
     const facts = homeFacts();
     expect(facts.map((f) => f.label)).toEqual(["cities", "time zones", "wards and districts", "data sources"]);
     expect(facts[0].value).toBe(loadCities().length);
     expect(cityCount()).toBe(loadCities().length);
     for (const f of facts) expect(f.value).toBeGreaterThan(0);
     expect(facts[1].value).toBeLessThanOrEqual(facts[0].value);
+    expect(COUNTED_ON).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+  });
+
+  it("the recorded values the mocks use are the ones the city page shows", async () => {
+    const sg = await liveCity("singapore");
+    expect(sg).not.toBeNull();
+    expect(nowTemp(sg!)).toMatchObject({ value: 29, unit: "°C", state: "observed" });
+    expect(aqiNow(sg!)).toMatchObject({ value: 58, level: 2, state: "observed" });
+    // Nairobi has no recording at all
+    expect(await liveCity("nairobi")).toBeNull();
   });
 });
 
-describe("feature copy", () => {
-  const everything = () => [
-    ...PLATES.flatMap((p) => [p.title, p.lede, ...p.items.flatMap((f) => [f.name, f.text])]),
-    ...Object.values(BEYOND).flatMap((b) => [b.lead, b.text]),
-  ];
-
-  it("the three plates go live, in build, planned, each with a title, a line and features that have a name and a sentence", () => {
-    expect(PLATES.map((p) => p.status)).toEqual(["live", "build", "planned"]);
-    expect(Object.keys(STATUS_WORDS)).toEqual(["live", "build", "planned"]);
-    for (const p of PLATES) {
-      expect(p.title.length).toBeGreaterThan(0);
-      expect(p.items.length).toBeGreaterThanOrEqual(7);
-      for (const f of p.items) {
-        expect(f.name.length).toBeGreaterThan(2);
-        expect(f.text.length).toBeGreaterThan(20);
-        expect(f.text).toMatch(/[.)]$/);
-      }
-    }
-    // no feature is listed twice, and none is claimed in two phases
-    const names = PLATES.flatMap((p) => p.items.map((f) => f.name));
-    expect(new Set(names).size).toBe(names.length);
+describe("state examples", () => {
+  it("one example per honest state, in order, each with a meaning", async () => {
+    const ex = stateExamples(await liveCity("singapore"), { name: "Nairobi" });
+    expect(ex.map((e) => e.state)).toEqual([...HONEST_STATES]);
+    for (const e of ex) expect(e.meaning).toBe(STATE_MEANING[e.state]);
   });
 
-  it("follows the writing rules: no em or en dashes, none of the banned vocabulary", () => {
-    const banned = /\b(delve|intricate|tapestry|pivotal|underscore|foster|testament|crucial|robust|seamless|unlock|unleash|game-changer|leverage|realm|myriad|plethora|showcase|embark|harness|cutting-edge|state-of-the-art|meticulous|vibrant|bustling)\b/i;
-    for (const text of everything()) {
-      expect(text).not.toMatch(/[\u2013\u2014]/);
-      expect(text).not.toMatch(banned);
+  it("a number only where the recording has a real one: observed, modelled, partial and unvalidated carry Singapore values", async () => {
+    const sg = (await liveCity("singapore"))!;
+    const s = sg.snapshot;
+    const by = Object.fromEntries(stateExamples(sg, { name: "Nairobi" }).map((e) => [e.state, e]));
+    expect(by.observed.stat).toMatchObject({ label: "temperature", value: 29, unit: "°C", date: s.asOf });
+    expect(by.modelled.stat).toMatchObject({ label: "feels like", value: 35, unit: "°C" });
+    expect(by.partial.stat).toMatchObject({ label: "humidity", value: s.now.rhPct, unit: "%" });
+    expect(by.unvalidated.stat).toMatchObject({ label: "WBGT in shade", unit: "°C", badge: { whyHref: "/methodology" } });
+    for (const k of ["observed", "modelled", "partial", "unvalidated"]) {
+      expect(by[k].where).toBe("Singapore");
+      expect(by[k].recorded).toBe("recorded 2026-11-26 14:15 UTC, replayed");
+    }
+  });
+
+  it("stale and outside coverage have no recorded example, so no number; no live data is a real city with nothing", async () => {
+    const by = Object.fromEntries(stateExamples(await liveCity("singapore"), { name: "Nairobi" }).map((e) => [e.state, e]));
+    expect(by.stale.stat).toBeNull();
+    expect(by["outside coverage"].stat).toBeNull();
+    expect(by["no live data"].stat).toEqual({ label: "temperature", value: null, date: null });
+    expect(by["no live data"].where).toBe("Nairobi");
+    expect(by["no live data"].recorded).toBeNull();
+  });
+
+  it("with no recording at all every example drops its number", () => {
+    for (const e of stateExamples(null, null)) {
+      expect(e.stat).toBeNull();
+      expect(e.recorded).toBeNull();
     }
   });
 });
 
 describe("home sections", () => {
-  it("numbers: four items, each a number over a label", () => {
-    render(<HomeFacts />);
-    const items = screen.getAllByRole("listitem");
-    expect(items).toHaveLength(4);
-    for (const li of items) expect(li.querySelectorAll("span")).toHaveLength(2);
-  });
-
-  it("cities: five picture cards in order, each a link to its city, and one link to all of them", () => {
+  it("cities: the head, one link to all of them, the five card stack and nothing else", () => {
     render(<HomeCities />);
-    expect(screen.getByRole("heading", { name: "Cities" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 2 })).toHaveTextContent(`${cityCount()} cities. Each one drawn.`);
     expect(screen.getAllByTestId("stack-card").map((a) => a.getAttribute("href"))).toEqual(FEATURED_SLUGS.map((s) => `/${s}`));
-    // the name strip is text, so a card reads as the city's name and country
     expect(screen.getAllByTestId("stack-card")[0]).toHaveTextContent("MumbaiIndia");
     expect(screen.getByTestId("view-more-cities")).toHaveAttribute("href", "/cities");
     expect(document.getElementById("cities")).not.toBeNull();
     expect(document.querySelectorAll("img.ww-cityart--day")).toHaveLength(5);
-    // the lede is still an unwritten slot
-    expect(document.querySelector("[data-copy-slot='home.cities-lede']")).toHaveTextContent(PLACEHOLDER);
+    // no index of all sixteen
+    expect(screen.getAllByRole("link")).toHaveLength(6);
   });
 
-  it("features: a head with a dim second clause, the city count in the lede, and three live cards that each carry a status", () => {
-    render(<HomeFeatures />);
-    expect(screen.getByRole("heading", { level: 2 })).toHaveTextContent("A scene for every city. A source for every number.");
-    expect(screen.getByTestId("home-features")).toHaveTextContent(`for ${cityCount()} cities`);
-    for (const id of ["feature-scenes", "feature-aqi", "feature-source"]) {
-      const card = screen.getByTestId(id);
-      expect(within(card).getByTestId("feature-status")).toHaveTextContent("live");
-      expect(card.querySelector("strong")).not.toBeNull();
+  it("features: one head, six tiles in the owner's six, each with one mock and one caption of at most 14 words", async () => {
+    render(await HomeFeatures());
+    expect(screen.getAllByRole("heading", { level: 2 })).toHaveLength(1);
+    expect(screen.getByRole("heading", { level: 2 })).toHaveTextContent("Everything the weather needs. Each part sourced.");
+    const ids = ["feat-headlines", "feat-share", "feat-mac", "feat-sources", "feat-modes", "feat-navigate"];
+    const tiles = [...document.querySelectorAll("article.ww-hcard")];
+    expect(tiles.map((t) => t.getAttribute("data-testid"))).toEqual(ids);
+    for (const t of tiles) {
+      const cap = t.querySelector(".ww-hcard__cap")!;
+      expect(t.querySelectorAll(".ww-hcard__cap")).toHaveLength(1);
+      expect(cap.querySelector("strong")).not.toBeNull();
+      expect((cap.textContent ?? "").split(/\s+/).filter(Boolean).length).toBeLessThanOrEqual(14);
     }
-    // the air quality card shows the whole six step scale; mocks are decorative and labelled as sample values
-    expect(within(screen.getByTestId("feature-aqi")).getAllByTestId("risk-badge")).toHaveLength(6);
-    expect(screen.getByTestId("feature-aqi").querySelector(".ww-fcard__desk")).toHaveAttribute("aria-hidden", "true");
-    expect(screen.getAllByText("sample values").length).toBeGreaterThanOrEqual(2);
-    // every mock number sits next to a state and a date or a reason
-    const prov = screen.getByTestId("feature-source");
-    expect(within(prov).getAllByTestId("state-badge").map((b) => b.getAttribute("data-state"))).toEqual(["observed", "modelled", "no-live-data"]);
-    expect(prov).toHaveTextContent("2026-11-26 14:00 UTC");
-    // written copy, not placeholder slots
-    expect(screen.queryByTestId("placeholder")).toBeNull();
+    // the tiles are not six equal cards: four different widths on the 12 column grid
+    const spans = [...document.querySelectorAll(".ww-hfeat > .ww-reveal")].map((e) => /ww-hfeat__(\d+)/.exec(e.className)![1]);
+    expect(spans).toEqual(["8", "4", "4", "8", "7", "5"]);
   });
 
-  it("honest by default: three numbered rows, and a wheel with the seven states", () => {
-    render(<HomeHonest />);
-    expect(screen.getByRole("heading", { level: 2 })).toHaveTextContent("Honest by default.");
-    expect(screen.getAllByRole("heading", { level: 3 }).map((h) => h.textContent)).toEqual(["Seven honest states", "Credits stay visible", "Open source"]);
-    expect(within(screen.getByTestId("state-wheel")).getAllByTestId("state-badge")).toHaveLength(7);
-    expect(screen.getByTestId("state-wheel").parentElement).toHaveAttribute("aria-hidden", "true");
+  it("headlines tile: a plain line built from the recorded air quality and heat band, with its reasons, states and dates", async () => {
+    render(await TileHeadlines());
+    const tile = screen.getByTestId("feat-headlines");
+    expect(tile.querySelector(".ww-hhead__line")).toHaveTextContent("Moderate air, low heat stress.");
+    const rows = within(tile).getAllByTestId("driver-row");
+    expect(rows).toHaveLength(2);
+    expect(rows[0]).toHaveTextContent("air quality");
+    expect(rows[0]).toHaveTextContent("58");
+    expect(rows[0]).toHaveTextContent("observed");
+    // the air quality reading is a station reading from 14:00, the heat estimate is stamped with the snapshot's 14:14
+    expect(rows[0]).toHaveTextContent("2026-11-26 14:00 UTC");
+    expect(rows[1]).toHaveTextContent("heat stress");
+    expect(rows[1]).toHaveTextContent("27 °C");
+    expect(rows[1]).toHaveTextContent("unvalidated");
+    expect(rows[1]).toHaveTextContent("2026-11-26 14:14 UTC");
   });
 
-  it("beyond the website: three cards, live, in build and planned, from the written copy", () => {
-    render(<HomeBeyond />);
-    const status = (id: string) => within(screen.getByTestId(id)).getByTestId("feature-status").getAttribute("data-status");
-    expect([status("beyond-api"), status("beyond-embed"), status("beyond-mac")]).toEqual(["live", "build", "planned"]);
-    expect(screen.getByTestId("beyond-api")).toHaveTextContent(BEYOND.api.lead);
-    expect(screen.getByTestId("beyond-mac")).toHaveTextContent(BEYOND.mac.lead);
-    // the API mock uses the real field names of the snapshot and names its date
-    expect(screen.getByTestId("beyond-api")).toHaveTextContent('"asOf": "2026-11-26T14:00:00Z"');
-  });
-
-  it("roadmap: three plates with every feature, then the four figures", () => {
-    render(<HomeRoadmap />);
-    expect(screen.getByRole("heading", { level: 2 })).toHaveTextContent("From a website to a Mac app.");
-    for (const p of PLATES) {
-      const plate = screen.getByTestId(`plate-${p.status}`);
-      expect(within(plate).getByRole("heading", { level: 3 })).toHaveTextContent(p.title);
-      expect(within(plate).getAllByRole("listitem")).toHaveLength(p.items.length);
-      expect(within(plate).getByTestId("feature-status")).toHaveTextContent(STATUS_WORDS[p.status]);
+  it("sources tile: seven options in one radio group, the first is chosen, choosing one changes the card", async () => {
+    render(await TileSources());
+    const radios = screen.getAllByRole("radio");
+    expect(radios).toHaveLength(7);
+    expect(new Set(radios.map((r) => r.getAttribute("name"))).size).toBe(1);
+    expect(radios.map((r) => (r as HTMLInputElement).value)).toEqual([...HONEST_STATES]);
+    expect(radios[0]).toBeChecked();
+    const result = screen.getByTestId("state-result");
+    expect(result).toHaveAttribute("aria-live", "polite");
+    expect(result).toHaveAttribute("data-state", "observed");
+    expect(result).toHaveTextContent("Singapore");
+    expect(result).toHaveTextContent("NEA Singapore via data.gov.sg");
+    const expected: Record<string, RegExp> = {
+      observed: /temperature.*29.*°C.*observed/,
+      modelled: /feels like.*35.*°C.*modelled.*Open-Meteo forecast/,
+      partial: /humidity.*87.*%.*partial/,
+      stale: /no recorded example/,
+      unvalidated: /WBGT in shade.*27.*°C.*unvalidated/,
+      "no live data": /Nairobi.*no live data.*data date unknown/,
+      "outside coverage": /no recorded example/,
+    };
+    for (const r of radios) {
+      fireEvent.click(r);
+      const v = (r as HTMLInputElement).value;
+      expect(r).toBeChecked();
+      expect(result.textContent ?? "").toMatch(expected[v]);
+      expect(result).toHaveTextContent(STATE_MEANING[v as keyof typeof STATE_MEANING]);
+      // a state with no recorded example never shows a number
+      if (v === "stale" || v === "outside coverage") expect(result.querySelector(".ww-stat")).toBeNull();
     }
-    expect(within(screen.getByTestId("home-facts")).getAllByRole("listitem")).toHaveLength(4);
+    // one quiet provenance line under a recorded number, none under a state without one
+    fireEvent.click(radios[0]);
+    expect(result).toHaveTextContent("recorded 2026-11-26 14:15 UTC, replayed");
+    fireEvent.click(radios[3]);
+    expect(result).not.toHaveTextContent("replayed");
+  });
+
+  it("sources tile: it is the only interactive tile, and nothing moves on its own", async () => {
+    vi.useFakeTimers();
+    render(await HomeFeatures());
+    for (const t of document.querySelectorAll("article.ww-hcard")) {
+      const controls = t.querySelectorAll("input, button, select, textarea");
+      expect(controls.length).toBe(t.getAttribute("data-testid") === "feat-sources" ? 7 : 0);
+    }
+    const radios = screen.getAllByRole("radio");
+    act(() => void vi.advanceTimersByTime(20_000));
+    expect(radios[0]).toBeChecked();
+  });
+
+  it("share tile: a card with the recorded Singapore picture, two stats with their states, and the date with its source", async () => {
+    render(await TileShare());
+    const tile = screen.getByTestId("feat-share");
+    expect(tile.querySelectorAll("img.ww-cityart")).toHaveLength(2);
+    const rows = [...tile.querySelectorAll(".ww-hshare__stat")].map((r) => r.textContent);
+    expect(rows).toEqual([expect.stringMatching(/temperature.*29 °C.*observed/), expect.stringMatching(/air quality.*58.*observed/)]);
+    expect(tile.querySelector(".ww-hshare__foot")).toHaveTextContent("NEA Singapore via data.gov.sg, 2026-11-26 14:14 UTC");
+  });
+
+  it("modes tile: research exports on the left, five lines of the recorded API answer and an MCP line on the right", async () => {
+    render(await TileModes());
+    const sg = (await liveCity("singapore"))!;
+    const tile = screen.getByTestId("feat-modes");
+    expect(within(tile).getAllByRole("listitem").map((li) => li.textContent)).toEqual(["csv", "json", "citation"]);
+    const lines = (tile.querySelector("code")!.textContent ?? "").split("\n");
+    expect(lines[0]).toBe("GET /api/v1/city/singapore");
+    expect(JSON.parse(lines.slice(1, 6).join("\n"))).toEqual({ city: "singapore", asOf: sg.snapshot.asOf, now: { tempC: sg.snapshot.now.tempC } });
+    expect(lines[6]).toBe("mcp get_city_now singapore");
+  });
+
+  it("mac tile: a menu bar item and a popover with three recorded cities", async () => {
+    render(await TileMac());
+    const mac = screen.getByTestId("feat-mac");
+    expect(within(mac).getAllByRole("listitem").map((li) => li.textContent)).toEqual([
+      expect.stringContaining("Singapore29 °C"),
+      expect.stringContaining("Berlin0 °C"),
+      expect.stringContaining("Mumbai29 °C"),
+    ]);
+    expect(mac.querySelector(".ww-hmac__bar")).toHaveTextContent("WeatherWarden29 °C");
+  });
+
+  it("navigate tile: the real search count, hit, units and theme drawn as stills, hidden from assistive tech and out of the Tab order", () => {
+    render(<TileNavigate />);
+    const tile = screen.getByTestId("feat-navigate");
+    const mock = tile.querySelector(".ww-hnav")!;
+    expect(mock).toHaveAttribute("aria-hidden", "true");
+    expect(mock.hasAttribute("inert")).toBe(true);
+    expect(mock).toHaveTextContent(`1 of ${cityCount()} cities`);
+    expect(mock).toHaveTextContent("Singapore");
+    expect(mock).toHaveTextContent("auto°C°F");
+    expect(mock.querySelectorAll("svg")).toHaveLength(3);
+    expect(mock.querySelector("input, button, a")).toBeNull();
+  });
+
+  it("status of unbuilt things lives in code comments next to the claim, never on screen", async () => {
+    for (const f of ["TileHeadlines.tsx", "TileShare.tsx", "TileModes.tsx", "TileMac.tsx"]) {
+      expect(fs.readFileSync(path.join(HOME, f), "utf8")).toContain("TODO(phase-3): not built yet");
+    }
+    const { container } = await renderHome();
+    expect(container.textContent).not.toMatch(/TODO|not built/);
+  });
+
+  it("figures: four numbers over labels and the day they were counted, no head", () => {
+    render(<HomeFigures />);
+    const items = within(screen.getByTestId("home-facts")).getAllByRole("listitem");
+    expect(items).toHaveLength(4);
+    for (const li of items) expect(li.querySelectorAll("span")).toHaveLength(2);
+    expect(screen.queryByRole("heading")).toBeNull();
+    expect(screen.getByText(COUNTED_ON).tagName).toBe("TIME");
+  });
+
+  it("FAQ: six closed rows, one group, a short real answer each", () => {
+    render(<HomeFaq />);
+    expect(screen.getByRole("heading", { level: 2 })).toHaveTextContent("Questions, answered.");
+    const rows = document.querySelectorAll("details");
+    expect(rows).toHaveLength(6);
+    expect(FAQ_TOPICS).toHaveLength(6);
+    for (const d of rows) {
+      expect(d).not.toHaveAttribute("open");
+      expect(d.getAttribute("name")).toBe("home-faq");
+      expect(d.querySelector("summary")!.textContent!.trim().endsWith("?")).toBe(true);
+    }
+    for (const t of FAQ_TOPICS) expect(t.a.length).toBeLessThanOrEqual(140);
+    // a row opens by itself with no script
+    (rows[0] as HTMLDetailsElement).open = true;
+    expect(rows[0].querySelector("p")).toHaveTextContent(FAQ_TOPICS[0].a);
   });
 
   it("built in the open: four rows, repo links open in a new tab with noopener, site links stay inside", () => {
@@ -148,20 +305,74 @@ describe("home sections", () => {
       expect(a.getAttribute("rel")).toContain("noopener");
     }
     for (const a of links.slice(2)) expect(a).not.toHaveAttribute("target");
+    // no form, no avatars, no star count
+    expect(screen.getByTestId("home-open").querySelector("form, input, img")).toBeNull();
+  });
+});
+
+describe("home copy", () => {
+  it("is final present tense copy: no dashes, no banned words, no planning words, no placeholders, no codes", async () => {
+    const { container } = await renderHome();
+    const text = textOutsideCode(container);
+    expect(DASHES.test(container.textContent ?? "")).toBe(false);
+    expect(/[\u2018\u2019\u201C\u201D\u2026]/.test(container.textContent ?? "")).toBe(false);
+    expect(text).not.toMatch(BANNED);
+    expect(text).not.toMatch(PLANNING);
+    expect(/\bsample\b/i.test(text)).toBe(false);
+    expect(leaks(text)).toEqual([]);
+    expect(container.querySelector("[data-copy-slot], [data-testid=placeholder]")).toBeNull();
+    // the FAQ answers are in the markup too, closed
+    for (const t of FAQ_TOPICS) {
+      expect(`${t.q} ${t.a}`).not.toMatch(BANNED);
+      expect(`${t.q} ${t.a}`).not.toMatch(PLANNING);
+      expect(DASHES.test(t.q + t.a)).toBe(false);
+    }
+  });
+
+  it("stays at or under 300 visible words below the hero", async () => {
+    const { container } = await renderHome();
+    expect(visibleWords(container)).toBeLessThanOrEqual(300);
+  });
+
+  it("each section has one h2 and at most one lede line of 20 words", async () => {
+    const { container } = await renderHome();
+    const sections = [...container.querySelectorAll("section")];
+    expect(sections).toHaveLength(5);
+    for (const s of sections) {
+      expect(s.querySelectorAll("h2").length).toBeLessThanOrEqual(1);
+      expect(s.querySelectorAll(".ww-home-lede").length).toBeLessThanOrEqual(1);
+      for (const l of s.querySelectorAll(".ww-home-lede")) expect((l.textContent ?? "").split(/\s+/).length).toBeLessThanOrEqual(20);
+    }
   });
 
   it("has no axe structure violations in any section", async () => {
-    const { container } = render(
-      <>
-        <HomeFeatures />
-        <HomeHonest />
-        <HomeBeyond />
-        <HomeRoadmap />
-        <HomeOpen />
-      </>,
-    );
+    const { container } = await renderHome();
     const run = () => axe.run(container, { rules: { "color-contrast": { enabled: false }, "heading-order": { enabled: false }, "landmark-unique": { enabled: false }, region: { enabled: false } } });
     expect((await run()).violations.map((v) => v.id)).toEqual([]);
+    // and with every FAQ row and the last explorer state open
+    document.querySelectorAll("details").forEach((d) => ((d as HTMLDetailsElement).open = true));
+    fireEvent.click(screen.getAllByRole("radio")[6]);
+    expect((await run()).violations.map((v) => v.id)).toEqual([]);
+  });
+
+  it("the old pieces are gone: no status chips, no sample tags, no now card, no wheel", async () => {
+    for (const f of ["HomeSections.tsx", "HomeNow.tsx", "StateWheel.tsx", "homeFeatures.ts", "HomeNumbers.tsx", "HomeStates.tsx", "HomeBeyond.tsx"]) expect(fs.existsSync(path.join(HOME, f))).toBe(false);
+    const { container } = await renderHome();
+    expect(container.querySelector(".ww-status, .ww-desk__tag, [data-testid=feature-status], [data-testid=state-wheel], .ww-homenow")).toBeNull();
+    // no pattern, band or backdrop in the home styles
+    const css = fs.readFileSync(path.join(HOME, "home.css"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+    expect(css).not.toMatch(/conic-gradient|repeating-|hex-ward|pixelgrid|url\(/);
+    expect(css).not.toContain("--ww-home-head-size");
+    expect(css).toContain("var(--ww-section-size)");
+  });
+});
+
+describe("section heading token", () => {
+  it("--ww-section-size is defined once in the web tokens and in the brand tokens, and the two files match", () => {
+    const web = fs.readFileSync(path.join(process.cwd(), "tokens.css"), "utf8");
+    const brand = fs.readFileSync(path.join(process.cwd(), "..", "brand", "guidelines", "tokens.css"), "utf8");
+    expect(web).toBe(brand);
+    expect(web.match(/--ww-section-size:/g)).toHaveLength(1);
   });
 });
 
@@ -210,73 +421,5 @@ describe("Reveal", () => {
     vi.stubGlobal("matchMedia", () => ({ matches: true }));
     render(<Reveal>calm</Reveal>);
     expect(screen.getByText("calm").dataset.reveal).toBeUndefined();
-  });
-});
-
-describe("StateWheel", () => {
-  it("steps the frame down the seven states, wraps, and stops while the pointer is on it", () => {
-    vi.useFakeTimers();
-    render(<StateWheel />);
-    const wheel = screen.getByTestId("state-wheel");
-    expect(wheel.style.getPropertyValue("--active")).toBe("0");
-    expect(wheel.style.getPropertyValue("--rows")).toBe("7");
-    act(() => void vi.advanceTimersByTime(1600));
-    expect(wheel.style.getPropertyValue("--active")).toBe("1");
-    act(() => void vi.advanceTimersByTime(1600 * 6));
-    expect(wheel.style.getPropertyValue("--active")).toBe("0");
-    fireEvent.pointerEnter(wheel);
-    act(() => void vi.advanceTimersByTime(5000));
-    expect(wheel.style.getPropertyValue("--active")).toBe("0");
-    fireEvent.pointerLeave(wheel);
-    act(() => void vi.advanceTimersByTime(1600));
-    expect(wheel.style.getPropertyValue("--active")).toBe("1");
-  });
-
-  it("does not move for reduced motion", () => {
-    vi.useFakeTimers();
-    vi.stubGlobal("matchMedia", () => ({ matches: true }));
-    render(<StateWheel />);
-    act(() => void vi.advanceTimersByTime(10000));
-    expect(screen.getByTestId("state-wheel").style.getPropertyValue("--active")).toBe("0");
-  });
-});
-
-describe("home FAQ", () => {
-  it("every topic is a button; one answer opens at a time; a closed answer is hidden", () => {
-    render(<HomeFaq />);
-    const buttons = screen.getAllByRole("button");
-    expect(buttons).toHaveLength(FAQ_TOPICS.length);
-    for (const b of buttons) expect(b).toHaveAttribute("aria-expanded", "false");
-    fireEvent.click(buttons[0]);
-    expect(buttons[0]).toHaveAttribute("aria-expanded", "true");
-    const region = document.getElementById(buttons[0].getAttribute("aria-controls")!)!;
-    expect(region).not.toHaveAttribute("hidden");
-    expect(region).toHaveAttribute("aria-labelledby", buttons[0].id);
-    expect(region.textContent).toBe(PLACEHOLDER);
-    fireEvent.click(buttons[1]);
-    expect(buttons[0]).toHaveAttribute("aria-expanded", "false");
-    expect(document.getElementById(buttons[0].getAttribute("aria-controls")!)).toHaveAttribute("hidden");
-    expect(buttons[1]).toHaveAttribute("aria-expanded", "true");
-    fireEvent.click(buttons[1]);
-    expect(buttons[1]).toHaveAttribute("aria-expanded", "false");
-  });
-
-  it("Escape closes the open answer and leaves a closed one alone", () => {
-    render(<HomeFaq />);
-    const [first] = screen.getAllByRole("button");
-    fireEvent.keyDown(first, { key: "Escape" });
-    expect(first).toHaveAttribute("aria-expanded", "false");
-    fireEvent.click(first);
-    expect(first).toHaveAttribute("aria-expanded", "true");
-    fireEvent.keyDown(first, { key: "Escape" });
-    expect(first).toHaveAttribute("aria-expanded", "false");
-  });
-
-  it("has no axe structure violations, closed and open", async () => {
-    const { container } = render(<HomeFaq />);
-    const run = () => axe.run(container, { rules: { "color-contrast": { enabled: false } } });
-    expect((await run()).violations.map((v) => v.id)).toEqual([]);
-    fireEvent.click(screen.getAllByRole("button")[2]);
-    expect((await run()).violations.map((v) => v.id)).toEqual([]);
   });
 });

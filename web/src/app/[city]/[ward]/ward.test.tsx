@@ -16,7 +16,7 @@ describe("ward page", () => {
   it("keeps the honesty line exactly, labels the recording, and every number says it is city-level", async () => {
     const { container } = await show("F-S");
     expect(screen.getByTestId("honesty-line")).toHaveTextContent(
-      "Nothing on this page is measured. Neighbourhood values are modelled from satellite and forecast data, not measured on your street."
+      "The numbers here are for the whole city, not measured on your street. Neighbourhood values are modelled from satellite and forecast data."
     );
     expect(screen.getByTestId("replay-label")).toHaveTextContent(/^recorded 2026-11-26 \d{2}:\d{2} UTC, replayed$/);
     expect(container.textContent).not.toMatch(/sample/i);

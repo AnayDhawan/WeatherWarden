@@ -51,9 +51,9 @@ export default async function WardPage({ params }: { params: Promise<{ city: str
         <p className="ww-muted">{city.name}</p>
       </WardBanner>
 
-      <PixelPanel as="section" title="modelled, not measured on your street" className="ww-honesty">
+      <PixelPanel as="section" title="not measured on your street" className="ww-honesty">
         <p data-testid="honesty-line">
-          Nothing on this page is measured. Neighbourhood values are modelled from satellite and forecast data, not measured on your street.
+          The numbers here are for the whole city, not measured on your street. Neighbourhood values are modelled from satellite and forecast data.
         </p>
       </PixelPanel>
 

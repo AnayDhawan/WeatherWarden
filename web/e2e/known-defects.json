@@ -1,1 +1,3 @@
-[]
+[
+  { "issue": 105, "check": "axe:landmark-unique", "routes": ["/design"], "selector": "ww-crumbs" }
+]

@@ -484,3 +484,4 @@ Decide: build both as written, change them, or hold. Default if no answer: build
 ## Blockers
 
 None.
+- 2026-12-30 | Release checklist created (#87) | 1 docs/RELEASE_CHECKLIST.md, run once against main 1048d0e, nothing ticked

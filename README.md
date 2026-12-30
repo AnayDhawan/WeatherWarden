@@ -18,12 +18,11 @@ This is an early public build. The site says plainly on every page what it does 
 - Settings stored only on your device: units, air quality index and source, animations. Day and night themes.
 
 **Not yet**
-- **Sample data.** The pages show a recording made on 2026-11-26, replayed, and every page says so. Live numbers need API keys and a scheduler; the switch is one line in `web/src/lib/ww/snapshots.ts`.
-- **Written copy.** Every text block that is not a label or a number reads "Placeholder: final copy not written yet."
-- **Ward-level values.** They do not exist yet. Ward pages show the city's numbers and say how far away the air quality station is.
-- **Accuracy.** Forecast accuracy is not validated yet. Pages mark it "unvalidated".
-- **Dashboard.** `/dashboard` is a shell: saving places comes in a later release.
-- **MCP server.** `mcp/server/` is still the earlier Mumbai heat project's server and is due for a rewrite.
+- **Live numbers everywhere.** The site shows the last hourly snapshot. Where there is none, as in a clone with no database, it replays a recording made on 2026-11-26 and says how old it is.
+- **Ward-level values.** They do not exist yet. Ward pages show the city's numbers.
+- **Accuracy.** Forecast accuracy is not validated yet.
+- **Sign-in screens.** The server side of accounts and API keys exists; there is no login button or key screen yet.
+- **Packages.** The client libraries in `clients/` and the MCP server in `mcp/server/` work from a clone and are not on npm or PyPI yet.
 
 ## Honesty rule
 

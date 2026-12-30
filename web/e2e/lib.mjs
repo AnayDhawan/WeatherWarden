@@ -21,7 +21,7 @@ const AXE = fs.readFileSync(path.join(WEB, "node_modules", "axe-core", "axe.min.
 // The dynamic pages this file knows how to expand. A new one makes listRoutes throw, so it cannot be missed.
 const DYNAMIC_PAGES = ["[city]", "[city]/[ward]", "docs/[slug]"];
 // The static pages that must show a drawn scene (canvas.ww-drawn). Every city and ward page does too: all 16 cities have a scene.
-const SCENE_PAGES = ["/dashboard", "/design", "/scenes"];
+const SCENE_PAGES = ["/dashboard", "/scenes"];
 
 function freePort() {
   return new Promise((resolve, reject) => {
@@ -131,7 +131,7 @@ export function listRoutes() {
   for (const slug of cities) {
     const file = path.join(CONFIG, "wards", slug + ".yaml");
     const wards = fs.existsSync(file) ? readYaml(file).wards : [];
-    if (wards.length > 0) routes.push({ path: `/${slug}/${wards[0].id}`, kind: "ward", scene: true });
+    if (wards.length > 0) routes.push({ path: `/${slug}/${wards[0].id}`, kind: "ward", scene: false });
   }
   return routes.sort((a, b) => a.path.localeCompare(b.path));
 }

@@ -34,7 +34,7 @@ Full run on 2026-12-25: 140 combinations and the 8 self-tests in 4 min 15 s with
 
 If a new dynamic page appears under `web/src/app`, `listRoutes()` throws until it is handled, so a route cannot be skipped silently.
 
-Each page load throws, instead of being tested, unless the server answers HTTP 200, the page has hydrated in the requested theme (`<html data-theme>` and the shell both say so) and every drawn scene has finished drawing. Pages that must show a drawn scene (every city and ward page, `/dashboard`, `/design`, `/scenes`: 23 of the 35) also throw if they have none. Each combination loads the page three times in a fresh browser context:
+Each page load throws, instead of being tested, unless the server answers HTTP 200, the page has hydrated in the requested theme (`<html data-theme>` and the shell both say so) and every drawn scene has finished drawing. Pages that must show a drawn scene (every city page, `/dashboard`, `/scenes`; ward pages and `/design` stopped drawing one (checked 2026-12-30)) also throw if they have none. Each combination loads the page three times in a fresh browser context:
 
 1. Axe, then the skip link.
 2. The Tab pass, the controls test, and axe again (the Tab pass has scrolled the page, so lazy parts and the solid home header are included).

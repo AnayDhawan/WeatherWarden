@@ -78,8 +78,8 @@ export const LANES: Record<string, readonly Lane[]> = {
   ],
   bengaluru: [
     // the paved cross path, rows 153 to 158; the green bollards on its near edge stand in front of the near lane
-    { on: "road", pts: [[-30, 158], [350, 158]], sprites: [S.AUTORICK, S.CAR_WHITE, S.AUTORICK, S.CAR_RED], scale: 2, speed: 17, gap: 5, count: 2, lights: true, seed: 1, front: ["#1F7A3A", "#3FB05A", "#14501F"] },
-    { on: "road", pts: [[350, 154], [-30, 154]], sprites: [S.CAR_YEL, S.AUTORICK, S.CAR_BLUE, S.AUTORICK], scale: 2, speed: 14, gap: 7, count: 2, offset: 9, lights: true, seed: 2 },
+    { on: "road", pts: [[350, 158], [-30, 158]], sprites: [S.AUTORICK, S.CAR_WHITE, S.AUTORICK, S.CAR_RED], scale: 2, speed: 17, gap: 5, count: 2, lights: true, seed: 1, front: ["#1F7A3A", "#3FB05A", "#14501F"] },
+    { on: "road", pts: [[-30, 154], [350, 154]], sprites: [S.CAR_YEL, S.AUTORICK, S.CAR_BLUE, S.AUTORICK], scale: 2, speed: 14, gap: 7, count: 2, offset: 9, lights: true, seed: 2 },
   ],
   dubai: [
     // the lake has no outlet, so its boat circles inside it; cars keep to the right-hand road (rows 160 to 179, widening towards the viewer)
@@ -89,8 +89,8 @@ export const LANES: Record<string, readonly Lane[]> = {
   ],
   // one red double-decker at a time, alternating lanes, BUS_GAP seconds of empty road between two buses; no cars
   london: [
-    { on: "road", pts: [[-16, LONDON.laneDown], [336, LONDON.laneDown]], sprites: S.BUS_DD, speed: BUS_SPEED, gap: BUS_PASS + 2 * BUS_GAP, lights: true, seed: 1, front: LONDON.trees },
-    { on: "road", pts: [[336, LONDON.laneUp], [-16, LONDON.laneUp]], sprites: S.BUS_DD, speed: BUS_SPEED, gap: BUS_PASS + 2 * BUS_GAP, offset: BUS_PASS + BUS_GAP, lights: true, seed: 2, front: LONDON.trees },
+    { on: "road", pts: [[336, LONDON.laneDown], [-16, LONDON.laneDown]], sprites: S.BUS_DD, speed: BUS_SPEED, gap: BUS_PASS + 2 * BUS_GAP, lights: true, seed: 1, front: LONDON.trees },
+    { on: "road", pts: [[-16, LONDON.laneUp], [336, LONDON.laneUp]], sprites: S.BUS_DD, speed: BUS_SPEED, gap: BUS_PASS + 2 * BUS_GAP, offset: BUS_PASS + BUS_GAP, lights: true, seed: 2, front: LONDON.trees },
   ],
   melbourne: [
     // the tram runs along the quay in front of the station (row 166), behind the bushes and the corner building

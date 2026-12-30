@@ -172,3 +172,12 @@ describe("planes", () => {
     expect(checked).toBeGreaterThan(50);
   });
 });
+
+describe("left-hand traffic", () => {
+  // Seen from the near pavement, the near lane (lower on screen) comes from the right and the far lane from the left.
+  it.each(["london", "bengaluru"])("%s drives on the left", (city) => {
+    const [far, near] = LANES[city].filter((l) => l.on === "road").sort((a, b) => a.pts[0][1] - b.pts[0][1]);
+    expect(far.pts[1][0]).toBeGreaterThan(far.pts[0][0]);
+    expect(near.pts[1][0]).toBeLessThan(near.pts[0][0]);
+  });
+});

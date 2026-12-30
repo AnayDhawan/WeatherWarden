@@ -28,6 +28,8 @@ Shared and frozen unless the owner of the change updates every consumer: `web/sr
 
 Format: `date | task | evidence (command, result, files touched)`
 
+- 2026-12-30 | #59 draft P4 foundation (also informs #60, #61) | Offline CLI calls production M0-M4, rolling local-day training, immutable timestamp checks, common support, seeded spatial holdout, JSON/CSV example with all scores null, 16-city unvalidated station registry. `npm run eval:typecheck` and `npm run eval:test` (12 pass), web full checks (1659 pass, 12 skipped; lint 0 errors, 2 warnings). No real hindcast or reference dataset has been qualified; P4 gates remain unticked, no method selection or accuracy claim. Files: `eval/`, `web/package.json`, `.github/workflows/ci.yml`, `.gitignore`.
+
 - 2026-12-29 | 2026-12-30 #88 (Yash pass): 19 pages, day and night, 1280 and 390, axe, links, menus by keyboard. Fixed: docs index cards, API table on phones, two code boxes by keyboard, settings listed the switched-off CPCB source. Copy problems to file as issues.
 - 2026-12-29 | 2026-12-30 #113: DocShot and npm run docs:shots; five shots on Getting started, the embed on Recipes, dated. No API key panel exists yet, so that shot is not taken. All checks green.
 - 2026-12-29 | 2026-12-30 #111 items 1 to 5: key lookups cached 60 s, mail caps per mailbox and in total with Retry-After, failed take-back answers 502, cron answer lists tested. Items 6 and 7 wait for the Vercel env. All checks green, 1544 tests.

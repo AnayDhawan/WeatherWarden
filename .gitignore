@@ -65,3 +65,6 @@ docs/accessibility-audit.md
 
 # The earlier project's data-licence stub; THIRD_PARTY.md replaces it
 DATA_LICENSES.md
+
+# Local accuracy research outputs (review before publishing)
+/eval/output/

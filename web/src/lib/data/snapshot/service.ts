@@ -10,6 +10,10 @@ import { buildProvenance, buildSnapshot, type BuildResult } from "./build";
 import { validateSnapshot } from "./validate";
 import type { BuildAqOptionsLite } from "./settings";
 
+/** A snapshot is fresh this long, then served as the last good one until STALE_MS. */
+export const FRESH_MS = 10 * 60_000;
+export const STALE_MS = 60 * 60_000;
+
 export type ServiceDeps = {
   fetch: typeof fetch;
   now?: () => Date;
@@ -46,8 +50,8 @@ export function createCitySnapshotService(deps: ServiceDeps) {
   const cache = createSwrCache<{ snapshot: CitySnapshot; diagnostics: BuildResult["diagnostics"]; dataAt: number }>({
     now: nowMs,
     dataAtOf: (v) => v.dataAt,
-    freshMs: deps.freshMs ?? 10 * 60_000,
-    staleMs: deps.staleMs ?? 60 * 60_000,
+    freshMs: deps.freshMs ?? FRESH_MS,
+    staleMs: deps.staleMs ?? STALE_MS,
   });
 
   async function load(slug: string, q: CityQuery, aq?: BuildAqOptionsLite) {

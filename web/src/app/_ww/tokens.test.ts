@@ -85,7 +85,7 @@ describe("selected states in the stylesheets", () => {
     // always charcoal: the footer element scopes the night tokens, paints the page background token and shows only the light-on-dark logo
     expect(footer).toMatch(/<footer[^>]*data-theme="night"/);
     expect(footer).not.toMatch(/wordmark\.svg/);
-    expect(css("footer/footer.css")).toMatch(/\.ww-footer \{[^}]*background: var\(--ww-bg\);[^}]*color: var\(--ww-fg\)/);
+    expect(css("footer/footer.css")).toMatch(/\.ww-footer \{[^}]*--ww-footer-bg: color-mix\(in srgb, var\(--ww-charcoal\) 70%, black\);[^}]*background: var\(--ww-footer-bg\);[^}]*color: var\(--ww-fg\)/);
     expect(THEMES.night.bg.toLowerCase()).toBe("#111827");
   });
 

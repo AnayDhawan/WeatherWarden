@@ -5,7 +5,6 @@ import { loadCityData } from "@/lib/ww/snapshots";
 import Breadcrumb from "@/app/_ww/kit/Breadcrumb";
 import SceneHero from "@/app/_ww/kit/SceneHero";
 import CityDataBlock from "@/app/_ww/city/CityDataBlock";
-import DataDateLine from "@/app/_ww/city/DataDateLine";
 import LocalClock from "@/app/_ww/city/LocalClock";
 import UnitsControl from "@/app/_ww/city/UnitsControl";
 import WardPicker from "@/app/_ww/picker/WardPicker";
@@ -32,8 +31,7 @@ export default async function CityPage({ params }: { params: Promise<{ city: str
   const wards = loadWards(city.slug);
   const data = await loadCityData(city.slug);
 
-  // The page header is two columns on a desktop: the title block on the left (breadcrumb, name, country and local time now, the units toggle, the one-line
-  // provenance chip) and the whole drawn scene on the right, 60 percent of the section, uncropped, level with the title. On a phone they stack, title first.
+  // The page header is two columns on a desktop: the title block on the left (breadcrumb, name, country and local time now, the units toggle) and the whole drawn scene on the right, 60 percent of the section, uncropped, level with the title. On a phone they stack, title first.
   // Under it: one calm column of four key numbers, forecast, sources and status, wards. data-ww-hero marks the art for the page scrollbar.
   return (
     <>
@@ -41,13 +39,12 @@ export default async function CityPage({ params }: { params: Promise<{ city: str
         <header className="ww-cityhead" data-testid="city-head">
           <Breadcrumb items={[{ label: "home", href: "/" }, { label: "cities", href: "/cities" }, { label: city.name }]} />
           <h1>{city.name}</h1>
+          <p className="ww-cityhead__meta">
+            {city.country}, <LocalClock tz={city.timezone} />
+          </p>
           <div className="ww-cityhead__row">
-            <p className="ww-cityhead__meta">
-              {city.country}, <LocalClock tz={city.timezone} />
-            </p>
             <UnitsControl cityUnits={city.default_units} />
           </div>
-          <DataDateLine data={data} />
         </header>
         <div className="ww-cityhero__scene">
           <SceneHero slug={city.slug} whole />

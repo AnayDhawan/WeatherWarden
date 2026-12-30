@@ -262,29 +262,7 @@
 .ww-shell a.ww-hopen__row:hover .ww-hopen__arrow { transform: translateX(0.25rem); }
 .ww-shell a.ww-hopen__row:focus-visible { outline-offset: -3px; }
 
-/* ---- hero extras (HeroCue.tsx): a quiet chevron at the bottom of the first screen, and the header's pointer peek ---- */
-.ww-herocue {
-  position: absolute;
-  z-index: 1;
-  top: calc(100vh - 3.75rem);
-  top: calc(100svh - 3.75rem);
-  left: 50%;
-  transform: translateX(-50%);
-  display: grid;
-  place-items: center;
-  padding: 0.5rem 0.875rem;
-  background: color-mix(in srgb, var(--ww-bg) 82%, transparent);
-  border: 1px solid var(--ww-border);
-  border-radius: var(--ww-radius);
-  color: var(--ww-fg);
-  pointer-events: none;
-}
-.ww-herocue svg { display: block; }
-/* one nudge in three steps after the page has settled, then it rests; reduced motion and ?still=1 never set data-nudge */
-@keyframes ww-herocue-nudge {
-  50% { transform: translate(-50%, 0.375rem); }
-}
-.ww-herocue[data-nudge="1"] { animation: ww-herocue-nudge 0.6s steps(3) 1.2s 1; }
+/* ---- hero extra (HeroCue.tsx): the header's pointer peek ---- */
 /* a mouse at the very top of the window brings the hidden header in (data-peek is set by HeroCue) */
 .ww-shell .ww-header--over { transition: opacity 0.18s steps(4), transform 0.18s steps(4); }
 .ww-shell .ww-header--over[data-peek="1"] { opacity: 1; transform: none; pointer-events: auto; }

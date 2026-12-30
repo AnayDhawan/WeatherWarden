@@ -89,11 +89,10 @@ describe("selected states in the stylesheets", () => {
     expect(THEMES.night.bg.toLowerCase()).toBe("#111827");
   });
 
-  it("the footer is a copy of Zephium's: pills and social icons round through one variable, hairlines are the text colour at low alpha, no shadows", () => {
+  it("the footer is a copy of Zephium's: pills round through one variable, hairlines are the text colour at low alpha, no shadows", () => {
     const footer = css("footer/footer.css");
     expect(footer).toMatch(/--ww-footer-pill-radius: 999px;/);
     expect(footer).toMatch(/\.ww-footer__pill \{[^}]*border-radius: var\(--ww-footer-pill-radius\)/);
-    expect(footer).toMatch(/\.ww-footer__social a \{[^}]*border-radius: var\(--ww-footer-pill-radius\)/);
     expect(footer).toMatch(/--ww-footer-line: color-mix\(in srgb, var\(--ww-fg\) \d+%, transparent\)/);
     // the link grid is 1.6fr and three equal columns
     expect(footer).toMatch(/grid-template-columns: 1\.6fr repeat\(3, 1fr\)/);

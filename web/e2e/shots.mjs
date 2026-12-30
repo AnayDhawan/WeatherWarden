@@ -191,11 +191,12 @@ async function checkInnerChrome(browser) {
       // the call to action band (headline and the two pills) belongs to the home page only
       if (foot.headline !== "" || foot.pills[0] || foot.pills[1]) fail(`${label}: the footer call to action shows on an inner page (headline "${foot.headline}", pills ${JSON.stringify(foot.pills)})`);
       if (foot.heads.join(",") !== "Product,Resources,Legal") fail(`${label}: footer columns are ${foot.heads.join(",")}`);
-      if (foot.mark < 20) fail(`${label}: the footer wordmark is ${foot.mark}px tall`);
+      // the big wordmark, like the call to action, belongs to the home page only
+      if (foot.mark !== 0) fail(`${label}: the footer wordmark shows on an inner page (${foot.mark}px)`);
       if (foot.credits < 3) fail(`${label}: footer credits show ${foot.credits} sources`);
       if (foot.disclaimer < 60 || foot.placeholders !== 0) fail(`${label}: footer disclaimer ${foot.disclaimer} chars, ${foot.placeholders} placeholder lines`);
       if (foot.base !== 2 || Math.abs(foot.wide - foot.vw) > 2) fail(`${label}: footer base bar has ${foot.base} lines, footer ${foot.wide}px wide of ${foot.vw}px`);
-      console.log(`ok   ${label}: strip ${top.stripH}px, header clear then solid, footer description ${foot.about} chars, theme box with ${foot.controls} options, call to action, lit wordmark ${foot.mark}px, ${foot.heads.length} link columns, ${foot.credits} credits`);
+      console.log(`ok   ${label}: strip ${top.stripH}px, header clear then solid, footer description ${foot.about} chars, theme box with ${foot.controls} options, no call to action or wordmark, ${foot.heads.length} link columns, ${foot.credits} credits`);
       await context.close();
     }
   }

@@ -2,6 +2,9 @@ import { act, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import FooterMark from "./FooterMark";
 
+const nav = vi.hoisted(() => ({ path: "/" }));
+vi.mock("next/navigation", () => ({ usePathname: () => nav.path }));
+
 /** jsdom has no media queries: say which of them match. */
 function media(on: string[]) {
   Object.defineProperty(window, "matchMedia", { configurable: true, value: (q: string) => ({ matches: on.some((m) => q.includes(m)), media: q }) });
@@ -16,6 +19,7 @@ function renderInFooter() {
 }
 
 beforeEach(() => {
+  nav.path = "/";
   vi.useFakeTimers({ toFake: ["requestAnimationFrame", "cancelAnimationFrame"] });
 });
 
@@ -26,6 +30,13 @@ afterEach(() => {
 });
 
 describe("FooterMark", () => {
+  it("belongs to the home page only: nothing is drawn anywhere else", () => {
+    media([]);
+    nav.path = "/about";
+    const { queryByTestId } = renderInFooter();
+    expect(queryByTestId("footer-mark")).toBeNull();
+  });
+
   it("draws the wordmark twice, a faint fill and a lit outline, and is hidden from screen readers", () => {
     media([]);
     const { getByTestId, container } = renderInFooter();

@@ -2,9 +2,13 @@
 
 The owner's locked decisions and the rules that are never broken. Read this before changing anything. A change to anything here needs the owner's yes in an issue or PR, and a dated line in the table below. Longer write-ups live in `docs/decisions/`.
 
+## Purpose
+
+WeatherWarden is a more usable alternative to the classic weather app. It does that with four things: the reasons behind the temperature, better forecasting, top headlines for each city, and a ward by ward analysis. Copy and design lead with these. "Better forecasting" is not claimed as a fact until the eval results (W2-12 to W2-15) back it; until then the copy says what is shown (forecasts with their source and uncertainty).
+
 ## Rules never to break
 
-1. **Honest data.** Every number shows its data date and its source. No invented data: if a fact is missing, say so. Ward and neighbourhood values are called "modelled". Numbers that come from the 2026-11-26 recording keep their date and the "recorded, replayed" label.
+1. **Honest data.** Every number shows its data date and its source. No invented data: if a fact is missing, say so. Ward and neighbourhood values are called "modelled". Numbers that come from the 2026-11-26 recording say how old they are on their card, and the ward page keeps its "recorded, replayed" label.
 2. **Credits stay visible** on every page that shows data.
 3. **Free and open source, forever.** Code is Apache-2.0. `design/` and `brand/` are CC BY 4.0 (credit required). Fonts keep the SIL OFL. The name and logo are not licensed. Never add or change a licence file without the owner.
 4. **Secrets never leave the machine.** No key, token or `.env` value in git, issues, PRs, chat, screenshots or logs. Say the variable name only. Only `.env.example` is committed.
@@ -38,7 +42,9 @@ The owner's locked decisions and the rules that are never broken. Read this befo
 | Scenes | One 16:9 scene per city, 320 x 180 cells, drawn in code (no image, GIF or video backgrounds). Time of day follows the city's sun altitude. No weather in scenes. Every moving vehicle moves in the direction its sprite faces | 2026-12-30 |
 | Home page | Plain and sober. Hero, figures, cities, a short feature set, FAQ ("Frequently Asked Questions"), open source. One section offers choices and a way to explore more. No "now" card | 2026-12-29 |
 | Copy | Written as if Phase 3 shipped. Status lives in code comments. No invented numbers | 2026-12-29 |
-| Footer | Always night. The "Download for Mac" band shows on the home page only | 2026-12-30 |
+| Footer | Always night. The "Download for Mac" band and the big wordmark above the links show on the home page only. The band is the headline with the two buttons below it. No social icons | 2026-12-30 |
+| City page header | Title, facts and the units toggle on the left, the scene on the right. No data date line in the header (each card carries its own data date) | 2026-12-30 |
+| Docs | Code and copy-and-paste text sits in a code box with a copy button | 2026-12-30 |
 | Scope | Site, API, MCP and client libraries now. The macOS desktop app is Phase 3. Out: mobile apps, browser extension, WhatsApp and voice, 3D globe, tile maps | 2026-12-29 |
 
 ## Open

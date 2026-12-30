@@ -406,29 +406,10 @@ describe("section grounds and layout", () => {
   });
 });
 
-describe("hero cue", () => {
-  it("is a decorative chevron: hidden from assistive tech, no link, no tab stop", () => {
-    render(<HeroCue />);
-    const cue = screen.getByTestId("hero-cue");
-    expect(cue).toHaveAttribute("aria-hidden", "true");
-    expect(cue.querySelector("a, button, [tabindex]")).toBeNull();
-    // one nudge, in steps, once; reduced motion is honoured twice over (here and by the shell's own rule)
-    const css = fs.readFileSync(path.join(HOME, "home.css"), "utf8");
-    expect(css).toMatch(/\.ww-herocue\[data-nudge="1"\] \{ animation: ww-herocue-nudge 0\.6s steps\(3\) 1\.2s 1;/);
-  });
-
-  it("nudges only when motion is allowed", () => {
-    render(<HeroCue />);
-    expect(screen.getByTestId("hero-cue").dataset.nudge).toBe("1");
-    cleanup();
-    window.history.replaceState(null, "", "/?still=1");
-    render(<HeroCue />);
-    expect(screen.getByTestId("hero-cue").dataset.nudge).toBeUndefined();
-    cleanup();
-    window.history.replaceState(null, "", "/");
-    vi.stubGlobal("matchMedia", () => ({ matches: true }));
-    render(<HeroCue />);
-    expect(screen.getByTestId("hero-cue").dataset.nudge).toBeUndefined();
+describe("hero peek", () => {
+  it("renders nothing: no chevron or other mark on the hero", () => {
+    const { container } = render(<HeroCue />);
+    expect(container).toBeEmptyDOMElement();
   });
 
   it("a mouse in the top 48 px at scroll position 0 peeks the header, and it goes again after the pointer leaves", () => {

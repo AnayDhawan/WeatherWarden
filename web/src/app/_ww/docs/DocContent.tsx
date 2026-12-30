@@ -3,6 +3,7 @@ import { Fragment, type ReactNode } from "react";
 import { CLIENT_PACKAGES } from "@/lib/ww/recipes";
 import { REPO_URL, SITE_URL } from "@/lib/ww/site";
 import Section from "../kit/Section";
+import CodeBlock from "./CodeBlock";
 import { HONEST_STATE_MEANING } from "./stateMeaning";
 
 /** The three client packages: what each is, its install line and a three line example. Focusable code boxes, so the sideways scroll works from the keyboard. */
@@ -12,12 +13,8 @@ function ClientPackages() {
       {CLIENT_PACKAGES.map((c) => (
         <div key={c.id}>
           <h3>{c.title}</h3>
-          <pre tabIndex={0} aria-label={`${c.install.title}, code`}>
-            <code className={`language-${c.install.language}`}>{c.install.code}</code>
-          </pre>
-          <pre tabIndex={0} aria-label={`${c.example.title}, code`}>
-            <code className={`language-${c.example.language}`}>{c.example.code}</code>
-          </pre>
+          <CodeBlock code={c.install.code} label={`${c.install.title}, code`} language={c.install.language} />
+          <CodeBlock code={c.example.code} label={`${c.example.title}, code`} language={c.example.language} />
         </div>
       ))}
     </div>
@@ -41,9 +38,7 @@ export const DOC_BODIES: Record<string, () => ReactNode> = {
 
       <Section title="Make one API call">
         <p>Reading needs no key. The first call lists the cities and the second returns one city.</p>
-        <pre>
-          <code>{`curl ${SITE_URL}/api/v1/cities\ncurl ${SITE_URL}/api/v1/city/mumbai`}</code>
-        </pre>
+        <CodeBlock code={`curl ${SITE_URL}/api/v1/cities\ncurl ${SITE_URL}/api/v1/city/mumbai`} label="API calls" language="bash" />
         <p>
           Every city answer carries the data date (<code>asOf</code>), the time it was built (<code>generatedAt</code>) and an <code>attribution</code> list. Show that list
           wherever you show the data. All endpoints are on the <Link href="/docs/api">API page</Link>.
@@ -73,9 +68,7 @@ export const DOC_BODIES: Record<string, () => ReactNode> = {
       <Section title="Embed a city or print it in a shell">
         {/* TODO(phase-3): not built yet. The embed widget and the terminal card. */}
         <p>A small widget puts a city on any page. The terminal card prints one in a shell.</p>
-        <pre>
-          <code>{`curl ${SITE_URL}/mumbai`}</code>
-        </pre>
+        <CodeBlock code={`curl ${SITE_URL}/mumbai`} label="Terminal command" language="bash" />
         <p>Both show the same temperature, source and date as the site.</p>
       </Section>
     </>

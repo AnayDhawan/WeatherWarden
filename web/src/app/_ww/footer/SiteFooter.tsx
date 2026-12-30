@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { FOOTER_GROUPS } from "@/lib/routes";
-import { ABOUT, AUTHOR, FOOTER_DISCLAIMER, REPO_URL, SOCIALS, TAGLINE } from "@/lib/ww/site";
+import { ABOUT, AUTHOR, FOOTER_DISCLAIMER, REPO_URL, TAGLINE } from "@/lib/ww/site";
 import ThemeControl from "../ThemeControl";
 import FooterCta from "./FooterCta";
 import FooterMark from "./FooterMark";
@@ -29,17 +29,6 @@ export default function SiteFooter({ credits }: { credits?: ReactNode }) {
             <p className="ww-footer__about" data-testid="footer-about">
               {ABOUT}
             </p>
-            <ul className="ww-footer__social" aria-label="WeatherWarden on the web">
-              {SOCIALS.map((s) => (
-                <li key={s.label}>
-                  <a href={s.href} aria-label={s.label} target="_blank" rel="noopener noreferrer">
-                    <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
-                      <path d={s.path} />
-                    </svg>
-                  </a>
-                </li>
-              ))}
-            </ul>
             <div className="ww-footer__themebox" data-testid="footer-themebox">
               <p className="ww-footer__head">Theme</p>
               <ThemeControl />

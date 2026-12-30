@@ -13,6 +13,7 @@
     "check:print": "node scripts/check-print.mjs",
     "sync": "node ../scripts/sync.mjs",
     "sync:check": "node ../scripts/sync.mjs --check",
+    "docs:shots": "node scripts/docs-shots.mjs",
     "city:art": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/city-art.mjs",
     "size": "node scripts/size.mjs",
     "perf": "node scripts/perf.mjs",

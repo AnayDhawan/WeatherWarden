@@ -1,0 +1,38 @@
+{
+  "home": {
+    "width": 1280,
+    "height": 800,
+    "takenOn": "2026-12-30",
+    "dataDate": "2026-11-26"
+  },
+  "city": {
+    "width": 1280,
+    "height": 800,
+    "takenOn": "2026-12-30",
+    "dataDate": "2026-11-26"
+  },
+  "ward": {
+    "width": 1280,
+    "height": 800,
+    "takenOn": "2026-12-30",
+    "dataDate": "2026-11-26"
+  },
+  "dashboard": {
+    "width": 1280,
+    "height": 800,
+    "takenOn": "2026-12-30",
+    "dataDate": "2026-11-26"
+  },
+  "settings": {
+    "width": 1280,
+    "height": 800,
+    "takenOn": "2026-12-30",
+    "dataDate": "2026-11-26"
+  },
+  "embed": {
+    "width": 400,
+    "height": 380,
+    "takenOn": "2026-12-30",
+    "dataDate": "2026-12-30"
+  }
+}

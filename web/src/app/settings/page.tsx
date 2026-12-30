@@ -1,3 +1,4 @@
+import { aqTierOf } from "@/lib/data/fusion/aq-tiers";
 import { SOURCES } from "@/lib/data/registry/sources";
 import Breadcrumb from "../_ww/kit/Breadcrumb";
 import PageHeader from "../_ww/kit/PageHeader";
@@ -9,9 +10,9 @@ export const metadata = {
 
 const AQ_VARS = ["pm25_ugm3", "pm10_ugm3", "o3_ugm3", "no2_ugm3", "so2_ugm3", "co_mgm3"];
 
-/** Air quality sources the site can reach for free: active registry entries that give pollutant values. */
+/** Air quality sources the site can reach for free: active, switched-on registry entries that give pollutant values. */
 function aqSources(): SourceOption[] {
-  return SOURCES.filter((s) => (s.status ?? "active") === "active" && s.provides.some((v) => AQ_VARS.includes(v))).map((s) => ({ id: s.id, name: s.name }));
+  return SOURCES.filter((s) => (s.status ?? "active") === "active" && s.provides.some((v) => AQ_VARS.includes(v)) && aqTierOf(s.id)?.enabled).map((s) => ({ id: s.id, name: s.name }));
 }
 
 export default function SettingsPage() {
@@ -22,7 +23,7 @@ export default function SettingsPage() {
         breadcrumb={<Breadcrumb items={[{ label: "home", href: "/" }, { label: "settings" }]} />}
         lede={
           <p data-testid="settings-lede">
-            Settings are saved in this browser, on this device. There is no account, and nothing here is sent to a server.
+            Settings are saved in this browser, on this device. When you are signed in, they are saved to your account too.
           </p>
         }
       />

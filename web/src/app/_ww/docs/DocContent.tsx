@@ -3,6 +3,7 @@ import { Fragment, type ReactNode } from "react";
 import { CLIENT_PACKAGES } from "@/lib/ww/recipes";
 import { REPO_URL, SITE_URL } from "@/lib/ww/site";
 import Section from "../kit/Section";
+import DocShot from "./DocShot";
 import CodeBlock from "./CodeBlock";
 import { HONEST_STATE_MEANING } from "./stateMeaning";
 
@@ -25,6 +26,8 @@ function ClientPackages() {
 export const DOC_BODIES: Record<string, () => ReactNode> = {
   "getting-started": () => (
     <>
+      <DocShot id="home" alt="The WeatherWarden home page: a pixel art skyline behind the name and the tagline" />
+
       <Section title="Read a city page">
         <p>
           Open a city from the <Link href="/cities">cities list</Link>. The scene at the top shows the city at its own time of day. Under it are four numbers:
@@ -34,6 +37,10 @@ export const DOC_BODIES: Record<string, () => ReactNode> = {
           The forecast follows, for the next 24 hours and the next days. Open &quot;sources and status&quot; at the bottom to see every source that was tried, how old its
           data is and its licence.
         </p>
+        <DocShot id="city" alt="The Mumbai city page: the drawn scene at the top with the city name under it" />
+        <DocShot id="ward" alt="The page of ward A in Mumbai" />
+        <DocShot id="dashboard" alt="The dashboard before any place is saved, with the buttons to add a city or a ward" />
+        <DocShot id="settings" alt="The settings page: units, air quality scale and other choices kept in this browser" />
       </Section>
 
       <Section title="Make one API call">
@@ -47,10 +54,7 @@ export const DOC_BODIES: Record<string, () => ReactNode> = {
 
       <Section title="Use a client library">
         {/* TODO(publish): packages are not on npm or PyPI yet. The names are decided (docs/decisions/PACKAGES.md); the install lines work once they are published. */}
-        <p>
-          The TypeScript and Python clients wrap the same endpoints. Each returns the answer with its <code>attribution</code> list, takes an optional API key, and raises one
-          error type that carries the status and the retry delay. The MCP package serves the same data to AI tools.
-        </p>
+        <p>The TypeScript and Python clients wrap the same endpoints, send your key if you have one and pass the attribution list through.</p>
         <ClientPackages />
       </Section>
 
@@ -132,63 +136,36 @@ export const DOC_BODIES: Record<string, () => ReactNode> = {
   mcp: () => (
     <>
       <Section title="What it is">
-        {/* TODO(phase-3): not built yet. The MCP server is being rewritten on the current snapshot; the tools below are its specified set. */}
         <p>
-          A read only MCP server. It answers from the same snapshots as the site and the API, so an AI tool and a person looking at a city page see the same numbers.
-          Every answer carries the data date, the provenance, the attribution and any warnings.
+          A read only MCP server. It reads the same public API as the site, so an AI tool and a person looking at a city page see the same numbers. Every answer says what
+          it cannot tell you.
         </p>
       </Section>
 
       <Section title="Tools">
         <ul data-testid="mcp-tools">
           <li>
-            <code>list_cities</code> and <code>list_wards</code>: the cities and the wards inside them.
+            <code>get_city_now</code>: current weather, air quality and heat estimate, with their sources.
           </li>
           <li>
-            <code>locate</code>: the ward and city for a latitude and longitude.
+            <code>get_air_quality</code>: pollutant concentrations and air quality indices, with their sources.
           </li>
           <li>
-            <code>get_city_now</code>: current conditions with their provenance.
-          </li>
-          <li>
-            <code>get_forecast</code>: hourly and daily forecasts with uncertainty bands.
-          </li>
-          <li>
-            <code>get_air_quality</code>: raw concentrations and the index in the standard you choose.
-          </li>
-          <li>
-            <code>get_heat_stress</code>: WBGT in the sun and in the shade.
-          </li>
-          <li>
-            <code>get_verdict</code>: the verdict with its two main drivers.
-          </li>
-          <li>
-            <code>compare_cities</code>: cities side by side, with a warning when they are not comparable.
-          </li>
-          <li>
-            <code>explain_reading</code>: the method, inputs, uncertainty and limits behind a value.
-          </li>
-          <li>
-            <code>convert_aqi</code>: a concentration converted to an index.
-          </li>
-          <li>
-            <code>get_sources</code> and <code>get_accuracy</code>: the source registry and the accuracy results.
+            <code>get_accuracy</code>: how accurate the numbers for a city are known to be.
           </li>
         </ul>
+        <p>Each tool takes one input, the city.</p>
       </Section>
 
       <Section title="Connect a client">
         <p>
-          The server runs over HTTP and over stdio for local clients. Anonymous use works at low limits. A researcher mode login gives you a key with higher limits, which the
-          server reads from <code>WEATHERWARDEN_API_KEY</code>. The setup block at the end of this page starts the stdio server from a clone of the repository.
+          The server runs over stdio, for clients on your own machine. Anonymous use works at low limits. A researcher mode login gives you a key with higher limits, which the
+          server reads from <code>WEATHERWARDEN_API_KEY</code>. The setup block at the end of this page starts the server from a clone of the repository.
         </p>
       </Section>
 
       <Section title="What it never does">
-        <p>
-          It has no tool that changes anything. Its answers hold numbers, states and WeatherWarden&apos;s own method text, so no text from a third party reaches the AI tool.
-          A location is rounded before it is used and is never stored.
-        </p>
+        <p>It has no tool that changes anything, and it never asks for your location.</p>
       </Section>
     </>
   ),
@@ -200,6 +177,7 @@ export const DOC_BODIES: Record<string, () => ReactNode> = {
           Each example reads the public API, so none of them needs a key. Keep the credit next to the numbers you show: every answer carries an <code>attribution</code> list,
           and every source is on the <Link href="/sources">sources page</Link>.
         </p>
+        <DocShot id="embed" alt="The embed widget for Mumbai: temperature, wind, air quality and heat with their credit lines" />
       </Section>
     </>
   ),

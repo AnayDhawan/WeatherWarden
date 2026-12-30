@@ -1,6 +1,6 @@
 # API
 
-Base URL `https://weather-warden.vercel.app/api/v1`. The endpoints and every field are in the OpenAPI description at `/docs/api/openapi.json`.
+Base URL `https://weather-warden.vercel.app/api/v1`. The endpoints and every field are in the OpenAPI description at `/docs/api/openapi.json`. A Postman collection with one request for each endpoint is in [api/weatherwarden.postman_collection.json](api/weatherwarden.postman_collection.json).
 
 ## Rate limits
 

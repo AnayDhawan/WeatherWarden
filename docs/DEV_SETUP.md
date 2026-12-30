@@ -1,10 +1,10 @@
 # Dev setup
 
-Every command here was run in this repo before it was written down (Windows 11, Git Bash and PowerShell).
+Every command here was run from a fresh clone before it was written down (macOS, 2026-12-30).
 
 ## Requirements
 
-- Node 24 (`.nvmrc` says 24; the commands below ran on Node v24.18.0 with npm 11.7.0).
+- Node 24 (`.nvmrc` says 24; they also ran on Node v26.13.0 with npm 11.20.0).
 - Run everything from `web/`.
 - No environment variable is required. `web/.env.example` lists the optional names, no values; copy it to `web/.env.local`.
 
@@ -16,10 +16,10 @@ npm ci                  # install from the lockfile
 npm run dev             # dev server, http://localhost:3000 by default
 npm run lint            # ESLint
 npx tsc --noEmit        # type check
-npm test                # Vitest: 24 files, 237 tests
+npm test                # Vitest
 npm run sync            # copy brand/ and config/ into web/
 npm run sync:check      # exit 1 if a copy differs from its source
-npm run build           # production build, 56 static pages
+npm run build           # production build
 npm run start           # serve the build, http://localhost:3000 by default
 ```
 
@@ -39,7 +39,7 @@ From the repo root: `bash scripts/check-rebrand.sh` fails if an old name or old 
 
 ## Environment variables
 
-None is required. The full list, with what each is for, is in `web/.env.example` and [DEPLOY.md](DEPLOY.md): `WW_CONTACT`, `OPENAQ_API_KEY`, `AIRNOW_API_KEY`, `DATA_GOV_IN_API_KEY`, `DATA_GOV_SG_API_KEY`, `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`, `WEATHERWARDEN_CONFIG_DIR`, and `BASE_URL`, `WARDS`, `PW_CHANNEL` for `npm run check:print` only.
+None is required. The full list, with what each is for, is in `web/.env.example` and [DEPLOY.md](DEPLOY.md): `WW_CONTACT`, `OPENAQ_API_KEY`, `AIRNOW_API_KEY`, `DATA_GOV_IN_API_KEY`, `DATA_GOV_SG_API_KEY`, `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`, `CRON_SECRET`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `WEATHERWARDEN_CONFIG_DIR`, and `BASE_URL`, `WARDS`, `PW_CHANNEL` for `npm run check:print` only.
 
 ## API rate limit
 

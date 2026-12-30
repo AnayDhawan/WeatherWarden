@@ -6,7 +6,7 @@ A box is ticked only when its line links to proof: a passing CI run, a merged pu
 
 Nothing is ticked yet: a person ticks after reading the proof. Lines 1, 2 and 6 have proof ready to read. Lines 3, 5, 7, 8 and 11 have partial proof. Lines 4, 9 and 10 have none.
 
-The hourly snapshot job failed twice on 2026-12-30 (504, over the 60 s function limit). A fix is in 1048d0e and has no passing run yet: [last run](https://github.com/AnayDhawan/WeatherWarden/actions/runs/52757140892).
+The hourly snapshot job failed twice on 2026-12-30 (504, over the 60 s function limit) and passed after the fix, on commit 751d36b: [run](https://github.com/AnayDhawan/WeatherWarden/actions/runs/52761388713).
 
 ## Lines
 

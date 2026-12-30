@@ -27,6 +27,14 @@ describe("route registry", () => {
     expect(flagged.sort()).toEqual(auditedRoutes.sort());
   });
 
+  it("lists the cities in the Cities menu from A to Z, after All cities", () => {
+    const labels = navGroups(loadCities())[0].items.map((i) => i.label);
+    expect(labels[0]).toBe("All cities");
+    const names = labels.slice(1);
+    expect(names).toEqual([...names].sort((x, y) => x.localeCompare(y, "en")));
+    expect(names.length).toBe(loadCities().length);
+  });
+
   // the header menus and the footer row are written out by hand, so this is what keeps them pointing at pages that exist
   it("sends every menu and footer link to a real page", () => {
     const cities = loadCities();

@@ -44,3 +44,7 @@
   .ww-toc__fold summary::before { content: "+"; display: inline-grid; place-items: center; width: 1.5rem; height: 1.5rem; border: 1px solid var(--ww-border-strong); border-radius: var(--ww-radius-sm); }
   .ww-toc__fold[open] summary::before { content: "-"; }
 }
+/* the method note link is a line of its own: a 44 px target on a phone or a touch screen */
+@media (max-width: 48rem), (pointer: coarse) {
+  .ww-methodcard__notelink { display: inline-flex; align-items: center; min-height: 44px; }
+}

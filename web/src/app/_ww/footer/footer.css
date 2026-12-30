@@ -154,4 +154,6 @@
 /* a phone: links are 44 px tall */
 @media (max-width: 40rem) {
   .ww-footer .ww-footer__links a { min-height: 44px; }
+  /* a credit line is one link on a line of its own, so it gets the same 44 px target */
+  .ww-footer .ww-footer__creditlist a { display: inline-flex; align-items: center; min-height: 44px; }
 }

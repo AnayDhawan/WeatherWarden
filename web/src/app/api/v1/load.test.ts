@@ -105,5 +105,6 @@ describe("upstream under load", () => {
     const { perDay, soft } = DEFAULT_BUDGETS["open-meteo-forecast"];
     expect(called).toBeLessThanOrEqual(perDay! * soft!);
     expect(refused).toBe(43_200 - called);
-  });
+    // 43,200 awaited calls: about 1 s alone, over 5 s when the whole suite runs at once.
+  }, 30_000);
 });

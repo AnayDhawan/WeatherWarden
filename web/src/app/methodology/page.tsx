@@ -48,7 +48,9 @@ export default function MethodologyPage() {
                       <p className="ww-cardnote">{m.what}</p>
                       {m.note ? (
                         <p className="ww-cardnote">
-                          method note: <a href={REPO_FILE_URL + m.note}>{m.note}</a>
+                          <a className="ww-methodcard__notelink" href={REPO_FILE_URL + m.note} title={m.note}>
+                            method note
+                          </a>
                         </p>
                       ) : m.text ? (
                         <p className="ww-cardnote">{m.text}</p>

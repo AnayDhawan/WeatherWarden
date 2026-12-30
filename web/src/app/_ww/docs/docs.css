@@ -82,3 +82,10 @@
 .ww-shot__tag { font-size: var(--ww-fs-small); color: var(--ww-dim); letter-spacing: 0.04em; }
 .ww-shot__what { max-width: 32rem; color: var(--ww-dim); text-wrap: balance; }
 .ww-shell .ww-shot figcaption { margin-top: var(--ww-space-1); font-size: var(--ww-fs-small); color: var(--ww-dim); }
+
+/* API tables: left-aligned cells with room around them. The endpoint table scrolls inside its own box on a phone (ww.css) and its path never breaks. */
+[data-testid="api-endpoints"] :is(th, td), [data-testid="api-limits"] :is(th, td) { text-align: left; vertical-align: top; padding: var(--ww-space-1) var(--ww-space-2) var(--ww-space-1) 0; }
+[data-testid="api-endpoints"] thead th { border-bottom: 1px solid var(--ww-border-strong); }
+[data-testid="api-endpoints"] tbody td { border-bottom: 1px solid var(--ww-border); }
+[data-testid="api-endpoints"] td:first-child { white-space: nowrap; }
+[data-testid="api-limits"] th { font-weight: 600; padding-right: var(--ww-space-3); }

@@ -6,6 +6,8 @@ WeatherWarden is one word with two capital Ws in every visible place (page title
 
 Read `docs/BUILD_PLAN.md` and `docs/BUILD_STATUS.md` at the start of every session. Resume at the first unticked task. Tick boxes only per the Tick rule in BUILD_PLAN (done-when true, `npm test`, `npm run build`, `npm run sync:check`, `npm run size` green in this session, one evidence line in BUILD_STATUS). The hard rules in BUILD_PLAN section 0 apply to every task. Scope is the site only. Questions never block work: write them under "Questions-with-defaults" in BUILD_STATUS with the default used.
 
+Key decisions and the rules that are never broken: `docs/KEY_DECISIONS.md`. Read it before changing anything.
+
 ## Code style (applies to every agent and every file)
 
 - Write simple, basic code a student would write. Plain functions, plain names, no clever tricks, no layers that are not needed.
@@ -22,7 +24,7 @@ Read `docs/BUILD_PLAN.md` and `docs/BUILD_STATUS.md` at the start of every sessi
 4. No invented data. Every ward, city fact, data source or number must come from the source repo files or the plan. If something is missing, write `TODO` and report it.
 5. Secrets. Never copy `.env`, `.env.*` (except `.env.example`), keys, tokens, credentials or `*.pem`. Never print their values. List env var names only.
 6. Licences are decided (owner, 2026-12-19): code is Apache-2.0 (`LICENSE`, `NOTICE`); `design/` and `brand/` are CC BY 4.0 (`design/LICENSE`, `brand/LICENSE`), credit required wherever used; the fonts in `brand/fonts/` keep the SIL OFL; the WeatherWarden name and logo are not licensed (no trademark grant). Never change or add a licence file without the owner.
-7. Written copy is not decided. Every visible text block that is not a name, label, wordmark or the tagline is the line `Placeholder: final copy not written yet.`
+7. Written copy is decided (2026-12-30): it lives in the code, written as if Phase 3 shipped, with a `TODO(phase-3)` comment next to each claim about something unbuilt. Do not put placeholder lines on a page. Contact details and legal text stay `PLACEHOLDER` until the owner decides them.
 8. `web/` is the deploy root and must not read `../`. Brand files and config reach it through `npm run sync` (copies in `web/public/` and `web/generated/config/`, kept as normal files). Edit `brand/` and `config/`, then sync.
 
 When something is ambiguous, stop and report instead of guessing.

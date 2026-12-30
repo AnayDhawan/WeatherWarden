@@ -23,7 +23,7 @@ export default function SettingsPage() {
         breadcrumb={<Breadcrumb items={[{ label: "home", href: "/" }, { label: "settings" }]} />}
         lede={
           <p data-testid="settings-lede">
-            Settings are saved in this browser, on this device. There is no account, and nothing here is sent to a server.
+            Settings are saved in this browser, on this device. When you are signed in, they are saved to your account too.
           </p>
         }
       />

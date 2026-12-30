@@ -14,4 +14,8 @@ jobs:
       - name: Build and store every city
         env:
           CRON_SECRET: ${{ secrets.CRON_SECRET }}
-        run: curl --fail-with-body --silent --show-error --max-time 120 -H "Authorization: Bearer $CRON_SECRET" https://weather-warden.vercel.app/api/cron/snapshot
+        # A block scalar: the header text contains ": ", which breaks a plain one-line YAML value.
+        run: |
+          curl --fail-with-body --silent --show-error --max-time 120 \
+            -H "Authorization: Bearer $CRON_SECRET" \
+            https://weather-warden.vercel.app/api/cron/snapshot

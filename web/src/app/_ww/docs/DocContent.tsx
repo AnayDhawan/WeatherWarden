@@ -3,8 +3,8 @@ import { Fragment, type ReactNode } from "react";
 import { CLIENT_PACKAGES } from "@/lib/ww/recipes";
 import { REPO_URL, SITE_URL } from "@/lib/ww/site";
 import Section from "../kit/Section";
-import DocShot from "./DocShot";
 import CodeBlock from "./CodeBlock";
+import DocShot from "./DocShot";
 import { HONEST_STATE_MEANING } from "./stateMeaning";
 
 /** The three client packages: what each is, its install line and a three line example. Focusable code boxes, so the sideways scroll works from the keyboard. */
@@ -26,7 +26,7 @@ function ClientPackages() {
 export const DOC_BODIES: Record<string, () => ReactNode> = {
   "getting-started": () => (
     <>
-      <DocShot id="home" alt="The WeatherWarden home page: a pixel art skyline behind the name and the tagline" />
+      <DocShot what="The WeatherWarden home page at desktop width: the hero scene, the name and the tagline." caption="The home page." />
 
       <Section title="Read a city page">
         <p>
@@ -37,15 +37,22 @@ export const DOC_BODIES: Record<string, () => ReactNode> = {
           The forecast follows, for the next 24 hours and the next days. Open &quot;sources and status&quot; at the bottom to see every source that was tried, how old its
           data is and its licence.
         </p>
-        <DocShot id="city" alt="The Mumbai city page: the drawn scene at the top with the city name under it" />
-        <DocShot id="ward" alt="The page of ward A in Mumbai" />
-        <DocShot id="dashboard" alt="The dashboard before any place is saved, with the buttons to add a city or a ward" />
-        <DocShot id="settings" alt="The settings page: units, air quality scale and other choices kept in this browser" />
+        <DocShot
+          what="The Mumbai city page at desktop width, day theme: the scene, the four numbers with their dates, and the start of the forecast."
+          caption="A city page: the scene, the four numbers with their dates, and the forecast."
+        />
+        <DocShot what="A ward page in Mumbai: the ward header, the notice that the values are modelled, and the city level panel." caption="A ward page." />
+        <DocShot what="The dashboard with one place saved: its scene, its temperature with the date, and the next 24 hours." caption="The dashboard." />
+        <DocShot what="The settings page: units, theme, air quality scale and source, and the export button." caption="The settings page." />
       </Section>
 
       <Section title="Make one API call">
         <p>Reading needs no key. The first call lists the cities and the second returns one city.</p>
         <CodeBlock code={`curl ${SITE_URL}/api/v1/cities\ncurl ${SITE_URL}/api/v1/city/mumbai`} label="API calls" language="bash" />
+        <DocShot
+          what="A terminal after the second call, showing the top of the JSON answer: asOf, generatedAt and the start of the attribution list."
+          caption="The top of a city answer."
+        />
         <p>
           Every city answer carries the data date (<code>asOf</code>), the time it was built (<code>generatedAt</code>) and an <code>attribution</code> list. Show that list
           wherever you show the data. All endpoints are on the <Link href="/docs/api">API page</Link>.
@@ -67,12 +74,14 @@ export const DOC_BODIES: Record<string, () => ReactNode> = {
         <p>
           Ward values in the dashboard are modelled from satellite and forecast data, never measured on your street. The website and the Mac app never need a login.
         </p>
+        <DocShot what="The ward level dashboard in researcher mode, with a ward chosen and its modelled values and dates." caption="The ward level dashboard." />
       </Section>
 
       <Section title="Embed a city or print it in a shell">
         {/* TODO(phase-3): not built yet. The embed widget and the terminal card. */}
         <p>A small widget puts a city on any page. The terminal card prints one in a shell.</p>
         <CodeBlock code={`curl ${SITE_URL}/mumbai`} label="Terminal command" language="bash" />
+        <DocShot what="The embed widget on a plain page, next to the terminal card printed in a shell." caption="The widget and the terminal card show the same numbers." />
         <p>Both show the same temperature, source and date as the site.</p>
       </Section>
     </>
@@ -88,6 +97,7 @@ export const DOC_BODIES: Record<string, () => ReactNode> = {
         <p>
           Each source, its licence and its credit line are listed on the <Link href="/sources">sources page</Link>.
         </p>
+        <DocShot what="The sources and status panel open at the bottom of a city page, with a few sources, their ages and licences visible." caption="Sources and status, open on a city page." />
       </Section>
 
       <Section title="How fresh the numbers are">
@@ -116,6 +126,7 @@ export const DOC_BODIES: Record<string, () => ReactNode> = {
             </Fragment>
           ))}
         </dl>
+        <DocShot what="The seven state badges in a row, as they look on a city page." caption="The seven states, as badges." />
       </Section>
 
       <Section title="Units and time">
@@ -162,6 +173,7 @@ export const DOC_BODIES: Record<string, () => ReactNode> = {
           The server runs over stdio, for clients on your own machine. Anonymous use works at low limits. A researcher mode login gives you a key with higher limits, which the
           server reads from <code>WEATHERWARDEN_API_KEY</code>. The setup block at the end of this page starts the server from a clone of the repository.
         </p>
+        <DocShot what="An AI tool answering a weather question, with the weatherwarden tool call and its data date visible." caption="An AI tool reading the same snapshots." />
       </Section>
 
       <Section title="What it never does">
@@ -177,7 +189,7 @@ export const DOC_BODIES: Record<string, () => ReactNode> = {
           Each example reads the public API, so none of them needs a key. Keep the credit next to the numbers you show: every answer carries an <code>attribution</code> list,
           and every source is on the <Link href="/sources">sources page</Link>.
         </p>
-        <DocShot id="embed" alt="The embed widget for Mumbai: temperature, wind, air quality and heat with their credit lines" />
+        <DocShot what="The embed widget for London with its temperature, wind, air quality and heat, and every credit line visible." caption="The embed widget." />
       </Section>
     </>
   ),

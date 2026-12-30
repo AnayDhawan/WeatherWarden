@@ -2,16 +2,16 @@
 // The wordmark set across the footer and cut by a hairline (the footer's link grid starts on it). Its letters are barely lighter than the ground;
 // a soft light finds their edges where the pointer is, and rests in the middle when there is no pointer. After Zephium's footer mark.
 // Like the call to action above it, it belongs to the home page only.
-import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { WORDMARK } from "@/lib/ww/wordmark";
+import { usePagePath } from "../usePagePath";
 
 /** How far the light moves toward the pointer each frame: it follows a little behind it and stops when it arrives. */
 const EASE = 0.16;
 
 export default function FooterMark() {
   const ref = useRef<HTMLDivElement>(null);
-  const onHome = usePathname() === "/";
+  const onHome = usePagePath() === "/";
 
   useEffect(() => {
     const art = ref.current;

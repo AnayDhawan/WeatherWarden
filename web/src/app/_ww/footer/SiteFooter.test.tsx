@@ -41,6 +41,12 @@ describe("SiteFooter", () => {
     expect(screen.getByTestId("footer-api")).toHaveAttribute("href", "/docs/api");
   });
 
+  it("treats /index, the name Vercel gives the home page while it builds it, as the home page", () => {
+    renderFooter("/index");
+    expect(screen.getByTestId("footer-cta")).toBeInTheDocument();
+    expect(screen.getByTestId("footer-download")).toBeInTheDocument();
+  });
+
   it.each(["/about", "/sources", "/settings", "/cities", "/singapore", "/docs/api", "/does-not-exist"])("has no call to action and no big wordmark on %s, and the rest of the footer stays", (path) => {
     renderFooter(path);
     expect(screen.queryByTestId("footer-cta")).toBeNull();

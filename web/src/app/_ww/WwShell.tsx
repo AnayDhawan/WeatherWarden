@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { usePathname } from "next/navigation";
 import { useEffect, useRef, useSyncExternalStore, type ReactNode } from "react";
 import { navGroups, pageArea } from "@/lib/routes";
 import { THEME_PREPAINT, useTheme } from "@/lib/ww/theme";
@@ -10,6 +9,7 @@ import DitherEdge from "./kit/DitherEdge";
 import HeroScenery from "./kit/HeroScenery";
 import NavMenu from "./NavMenu";
 import ScrollThumb from "./ScrollThumb";
+import { usePagePath } from "./usePagePath";
 import SiteFooter from "./footer/SiteFooter";
 import "./ww.css";
 import "./kit/kit.css";
@@ -35,7 +35,7 @@ const getScrolledServer = () => false;
 export default function WwShell({ children, credits, cities = [] }: { children: ReactNode; credits?: ReactNode; cities?: { slug: string; name: string }[] }) {
   const theme = useTheme();
   const scrolled = useSyncExternalStore(subscribeScroll, getScrolled, getScrolledServer);
-  const pathname = usePathname() ?? "/";
+  const pathname = usePagePath();
   const isHome = pathname === "/";
   // Inner pages (about, cities, docs, settings and the like) start with a thin scenery strip and the nav on top of it. City pages have their own full
   // scene, and the home page its hero, so neither gets the strip. A ward page (/singapore/bukit-timah) draws the same strip itself with the city's

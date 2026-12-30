@@ -1,12 +1,12 @@
 "use client";
 // The footer's call to action: the headline with the two pills. It belongs to the home page only, so it renders nothing anywhere else.
-// usePathname is known while the page is built, so the right page is in the HTML the visitor first sees and nothing flashes in or out.
+// The page path is known while the page is built (usePagePath maps Vercel's "/index" to "/"), so the right page is in the HTML the visitor first sees and nothing flashes in or out.
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePagePath } from "../usePagePath";
 import { DOWNLOAD_URL, FOOTER_NOTE } from "@/lib/ww/site";
 
 export default function FooterCta() {
-  if (usePathname() !== "/") return null;
+  if (usePagePath() !== "/") return null;
   return (
     <section className="ww-footer__inner ww-footer__cta" aria-labelledby="ww-footer-cta" data-testid="footer-cta">
       <h2 id="ww-footer-cta" className="ww-footer__headline">

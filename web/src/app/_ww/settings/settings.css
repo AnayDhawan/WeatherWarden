@@ -15,7 +15,9 @@
   border: 1px solid var(--ww-border-strong);
   margin-left: -1px;
   text-transform: lowercase;
+  white-space: nowrap;
 }
+@media (max-width: 640px) { .ww-seg__opt span { padding: 0 var(--ww-space-1); } }
 .ww-seg__opt:first-child span { margin-left: 0; border-radius: var(--ww-radius-sm) 0 0 var(--ww-radius-sm); }
 .ww-seg__opt:last-child span { border-radius: 0 var(--ww-radius-sm) var(--ww-radius-sm) 0; }
 .ww-seg__opt input:checked + span { position: relative; z-index: 1; background: var(--ww-accent); color: var(--ww-charcoal); border-color: var(--ww-fg); }

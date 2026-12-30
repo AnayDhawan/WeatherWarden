@@ -1,15 +1,50 @@
-/* Ward page: the ward name, the city scene in a shorter frame, honesty strip, identity and numbers side by side at 1024 and up. */
-.ww-wardhead { margin: 0; }
-/* the banner wrapper stands in for the hero as the first thing in main, so it takes the hero's pull up under the header */
-.ww-main > [data-testid="ward-banner"]:first-child { margin-top: calc(-1 * var(--ww-space-3)); }
-.ww-shell .ww-wardhead h1 { font-size: var(--ww-display-size); line-height: 1.05; margin: 0; }
+/* Ward page: the city's art in the same short strip the inner pages carry, then the page header (breadcrumb, title, lede, hairline), the honesty panel,
+   the ward's own facts and the city's reading side by side at 1024 and up. */
+
+/* The strip. Same height and nav wash as .ww-strip in ww.css (8 to 10.5 rem); it sits inside the page column, so it breaks out to the window edges the way
+   the home lander and the city hero do, and pulls up over the main column's top padding so it starts at the top of the window, under the fixed header. */
+.ww-strip.ww-wardstrip {
+  /* 152 px on a phone, 168 px from a wide window: the header takes 104 px of a phone's strip, so 128 px would leave the picture almost hidden */
+  --ww-strip-h: clamp(9.5rem, 6rem + 6vw, 10.5rem);
+  --ww-nav-h: 3.75rem;
+  container-type: inline-size;
+  width: calc(100vw - var(--ww-sbw, 0px));
+  height: var(--ww-strip-h);
+  margin: 0 calc(50% - 50vw + var(--ww-sbw, 0px) / 2) var(--ww-space-3);
+}
+.ww-main > .ww-wardstrip:first-child { margin-top: calc(-1 * var(--ww-space-3)); }
+/* The city's art is lighter than the forest, so the nav gets a firmer wash than the inner pages' strip: charcoal at 72 percent behind the header, fading out
+   just under it. White nav text keeps 7:1 over the brightest pixel of any city picture. */
+.ww-strip.ww-wardstrip::after {
+  inset: 0;
+  background: linear-gradient(rgba(17, 24, 39, 0.72) 0, rgba(17, 24, 39, 0.72) var(--ww-nav-h), rgba(17, 24, 39, 0) calc(var(--ww-nav-h) + 1.5rem));
+}
+@media (max-width: 40rem) {
+  /* wordmark row and nav row stack on a phone */
+  .ww-strip.ww-wardstrip { --ww-nav-h: 6.5rem; }
+}
+/* The picture is 16:9 and shown as wide as the strip, so it is far taller than the strip. --ww-art-focus (0 to 1, see wardArt.ts) is the height in the
+   picture that goes in the middle of the strip; the clamp keeps the picture covering the strip at every width. One pixel of art stays one square. */
+.ww-wardstrip__img {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: auto;
+  top: clamp(calc(var(--ww-strip-h) - 56.25cqw), calc(var(--ww-strip-h) / 2 - var(--ww-art-focus, 0.5) * 56.25cqw), 0px);
+  image-rendering: pixelated;
+  display: none;
+}
+.ww-wardstrip[data-phase="day"] .ww-wardstrip__img--day { display: block; }
+.ww-wardstrip:not([data-phase="day"]) .ww-wardstrip__img--night { display: block; }
+
 .ww-honesty p { margin: 0 0 var(--ww-space-1); }
-.ww-wardcols { display: grid; grid-template-columns: 1fr; gap: var(--ww-space-3); margin: var(--ww-space-3) 0; }
+.ww-wardcols { display: grid; grid-template-columns: 1fr; gap: var(--ww-space-3); align-items: start; margin: var(--ww-space-3) 0; }
 @media (min-width: 64rem) {
-  .ww-wardcols { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .ww-wardcols { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
 }
 .ww-wardid { display: flex; flex-direction: column; gap: var(--ww-space-1); }
-.ww-shell .ww-wardid__name { font-size: var(--ww-heading-size); margin: 0; }
+.ww-wardid .ww-cardnote { margin: 0; }
 .ww-wardid__chips { display: flex; flex-wrap: wrap; gap: var(--ww-space-1); list-style: none; padding: 0; margin: 0; }
+.ww-wardnow__scope { margin: 0 0 var(--ww-space-2); }
 .ww-wardnums { display: flex; flex-wrap: wrap; gap: var(--ww-space-3); }
 .ww-wardnums .ww-stat__num { font-size: 2.5rem; }

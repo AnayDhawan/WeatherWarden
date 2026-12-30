@@ -15,7 +15,7 @@ export default function TileNavigate() {
   if (!first) return null;
   const Icons = [SystemIcon, SunIcon, MoonIcon];
   return (
-    <Tile id="feat-navigate" span={5} delay={0.1} lead="Easy to get around." rest="Search cities and wards, set units and theme.">
+    <Tile id="feat-navigate" span={5} delay={0.1} lead="Easy to get around." rest="Search cities, set units and theme.">
       <div className="ww-hmock ww-hnav" aria-hidden="true" inert>
         <p className="ww-hnav__label">search cities</p>
         <p className="ww-hnav__input">{QUERY}</p>

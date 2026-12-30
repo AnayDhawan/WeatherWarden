@@ -5,8 +5,9 @@ import { useSettings } from "@/lib/settings/browser";
 import PixelPanel from "../kit/PixelPanel";
 import RiskBadge, { type AqiLevel } from "../kit/RiskBadge";
 import Stat from "../kit/Stat";
-import StateBadge from "../kit/StateBadge";
+import StateBadge, { type StateBadgeProps } from "../kit/StateBadge";
 import { formatDataDate, type HonestState } from "../kit/states";
+import { MetricRule } from "./MetricBits";
 
 export type AqBlock = { aq: CitySnapshot["aq"]; level: AqiLevel | null; date: string };
 
@@ -24,20 +25,33 @@ function pick(blocks: Record<string, AqBlock>, wanted: string): string {
   return blocks[wanted] ? wanted : "blend";
 }
 
-/** The air quality number for the metric row: the index the settings ask for (US AQI by default), its band in words, state and data date. */
-export function AqStat({ blocks, stale }: { blocks: Record<string, AqBlock>; stale: { ageMin: number } | null }) {
+/** The dominant pollutant's key in words and symbols. */
+const POLLUTANT: Record<string, string> = { pm25: "PM2.5", pm10: "PM10", o3_8h: "O₃ (8 h)", o3_1h: "O₃ (1 h)", o3: "O₃", no2: "NO₂", so2: "SO₂", co: "CO" };
+
+/**
+ * The air quality number for the metric row: the index the settings ask for (US AQI by default), then its band as the coloured risk badge (the same badge as
+ * on the ward page), then state and data date. A local index has no risk level, so its band stays a plain note. The card's top rule takes the risk colour.
+ */
+export function AqStat({ blocks, stale, badge, compact = false }: { blocks: Record<string, AqBlock>; stale: { ageMin: number } | null; badge?: Omit<StateBadgeProps, "state">; compact?: boolean }) {
   const s = useSettings();
-  const { aq, date } = blocks[pick(blocks, s.aqiSource)];
+  const { aq, level, date } = blocks[pick(blocks, s.aqiSource)];
   const state: HonestState = aq.kind === "none" ? "no live data" : stale ? "stale" : aq.kind;
   const local = s.aqiStandard === "local" && aq.local ? aq.local : null;
-  if (aq.kind === "none" || (!local && !aq.usAqi)) return <Stat label="air quality" value={null} state="no live data" date={null} />;
+  if (aq.kind === "none" || (!local && !aq.usAqi))
+    return (
+      <>
+        <MetricRule color="var(--ww-border-strong)" />
+        <Stat label="air quality" value={null} state="no live data" date={null} />
+      </>
+    );
   const label = local ? local.scale : "US AQI";
   const value = local ? local.value : aq.usAqi!.value;
   const band = local ? local.band : aq.usAqi!.band;
+  const risk = !local && level ? level : null;
   return (
     <div className="ww-aqstat" data-testid="aq-stat">
-      <Stat label={label} value={value} state={state} date={date} badge={stale ? { ageMin: stale.ageMin } : undefined} />
-      <p className="ww-cardnote">{band.toLowerCase()}</p>
+      <MetricRule color={risk ? `var(--ww-risk-${risk})` : "var(--ww-border-strong)"} />
+      <Stat label={label} value={value} state={state} date={date} badge={stale ? { ageMin: stale.ageMin } : badge} compact={compact} extra={risk ? <RiskBadge kind="aqi" level={risk} /> : <p className="ww-cardnote">{band.toLowerCase()}</p>} />
     </div>
   );
 }
@@ -91,7 +105,7 @@ export default function AqCard({ blocks, names, stale, as = "section" }: { block
             aq.usAqi ? (
               <div className="ww-aqindex" data-testid="aq-us">
                 {level ? <RiskBadge kind="aqi" level={level} value={aq.usAqi.value} /> : <span className="ww-chip">{aq.usAqi.band}</span>}
-                <span className="ww-cardnote">dominant: {aq.usAqi.pollutant}</span>
+                <span className="ww-cardnote">dominant: {POLLUTANT[aq.usAqi.pollutant] ?? aq.usAqi.pollutant}</span>
               </div>
             ) : (
               <p className="ww-cardnote">US AQI: not enough data</p>

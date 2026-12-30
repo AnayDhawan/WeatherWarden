@@ -83,3 +83,36 @@ export function cityDay(date: string): string {
   const d = new Date(`${date}T12:00:00Z`);
   return new Intl.DateTimeFormat("en-GB", { weekday: "short", day: "numeric", timeZone: "UTC" }).format(d);
 }
+
+export type TempStep = 1 | 2 | 3 | 4 | 5 | 6;
+export const TEMP_WORDS: Record<TempStep, string> = { 1: "cold", 2: "cool", 3: "mild", 4: "warm", 5: "hot", 6: "extreme" };
+
+/** Step 1 (cold) to 6 (extreme) of the temperature colour ramp (--ww-temp-N) for degrees C. Colour only: the number is always shown as well. */
+export function tempStep(c: number): TempStep {
+  if (c < 5) return 1;
+  if (c < 15) return 2;
+  if (c < 23) return 3;
+  if (c < 30) return 4;
+  if (c < 37) return 5;
+  return 6;
+}
+
+/** "90 min", "5 h" or "34 days" for an age in milliseconds. */
+export function ageWords(ms: number): string {
+  const min = Math.max(0, ms) / 60_000;
+  if (min < 120) return `${Math.round(min)} min`;
+  const h = min / 60;
+  if (h < 48) return `${Math.round(h)} h`;
+  const d = Math.round(h / 24);
+  return `${d} days`;
+}
+
+/** The eight compass points for a wind direction in degrees (the direction the wind comes from). */
+export function compass(deg: number): string {
+  return ["N", "NE", "E", "SE", "S", "SW", "W", "NW"][Math.round((((deg % 360) + 360) % 360) / 45) % 8];
+}
+
+/** Milliseconds from an ISO time to the real clock now (a recording's age, whatever the page clock says). */
+export function msSince(iso: string): number {
+  return Date.now() - Date.parse(iso);
+}

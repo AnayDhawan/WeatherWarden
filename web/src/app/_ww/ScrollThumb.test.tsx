@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { act, fireEvent, render } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import ScrollThumb from "./ScrollThumb";
@@ -20,12 +22,22 @@ function addHeader(height: number, className = "ww-header") {
   return header;
 }
 
+/** A stand-in for a page's hero art: only its data-ww-hero attribute and the bottom edge of its box matter to the bar. */
+function addHero(bottom: number) {
+  const hero = document.createElement("div");
+  hero.setAttribute("data-ww-hero", "");
+  const box = { bottom };
+  hero.getBoundingClientRect = () => ({ ...box, top: 0, left: 0, right: 0, width: 0, height: 0, x: 0, y: 0, toJSON: () => ({}) }) as DOMRect;
+  document.body.appendChild(hero);
+  return { hero, setBottom: (b: number) => void (box.bottom = b) };
+}
+
 const frame = () => new Promise<void>((done) => requestAnimationFrame(() => done()));
 const px = (value: string) => parseFloat(value);
 
 afterEach(() => {
   vi.restoreAllMocks();
-  document.body.querySelectorAll('[data-testid="ww-header"]').forEach((n) => n.remove());
+  document.body.querySelectorAll('[data-testid="ww-header"], [data-ww-hero]').forEach((n) => n.remove());
   Reflect.deleteProperty(window, "matchMedia");
 });
 
@@ -63,6 +75,68 @@ describe("ScrollThumb", () => {
     setPage(800, 3200, 0);
     const { getByTestId } = render(<ScrollThumb />);
     expect(getByTestId("scroll-track")).toHaveAttribute("aria-hidden", "true");
+  });
+
+  describe("hidden until the hero art has been scrolled past", () => {
+    const scrollTo = async (y: number) => {
+      setPage(800, 3200, y);
+      act(() => {
+        window.dispatchEvent(new Event("scroll"));
+      });
+      await frame();
+    };
+
+    it("stays out of sight while the hero's bottom edge is below the header, then shows once the hero is under the header", async () => {
+      addHeader(64);
+      const { setBottom } = addHero(300);
+      setPage(800, 3200, 0);
+      const { getByTestId } = render(<ScrollThumb />);
+      const track = getByTestId("scroll-track");
+      expect(track).toHaveAttribute("data-hero", "1");
+      // the hero's bottom edge is still 20 px below the header's
+      setBottom(84);
+      await scrollTo(216);
+      expect(track).toHaveAttribute("data-hero", "1");
+      // flush with the header's bottom edge: scrolled past
+      setBottom(64);
+      await scrollTo(236);
+      expect(track).not.toHaveAttribute("data-hero");
+      setBottom(-100);
+      await scrollTo(400);
+      expect(track).not.toHaveAttribute("data-hero");
+    });
+
+    it("hides again when the visitor scrolls back up to the hero", async () => {
+      addHeader(64);
+      const { setBottom } = addHero(-100);
+      setPage(800, 3200, 400);
+      const { getByTestId } = render(<ScrollThumb />);
+      const track = getByTestId("scroll-track");
+      expect(track).not.toHaveAttribute("data-hero");
+      setBottom(250);
+      await scrollTo(0);
+      expect(track).toHaveAttribute("data-hero", "1");
+    });
+
+    it("counts from the top of the window while the home page's header is hidden", () => {
+      addHeader(64, "ww-header ww-header--over");
+      addHero(1012);
+      setPage(800, 3200, 0);
+      const { getByTestId } = render(<ScrollThumb />);
+      expect(getByTestId("scroll-track")).toHaveAttribute("data-hero", "1");
+    });
+
+    it("shows as soon as the page scrolls on a page with no hero", () => {
+      addHeader(64);
+      setPage(800, 3200, 0);
+      const { getByTestId } = render(<ScrollThumb />);
+      expect(getByTestId("scroll-track")).not.toHaveAttribute("data-hero");
+    });
+
+    it("cannot be grabbed while it is hidden by the hero (the style sheet turns off its pointer events)", () => {
+      const css = readFileSync(join(process.cwd(), "src", "app", "_ww", "ww.css"), "utf-8");
+      expect(css).toMatch(/\.ww-scrolltrack\[data-hero\] \{[^}]*opacity: 0;[^}]*visibility: hidden;[^}]*pointer-events: none/);
+    });
   });
 
   describe("under the header", () => {

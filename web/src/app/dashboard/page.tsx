@@ -34,32 +34,31 @@ export default async function DashboardPage() {
           </p>
         }
       />
-      <p className="ww-cardnote" data-testid="dash-count">
-        0 of 6 places
-      </p>
+      {/* TODO(phase-3): not built yet. The "0 of 6 places" counter comes back with saving, when there is a count to show. */}
+      <div className="ww-dashrow">
+        <PixelPanel as="section" title="no places saved" className="ww-dashempty">
+          <p data-testid="dash-empty">Add a city, a ward or your own location. Each place becomes a tile with its scene, its temperature and the next 24 hours.</p>
+          <div className="ww-dashempty__actions">
+            {/* one way in: a ward is picked from its city's page, so there is no second "pick a ward" link to the same list */}
+            <Link className="ww-btn" href="/cities">
+              pick a city or ward
+            </Link>
+            <button type="button" className="ww-btn" disabled aria-describedby="dash-hold">
+              use my location
+            </button>
+          </div>
+          <p className="ww-cardnote" id="dash-hold">
+            Your location is rounded on your device and never stored.
+          </p>
+        </PixelPanel>
 
-      <PixelPanel as="section" title="no places saved" className="ww-dashempty">
-        <p data-testid="dash-empty">Add a city, a ward or your own location. Each place becomes a tile with its scene, its temperature and the next 24 hours.</p>
-        <div className="ww-dashempty__actions">
-          <Link className="ww-btn" href="/cities">
-            pick a city
-          </Link>
-          <Link className="ww-btn" href="/cities">
-            pick a ward
-          </Link>
-          <button type="button" className="ww-btn" disabled aria-describedby="dash-hold">
-            use my location
-          </button>
-        </div>
-        <p className="ww-cardnote" id="dash-hold">
-          Your location is rounded on your device and never stored.
-        </p>
-      </PixelPanel>
-
-      <h2>What a place looks like</h2>
-      <p className="ww-cardnote">This tile shows Mumbai. It is an example, not one of your places.</p>
-      <div className="ww-dashgrid">
-        <PlaceTile city={example} data={data} />
+        <section aria-labelledby="dash-example" className="ww-dashexample">
+          <h2 id="dash-example">What a place looks like</h2>
+          <p className="ww-cardnote">This tile shows Mumbai. It is an example, not one of your places.</p>
+          <div className="ww-dashgrid">
+            <PlaceTile city={example} data={data} />
+          </div>
+        </section>
       </div>
     </>
   );

@@ -28,12 +28,45 @@
 .ww-pagehead { position: relative; margin: 0 0 var(--ww-space-4); padding-bottom: var(--ww-space-3); }
 .ww-pagehead::before, .ww-pagehead::after { content: ""; position: absolute; left: 0; bottom: 0; height: 2px; }
 .ww-pagehead::before { right: 0; background: var(--ww-border); }
-.ww-pagehead::after { width: 7.5rem; background: repeating-linear-gradient(to right, var(--ww-accent) 0 6px, transparent 6px 9px); }
+.ww-pagehead::after { width: 7.5rem; background: repeating-linear-gradient(to right, var(--ww-area, var(--ww-accent)) 0 6px, transparent 6px 9px); }
 .ww-pagehead h1 { margin: var(--ww-space-1) 0; }
 .ww-pagehead__chips { display: flex; flex-wrap: wrap; gap: var(--ww-space-1); list-style: none; padding: 0; margin: var(--ww-space-1) 0; }
 .ww-pagehead__lede { max-width: 65ch; }
 .ww-pagehead__lede p { margin-bottom: 0; }
+/* the written pages (WwShell sets data-measure="full" on <main>) let the lede run the whole column too */
+[data-measure="full"] .ww-pagehead__lede { max-width: none; }
+
+/* Section: a quiet identity for each part of a page. A 4 px tick in the page's tone stands before every title. A section that is a direct child of
+   <main> also gets a full-bleed hairline above it (none above the first, the page head has its own), and every second one a ground a few percent
+   off the page (--ww-band), edge to edge while the text stays in the column. Cards inside keep their own surface and border. One where
+   a Section sits inside a column or a card keeps the plain margin and only gets the tick. */
 .ww-section { margin: var(--ww-space-6) 0; }
+.ww-shell .ww-section > h2::before {
+  content: "";
+  display: inline-block;
+  width: 4px;
+  height: 0.85em;
+  margin-right: 0.625rem;
+  vertical-align: -0.05em;
+  background: var(--ww-area, var(--ww-accent-2));
+}
+.ww-shell .ww-main > .ww-section { position: relative; isolation: isolate; margin: 0; padding: var(--ww-space-5) 0; }
+.ww-shell .ww-main > .ww-pagehead + .ww-section { padding-top: 0; }
+.ww-shell .ww-main > .ww-section > h2:first-child { margin-top: 0; }
+.ww-shell .ww-main > .ww-section > :last-child { margin-bottom: 0; }
+.ww-main > .ww-section::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  bottom: 0;
+  left: calc(50% - 50vw + var(--ww-sbw, 0px) / 2);
+  width: calc(100vw - var(--ww-sbw, 0px));
+  pointer-events: none;
+}
+.ww-main > .ww-section ~ .ww-section::before { border-top: 1px solid var(--ww-hair); }
+.ww-main > .ww-section:nth-child(even of .ww-section)::before { background: var(--ww-band); }
+.ww-main > .ww-section:nth-child(even of .ww-section):last-child::before { border-bottom: 1px solid var(--ww-hair); }
 
 /* Chip */
 .ww-chip {
@@ -47,6 +80,12 @@
 }
 .ww-shell a.ww-chip { text-decoration: none; }
 .ww-shell a.ww-chip:hover { border-color: var(--ww-accent); }
+/* a chip that answers yes or no: a 7 px square before the word, filled for yes, hollow for no, dashed for unclear (the word says it as well) */
+.ww-chip[data-tone] { display: inline-flex; align-items: center; gap: 0.5rem; }
+.ww-chip[data-tone]::before { content: ""; flex: none; width: 7px; height: 7px; box-sizing: border-box; border: 1px solid var(--ww-fg); }
+.ww-chip[data-tone="yes"]::before { background: var(--ww-emerald); border-color: var(--ww-emerald); }
+.ww-chip[data-tone="no"]::before { background: transparent; }
+.ww-chip[data-tone="unclear"]::before { background: transparent; border-style: dashed; }
 
 /* PixelPanel */
 .ww-panel {
@@ -195,6 +234,23 @@
 .ww-field__input:hover,
 .ww-field__input:focus { border-color: var(--ww-fg); }
 .ww-field__input[aria-invalid="true"] { border-style: dashed; border-color: var(--ww-fg); }
+/* the native clear button in a search field is blue and not ours: a 7 px pixel cross in the dim text colour of each theme instead */
+.ww-shell input[type="search"]::-webkit-search-decoration { -webkit-appearance: none; appearance: none; }
+.ww-shell input[type="search"]::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 1.75rem;
+  height: 1.75rem;
+  margin: 0 -0.5rem 0 0.25rem;
+  cursor: pointer;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 7' shape-rendering='crispEdges'%3E%3Cpath fill='%239CA3AF' d='M0 0h1v1H0zM6 0h1v1H6zM1 1h1v1H1zM5 1h1v1H5zM2 2h1v1H2zM4 2h1v1H4zM3 3h1v1H3zM2 4h1v1H2zM4 4h1v1H4zM1 5h1v1H1zM5 5h1v1H5zM0 6h1v1H0zM6 6h1v1H6z'/%3E%3C/svg%3E") center / 14px 14px no-repeat;
+  image-rendering: pixelated;
+}
+.ww-shell[data-theme="day"] input[type="search"]::-webkit-search-cancel-button {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 7' shape-rendering='crispEdges'%3E%3Cpath fill='%234B5563' d='M0 0h1v1H0zM6 0h1v1H6zM1 1h1v1H1zM5 1h1v1H5zM2 2h1v1H2zM4 2h1v1H4zM3 3h1v1H3zM2 4h1v1H2zM4 4h1v1H4zM1 5h1v1H1zM5 5h1v1H5zM0 6h1v1H0zM6 6h1v1H6z'/%3E%3C/svg%3E");
+}
+.ww-shell input[type="search"]::-webkit-search-cancel-button:hover { filter: brightness(1.4); }
+.ww-shell[data-theme="day"] input[type="search"]::-webkit-search-cancel-button:hover { filter: brightness(0.6); }
 .ww-field__hint,
 .ww-field__error { margin: 0; font-size: var(--ww-fs-small); }
 .ww-field__hint { color: var(--ww-dim); }

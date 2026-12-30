@@ -1,13 +1,21 @@
-/* /methodology: a reading page. Table of contents left (3 of 12 columns) and the reading column right (8 of 12, 65 characters), from 1024 up. */
+/* /methodology: a reading page. Table of contents left (3 of 11 parts) and the reading column right (8 of 11, the rest of the page column), from 1024 up. */
 .ww-method { display: grid; grid-template-columns: 1fr; gap: var(--ww-space-3); }
 @media (min-width: 64rem) {
   .ww-method { grid-template-columns: 3fr 8fr; gap: var(--ww-space-6); }
 }
-.ww-method__body { min-width: 0; max-width: 65ch; }
-.ww-method__section { scroll-margin-top: 6rem; margin: 0 0 var(--ww-space-6); }
+.ww-method__body { min-width: 0; }
+/* the topics are told apart the way sections are elsewhere: a hairline above each one after the first, and the tick in the page's tone before the title */
+.ww-method__section { scroll-margin-top: 6rem; margin: 0 0 var(--ww-space-5); }
+.ww-method__section + .ww-method__section { padding-top: var(--ww-space-5); border-top: 1px solid var(--ww-hair); }
+.ww-method__section:last-child { margin-bottom: 0; }
 .ww-shell .ww-method__section h2 { margin-top: 0; }
+.ww-shell .ww-method__section h2::before { content: ""; display: inline-block; width: 4px; height: 0.85em; margin-right: 0.625rem; vertical-align: -0.05em; background: var(--ww-area, var(--ww-accent-2)); }
 .ww-shell .ww-method__anchor { color: var(--ww-dim); text-decoration-color: transparent; }
 .ww-shell .ww-method__anchor:hover { text-decoration-color: var(--ww-accent); }
+/* the # next to a title is a 44 px target on a touch screen: padding and an equal negative margin, so the title does not move and the look is the same */
+@media (max-width: 48rem), (pointer: coarse) {
+  .ww-shell .ww-method__anchor { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; margin: -0.75rem -0.5rem -0.75rem 0; vertical-align: middle; text-decoration: none; }
+}
 .ww-methodcard { margin-top: var(--ww-space-2); }
 .ww-methodcard__list { list-style: none; margin: 0; padding: 0; }
 .ww-methodcard__list li { padding: var(--ww-space-1) 0; border-bottom: 1px solid var(--ww-border); }

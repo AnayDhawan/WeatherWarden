@@ -51,6 +51,8 @@
   --ww-border: #323844;
   --ww-border-strong: #6B7280;
   --ww-dim: #9CA3AF;
+  /* temperature ramp (cold, cool, mild, warm, hot, extreme): weather data colour only, not branding and not a risk level. Each step is 4.5:1 or more on --ww-surface. */
+  --ww-temp-1: #60A5FA; --ww-temp-2: #22D3EE; --ww-temp-3: #A3E635; --ww-temp-4: #FBBF24; --ww-temp-5: #FB923C; --ww-temp-6: #FB7185;
   --ww-focus: #FAFAFA;
   --ww-shadow-hard: none;
   --ww-scrim: color-mix(in srgb, var(--ww-bg) 90%, transparent);
@@ -61,6 +63,7 @@
   --ww-border: #E5E7EB;
   --ww-border-strong: #6B7280;
   --ww-dim: #4B5563;
+  --ww-temp-1: #1D4ED8; --ww-temp-2: #0E7490; --ww-temp-3: #4D7C0F; --ww-temp-4: #A16207; --ww-temp-5: #C2410C; --ww-temp-6: #BE123C;
   --ww-focus: #111827;
   --ww-shadow-hard: none;
   --ww-scrim: color-mix(in srgb, var(--ww-bg) 90%, transparent);

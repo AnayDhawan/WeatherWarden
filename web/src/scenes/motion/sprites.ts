@@ -1,4 +1,6 @@
 // Pixel sprites for the city motion layer: boats, vehicles, birds, aircraft, animals. Rows of characters; a space or '.' is clear.
+// Every sprite is drawn facing right (bow, nose or cab on the right-hand side) and every row has the same length, so a mirror is exact.
+// The runner mirrors a sprite for leftward travel, which keeps every vehicle moving the way it faces (facing.test.ts checks the art and the motion).
 // Colours are written for full daylight. The runner tints them to the look (night, dawn, day, dusk); the special entries glow instead:
 // "lamp" is a warm window or deck light, "glass" a window that is dark glass by day and lit after dusk, "red" and "green" are navigation lights (all three dark by day, bright after dusk), "wake" is foam.
 import type { Rgb, Sprite } from "./px.ts";
@@ -87,30 +89,31 @@ export const SAILBOAT2: SpriteDef = def(
   { R: RED, r: RED2, W },
 );
 export const SAIL_FAR: SpriteDef = def(["  S ", " SS ", "SSS ", "hhhh"], { S: SAIL, h: BRN2 });
+// bridge toward the stern (left), containers stacked lower toward the bow (right), raked keel at the bow
 export const CARGO: SpriteDef = def(
   [
-    "                  W              ",
-    "           RBYTRBYWWW            ",
-    "          RBYTRBYTWwW            ",
-    "     RBTYRBTYRBTYRBTYWW          ",
-    "     BYRTBYRTBYRTBYRTWW          ",
-    "HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH ",
-    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh ",
+    "              W                  ",
+    "            WWWYBRTYBR           ",
+    "            WwWTYBRTYBR          ",
+    "          WWYTBRYTBRYTBRYTBR     ",
+    "          WWTRYBTRYBTRYBTRYB     ",
+    " HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH",
+    " hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh",
     ".RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR.",
   ],
   { H: K, h: G3, R: RED, B: BLU, Y: YEL, T: TEAL, W, w: "lamp" },
 );
 export const TANKER: SpriteDef = def(
   [
-    "                 W   ",
-    "      GGGGGGGG  WW   ",
-    "HHHHHHHHHHHHHHHHHHH  ",
-    "hhhhhhhhhhhhhhhhhhhh ",
-    ".RRRRRRRRRRRRRRRRRR. ",
+    "   W                 ",
+    "   WW  GGGGGGGG      ",
+    "  HHHHHHHHHHHHHHHHHHH",
+    " hhhhhhhhhhhhhhhhhhhh",
+    " .RRRRRRRRRRRRRRRRRR.",
   ],
   { H: G3, h: G2, G: G1, R: RED2, W, K },
 );
-export const SHIP_FAR: SpriteDef = def(["   W ", "HHHHH", ".HHH."], { H: G3, W });
+export const SHIP_FAR: SpriteDef = def([" W   ", "HHHHH", ".HHH."], { H: G3, W });
 export const SPEEDBOAT: SpriteDef = def(
   [
     "  WW  ",
@@ -163,7 +166,7 @@ export const BATEAU: SpriteDef = def(
   ],
   { g: [168, 214, 230], W },
 );
-export const KAYAK: SpriteDef = def([" R ", "RRRR"], { R: ORG });
+export const KAYAK: SpriteDef = def([" R  ", "RRRR"], { R: ORG });
 
 // ---------------------------------------------------------------- road, rail, cable
 export const CAR_RED: SpriteDef = def([" CC ", "CCCC", "k..k"], { C: RED, k: K });
@@ -214,7 +217,7 @@ export const TRAIN_RED: SpriteDef = def(
 );
 export const CABLECAR: SpriteDef = def(
   [
-    " K ",
+    " K    ",
     "RRRRRR",
     "RwRwRR",
     "RRRRRR",
@@ -230,23 +233,25 @@ export const BIRD_SMALL_A: Sprite = ["X.X", ".X."];
 export const BIRD_SMALL_B: Sprite = [".X.", "X.X"];
 export const GLIDER_A: Sprite = ["XX...XX", ".XXXXX.", "..XXX.."];
 export const GLIDER_B: Sprite = ["X.....X", ".XXXXX.", "..XXX.."];
+// seen from above: the wing tips trail behind the wing roots, so the nose is on the right
 export const PLANE: SpriteDef = def(
   [
-    "      W  ",
+    "   W      ",
     "WWWWWWWWWW",
-    "   WWWW  ",
-    "      W  ",
+    "   WWWW   ",
+    "   W      ",
   ],
   { W, K },
 );
-export const PLANE_SMALL: SpriteDef = def(["  W ", "WWWWW", " WW "], { W });
+export const PLANE_SMALL: SpriteDef = def(["  W  ", "WWWWW", "  WW "], { W });
+// rotor on top, lamp window in the nose (right), tail boom and fin behind (left)
 export const HELI: SpriteDef = def(
   [
-    "RRRRRRRRR ",
-    "   K      ",
-    " WWWWW  K ",
-    "WwWWWWWKKK",
-    " k  k     ",
+    " RRRRRRRRR",
+    "      K   ",
+    " K  WWWWW ",
+    "KKKWWWWWwW",
+    "     k  k ",
   ],
   { R: G3, K, W: RED, w: "lamp", k: K },
 );

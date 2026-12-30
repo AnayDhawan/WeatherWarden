@@ -50,7 +50,7 @@ rest:
     title: "Embed widget",
     language: "html",
     code: `<!-- add ?theme=day for the light version -->
-<iframe src="${SITE_URL}/embed/mumbai" title="Mumbai weather" width="320" height="420" style="border:0"></iframe>`,
+<iframe src="${SITE_URL}/embed/mumbai" title="Mumbai weather" width="400" height="380" style="border:0"></iframe>`,
   },
   {
     id: "terminal",
@@ -71,3 +71,50 @@ export const MCP_SETUP: Recipe = {
   }
 }`,
 };
+
+/**
+ * The client packages, shown on /docs/getting-started: an install line and a three line example each. The names are decided in
+ * docs/decisions/PACKAGES.md and the examples are the ones in clients/typescript/README.md, clients/python/README.md and mcp/server/README.md.
+ * TODO(publish): packages are not on npm or PyPI yet. Nothing on screen says so; delete this note when the first publish is done.
+ */
+export type ClientPackage = { id: string; title: string; install: Recipe; example: Recipe };
+
+export const CLIENT_PACKAGES: readonly ClientPackage[] = [
+  {
+    id: "client-typescript",
+    title: "TypeScript",
+    install: { id: "client-typescript-install", title: "Install the TypeScript client", language: "sh", code: "npm install weatherwarden" },
+    example: {
+      id: "client-typescript-use",
+      title: "Use the TypeScript client",
+      language: "ts",
+      code: `import { WeatherWarden } from "weatherwarden";
+const mumbai = await new WeatherWarden().city("mumbai"); // new WeatherWarden({ apiKey }) with a researcher mode key
+console.log(mumbai.now, mumbai.attribution);`,
+    },
+  },
+  {
+    id: "client-python",
+    title: "Python",
+    install: { id: "client-python-install", title: "Install the Python client", language: "sh", code: "pip install weatherwarden" },
+    example: {
+      id: "client-python-use",
+      title: "Use the Python client",
+      language: "python",
+      code: `from weatherwarden import WeatherWarden
+mumbai = WeatherWarden().city("mumbai")  # WeatherWarden(api_key=...) with a researcher mode key
+print(mumbai["now"], mumbai["attribution"])`,
+    },
+  },
+  {
+    id: "client-mcp",
+    title: "MCP server",
+    install: { id: "client-mcp-install", title: "Run the MCP server", language: "sh", code: "npx weatherwarden-mcp" },
+    example: {
+      id: "client-mcp-use",
+      title: "Add the MCP server to a client",
+      language: "json",
+      code: `{ "mcpServers": { "weatherwarden": { "command": "npx", "args": ["weatherwarden-mcp"] } } }`,
+    },
+  },
+];

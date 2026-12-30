@@ -1,35 +1,19 @@
-// The footer, a copy of Zephium's in WeatherWarden's brand: a call to action over a pointer-lit wordmark, then the brand block and three link
-// columns, the data notes and credits, and a base bar. Always the night palette, in both themes.
+// The footer, a copy of Zephium's in WeatherWarden's brand: a call to action (the home page only) over a pointer-lit wordmark, then the brand block and
+// three link columns, the data notes and credits, and a base bar. Always the night palette, in both themes.
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { FOOTER_GROUPS } from "@/lib/routes";
-import { ABOUT, AUTHOR, DOWNLOAD_URL, FOOTER_DISCLAIMER, FOOTER_NOTE, REPO_URL, SOCIALS, TAGLINE } from "@/lib/ww/site";
+import { ABOUT, AUTHOR, FOOTER_DISCLAIMER, REPO_URL, TAGLINE } from "@/lib/ww/site";
 import ThemeControl from "../ThemeControl";
+import FooterCta from "./FooterCta";
 import FooterMark from "./FooterMark";
 import "./footer.css";
 
 export default function SiteFooter({ credits }: { credits?: ReactNode }) {
   return (
     <footer className="ww-footer" data-theme="night" data-testid="ww-footer">
-      <section className="ww-footer__inner ww-footer__cta" aria-labelledby="ww-footer-cta" data-testid="footer-cta">
-        <h2 id="ww-footer-cta" className="ww-footer__headline">
-          Weather you can check.
-          <span> Every number, with its source.</span>
-        </h2>
-        <div className="ww-footer__get">
-          <div className="ww-footer__pills">
-            {/* TODO(phase-3): the Mac app is not built yet; DOWNLOAD_URL is the Releases page until it is */}
-            <a className="ww-footer__pill ww-footer__pill--primary" href={DOWNLOAD_URL} target="_blank" rel="noopener noreferrer" data-testid="footer-download">
-              Download for Mac
-            </a>
-            <Link className="ww-footer__pill" href="/docs/api" data-testid="footer-api">
-              Read the API docs
-            </Link>
-          </div>
-          <p className="ww-footer__note">{FOOTER_NOTE}</p>
-        </div>
-      </section>
+      <FooterCta />
 
       <FooterMark />
 
@@ -45,17 +29,6 @@ export default function SiteFooter({ credits }: { credits?: ReactNode }) {
             <p className="ww-footer__about" data-testid="footer-about">
               {ABOUT}
             </p>
-            <ul className="ww-footer__social" aria-label="WeatherWarden on the web">
-              {SOCIALS.map((s) => (
-                <li key={s.label}>
-                  <a href={s.href} aria-label={s.label} target="_blank" rel="noopener noreferrer">
-                    <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
-                      <path d={s.path} />
-                    </svg>
-                  </a>
-                </li>
-              ))}
-            </ul>
             <div className="ww-footer__themebox" data-testid="footer-themebox">
               <p className="ww-footer__head">Theme</p>
               <ThemeControl />

@@ -4,7 +4,7 @@
  * translucent pill, the wordmark set across the page and lit by the pointer, a link grid (brand block, then Product, Resources and Legal),
  * the data notes and credits, and a base bar. JetBrains Mono at the two body sizes (16 px and 13 px) except the call to action's headline.
  * Hairlines are the text colour at a low alpha (color-mix on the tokens), so they sit on the page in any palette. No shadows.
- * --ww-footer-pill-radius rounds the pills and the social icons; set it to var(--ww-radius) to bring them back to the site's 8 px card radius.
+ * --ww-footer-pill-radius rounds the pills; set it to var(--ww-radius) to bring them back to the site's 8 px card radius.
  * Selectors carry two classes so they win over the shell's element rules (links, paragraphs, headings) whatever order the files load in.
  */
 .ww-footer {
@@ -32,7 +32,7 @@
 .ww-footer ul { list-style: none; margin: 0; padding: 0; }
 .ww-footer li { margin: 0; }
 
-/* the call to action: the last word on the left, the downloads on the right, both standing on the wordmark below */
+/* the call to action: the headline first, the two buttons and the note under it, all standing on the wordmark below */
 .ww-footer .ww-footer__cta {
   display: grid;
   gap: var(--ww-space-4);
@@ -71,11 +71,6 @@
 .ww-footer .ww-footer__pill--primary { border-color: var(--ww-fg); background: var(--ww-fg); color: var(--ww-bg); }
 .ww-footer .ww-footer__pill--primary:hover { background: color-mix(in srgb, var(--ww-fg) 86%, var(--ww-bg)); }
 .ww-footer .ww-footer__note { margin-top: var(--ww-space-2); max-width: 28rem; color: var(--ww-dim); text-wrap: pretty; }
-@media (min-width: 56.25rem) {
-  .ww-footer .ww-footer__cta { grid-template-columns: 1fr auto; align-items: end; gap: 3rem; }
-  .ww-footer .ww-footer__get { justify-items: end; text-align: right; }
-  .ww-footer .ww-footer__pills { justify-content: flex-end; }
-}
 
 /* the wordmark: the letters are a shade off the ground; the lit layer above them shows only inside a soft circle around the pointer */
 .ww-footer .ww-footer__mark { box-sizing: border-box; width: 100%; max-width: 72rem; margin-inline: auto; padding-inline: 1rem; }
@@ -109,19 +104,6 @@
 .ww-footer .ww-footer__logo { display: block; height: 2rem; width: auto; max-width: 100%; image-rendering: pixelated; }
 .ww-footer .ww-footer__tagline { margin-top: var(--ww-space-2); color: var(--ww-fg); font-weight: 500; }
 .ww-footer .ww-footer__about { margin-top: var(--ww-space-1); max-width: 24rem; color: var(--ww-dim); line-height: 1.6; }
-.ww-footer .ww-footer__social { display: flex; flex-wrap: wrap; gap: 8px; margin-top: var(--ww-space-3); }
-.ww-footer .ww-footer__social a {
-  display: grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  border: 1px solid var(--ww-footer-line);
-  border-radius: var(--ww-footer-pill-radius);
-  color: var(--ww-dim);
-  text-decoration: none;
-}
-.ww-footer .ww-footer__social a:hover { background: color-mix(in srgb, var(--ww-fg) 8%, transparent); color: var(--ww-fg); }
-.ww-footer .ww-footer__social svg { display: block; width: 16px; height: 16px; fill: currentColor; }
 /* the theme control sits in a box of its own: its label on the left, the three choices on the right */
 .ww-footer .ww-footer__themebox {
   display: flex;
@@ -167,8 +149,7 @@
 .ww-footer .ww-footer__base a { color: var(--ww-fg); text-decoration: underline; text-decoration-color: var(--ww-border-strong); text-underline-offset: 3px; }
 .ww-footer .ww-footer__base a:hover { text-decoration-color: var(--ww-accent); }
 
-/* a phone: links are 44 px tall, the social icons too */
+/* a phone: links are 44 px tall */
 @media (max-width: 40rem) {
   .ww-footer .ww-footer__links a { min-height: 44px; }
-  .ww-footer .ww-footer__social a { width: 44px; height: 44px; }
 }

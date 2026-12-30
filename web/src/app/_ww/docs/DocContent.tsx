@@ -1,10 +1,26 @@
 import Link from "next/link";
 import { Fragment, type ReactNode } from "react";
+import { CLIENT_PACKAGES } from "@/lib/ww/recipes";
 import { REPO_URL, SITE_URL } from "@/lib/ww/site";
-import CopySlot from "../kit/CopySlot";
 import Section from "../kit/Section";
 import DocShot from "./DocShot";
+import CodeBlock from "./CodeBlock";
 import { HONEST_STATE_MEANING } from "./stateMeaning";
+
+/** The three client packages: what each is, its install line and a three line example. Focusable code boxes, so the sideways scroll works from the keyboard. */
+function ClientPackages() {
+  return (
+    <div data-testid="client-packages">
+      {CLIENT_PACKAGES.map((c) => (
+        <div key={c.id}>
+          <h3>{c.title}</h3>
+          <CodeBlock code={c.install.code} label={`${c.install.title}, code`} language={c.install.language} />
+          <CodeBlock code={c.example.code} label={`${c.example.title}, code`} language={c.example.language} />
+        </div>
+      ))}
+    </div>
+  );
+}
 
 /** The written body of each docs page except /docs/api, which has its own route. Keyed by slug from lib/ww/docs.ts. */
 export const DOC_BODIES: Record<string, () => ReactNode> = {
@@ -29,10 +45,7 @@ export const DOC_BODIES: Record<string, () => ReactNode> = {
 
       <Section title="Make one API call">
         <p>Reading needs no key. The first call lists the cities and the second returns one city.</p>
-        {/* focusable so the sideways scroll works from the keyboard */}
-        <pre tabIndex={0} aria-label="API calls">
-          <code>{`curl ${SITE_URL}/api/v1/cities\ncurl ${SITE_URL}/api/v1/city/mumbai`}</code>
-        </pre>
+        <CodeBlock code={`curl ${SITE_URL}/api/v1/cities\ncurl ${SITE_URL}/api/v1/city/mumbai`} label="API calls" language="bash" />
         <p>
           Every city answer carries the data date (<code>asOf</code>), the time it was built (<code>generatedAt</code>) and an <code>attribution</code> list. Show that list
           wherever you show the data. All endpoints are on the <Link href="/docs/api">API page</Link>.
@@ -40,24 +53,26 @@ export const DOC_BODIES: Record<string, () => ReactNode> = {
       </Section>
 
       <Section title="Use a client library">
-        {/* The clients are in the repository but not published. */}
+        {/* TODO(publish): packages are not on npm or PyPI yet. The names are decided (docs/decisions/PACKAGES.md); the install lines work once they are published. */}
         <p>The TypeScript and Python clients wrap the same endpoints, send your key if you have one and pass the attribution list through.</p>
-        <CopySlot id="docs.client-packages" />
+        <ClientPackages />
       </Section>
 
-      <Section title="Developer mode">
-        {/* TODO(phase-3): research mode is not built yet. */}
+      <Section title="Researcher mode">
+        {/* TODO(phase-3): not built yet. Login, API keys, usage views, exports and the ward level dashboard are not built yet. */}
         <p>
-          A developer account can create API keys with higher limits. The same login opens research mode. The website and the Mac app never need one.
+          Researcher mode is one mode, reached with a login. It gives you API keys with higher limits, the MCP server, developer tools and usage views for each key,
+          exports as csv, json or a citation, and a ward level dashboard that starts with Mumbai.
+        </p>
+        <p>
+          Ward values in the dashboard are modelled from satellite and forecast data, never measured on your street. The website and the Mac app never need a login.
         </p>
       </Section>
 
       <Section title="Embed a city or print it in a shell">
         {/* TODO(phase-3): not built yet. The embed widget and the terminal card. */}
         <p>A small widget puts a city on any page. The terminal card prints one in a shell.</p>
-        <pre tabIndex={0} aria-label="Terminal command">
-          <code>{`curl ${SITE_URL}/mumbai`}</code>
-        </pre>
+        <CodeBlock code={`curl ${SITE_URL}/mumbai`} label="Terminal command" language="bash" />
         <p>Both show the same temperature, source and date as the site.</p>
       </Section>
     </>
@@ -86,7 +101,8 @@ export const DOC_BODIES: Record<string, () => ReactNode> = {
       <Section title="Observed and modelled">
         <p>
           An observed value is a station reading. A modelled value is an estimate from a weather or air quality model. WeatherWarden never averages the two into one number
-          labelled observed. Neighbourhood values are modelled from satellite and forecast data, not measured on your street.
+          labelled observed. Neighbourhood values are modelled from satellite and forecast data, not measured on your street. The ward level dashboard in researcher mode
+          uses the same modelled values.
         </p>
       </Section>
 
@@ -143,8 +159,8 @@ export const DOC_BODIES: Record<string, () => ReactNode> = {
 
       <Section title="Connect a client">
         <p>
-          The server runs over stdio, for clients on your own machine. It works without a key, and a developer key raises the rate limit. The setup block at the end of this
-          page starts it from a clone of the repository.
+          The server runs over stdio, for clients on your own machine. Anonymous use works at low limits. A researcher mode login gives you a key with higher limits, which the
+          server reads from <code>WEATHERWARDEN_API_KEY</code>. The setup block at the end of this page starts the server from a clone of the repository.
         </p>
       </Section>
 
@@ -193,11 +209,15 @@ export const DOC_BODIES: Record<string, () => ReactNode> = {
       </Section>
 
       <Section title="Do I need an account?">
-        <p>No. The website and the Mac app need no login. Research mode and developer mode need one.</p>
+        {/* TODO(phase-3): not built yet. Researcher mode (login, keys, exports, ward level dashboard) is not built yet. */}
+        <p>
+          No. The website and the Mac app need no login. Researcher mode needs one: it gives you API keys with higher limits, the MCP server, developer tools, csv, json and
+          citation exports, and a ward level dashboard that starts with Mumbai. Ward values there are modelled from satellite and forecast data, never measured on your street.
+        </p>
       </Section>
 
       <Section title="Is it free?">
-        <p>Yes. WeatherWarden is free and open source, forever. API limits exist to protect the data sources and the servers.</p>
+        <p>Yes. WeatherWarden is free and open source, forever, researcher mode included. API limits exist to protect the data sources and the servers.</p>
       </Section>
 
       <Section title="Is my location stored?">

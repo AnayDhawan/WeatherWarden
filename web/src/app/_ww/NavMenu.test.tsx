@@ -40,18 +40,20 @@ describe("the header menus", () => {
     fireEvent.click(button("Data"));
     expect(button("Docs")).toHaveAttribute("aria-expanded", "false");
     expect(button("Data")).toHaveAttribute("aria-expanded", "true");
-    expect(screen.getAllByRole("link").map((l) => l.textContent)).toEqual(["Dashboard", "Methodology", "Sources"]);
+    expect(screen.getAllByRole("link").map((l) => l.textContent)).toEqual(["Dashboard", "Methodology", "Sources", "Settings"]);
   });
 
   it("Escape closes it and puts focus back on its button", () => {
     render(<NavMenu groups={groups()} />);
-    fireEvent.click(button("About"));
+    // Settings is the last item of the Data menu, so it can be found without looking under About
+    fireEvent.click(button("Data"));
     const settings = screen.getByRole("link", { name: "Settings" });
     expect(settings).toHaveAttribute("data-testid", "settings-link");
+    expect(settings).toHaveAttribute("href", "/settings");
     settings.focus();
     fireEvent.keyDown(settings, { key: "Escape" });
-    expect(button("About")).toHaveAttribute("aria-expanded", "false");
-    expect(button("About")).toHaveFocus();
+    expect(button("Data")).toHaveAttribute("aria-expanded", "false");
+    expect(button("Data")).toHaveFocus();
   });
 
   it("a press outside the nav closes it", () => {

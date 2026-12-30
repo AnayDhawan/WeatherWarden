@@ -1,7 +1,7 @@
 import { getSource } from "@/lib/data/registry/sources";
 import type { CitySnapshot, Provenance } from "@/lib/data/types";
 import { failedSources } from "@/lib/ww/cityView";
-import { plainCode, plainNote } from "@/lib/ww/labels";
+import { plainCode, plainMethod, plainNote } from "@/lib/ww/labels";
 import { formatAge, formatDataDate } from "../kit/states";
 
 function status(p: Provenance): "used" | "skipped" | "failed" {
@@ -9,22 +9,26 @@ function status(p: Provenance): "used" | "skipped" | "failed" {
   return failedSources([p]).length ? "failed" : "skipped";
 }
 
-/** Every source that was tried, with its role, age, licence and note; then the method behind each number. */
-export default function ProvenanceList({ provenance, snapshot, clock }: { provenance: Provenance[]; snapshot?: CitySnapshot; clock: string }) {
+/** A method in plain words, with its id kept as the hover title. */
+function Method({ id }: { id: string }) {
+  return <span title={id}>{plainMethod(id)}</span>;
+}
+
+/** Every source that was tried, with its role, fetch time, licence and note; then the method behind each number. */
+export default function ProvenanceList({ provenance, snapshot }: { provenance: Provenance[]; snapshot?: CitySnapshot; clock?: string }) {
   return (
     <>
       <h3 className="ww-prov__head">sources</h3>
       <ul className="ww-prov" data-testid="provenance-list">
         {provenance.map((p) => {
           const st = status(p);
-          const age = (Date.parse(clock) - Date.parse(p.fetchedAt)) / 60_000;
           return (
             <li key={p.id} data-status={st}>
               <p className="ww-prov__name">
                 {getSource(p.id).name} <span className="ww-chip">{st}</span>
               </p>
               <p className="ww-prov__meta">
-                {plainCode(p.role)}, fetched {formatAge(Math.max(0, age))} before the page clock ({formatDataDate(p.fetchedAt)})
+                {plainCode(p.role)}, fetched <time dateTime={p.fetchedAt}>{formatDataDate(p.fetchedAt)}</time>
               </p>
               <p className="ww-prov__meta">
                 licence {p.license}. {p.attribution}
@@ -40,7 +44,7 @@ export default function ProvenanceList({ provenance, snapshot, clock }: { proven
           <dl className="ww-dl ww-prov__methods" data-testid="provenance-methods">
             <dt>temperature now</dt>
             <dd>
-              <code>{snapshot.now.temp.method}</code>, {snapshot.now.temp.method.startsWith("obs-") ? "observed" : "modelled"}, {snapshot.now.temp.n} source
+              <Method id={snapshot.now.temp.method} />, {snapshot.now.temp.method.startsWith("obs-") ? "observed" : "modelled"}, {snapshot.now.temp.n} source
               {snapshot.now.temp.n === 1 ? "" : "s"}, spread {snapshot.now.temp.spreadC} °C, newest {formatAge(snapshot.now.temp.ageMin)} old
               {snapshot.now.temp.flags.length ? ` (${snapshot.now.temp.flags.map(plainCode).join(", ")})` : ""}
             </dd>
@@ -53,12 +57,12 @@ export default function ProvenanceList({ provenance, snapshot, clock }: { proven
               {snapshot.aq.kind}
               {snapshot.aq.usAqi ? (
                 <>
-                  , <code>{snapshot.aq.usAqi.method}</code>
+                  , <Method id={snapshot.aq.usAqi.method} />
                 </>
               ) : null}
               {snapshot.aq.local ? (
                 <>
-                  , <code>{snapshot.aq.local.method}</code>
+                  , <Method id={snapshot.aq.local.method} />
                 </>
               ) : null}
               , {snapshot.aq.stationsUsed} station{snapshot.aq.stationsUsed === 1 ? "" : "s"}
@@ -68,7 +72,7 @@ export default function ProvenanceList({ provenance, snapshot, clock }: { proven
             <dd>
               {snapshot.wbgt ? (
                 <>
-                  <code>{snapshot.wbgt.method}</code>, {snapshot.wbgt.kind}, band {snapshot.wbgt.band}
+                  <Method id={snapshot.wbgt.method} />, {snapshot.wbgt.kind}, band {snapshot.wbgt.band}
                 </>
               ) : (
                 "no estimate"

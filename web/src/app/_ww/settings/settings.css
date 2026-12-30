@@ -15,14 +15,21 @@
   border: 1px solid var(--ww-border-strong);
   margin-left: -1px;
   text-transform: lowercase;
-  white-space: nowrap;
 }
-@media (max-width: 640px) { .ww-seg__opt span { padding: 0 var(--ww-space-1); } }
-@media (max-width: 360px) { .ww-seg__opt span { padding: 0 6px; font-size: var(--ww-fs-small); } }
 .ww-seg__opt:first-child span { margin-left: 0; border-radius: var(--ww-radius-sm) 0 0 var(--ww-radius-sm); }
 .ww-seg__opt:last-child span { border-radius: 0 var(--ww-radius-sm) var(--ww-radius-sm) 0; }
 .ww-seg__opt input:checked + span { position: relative; z-index: 1; background: var(--ww-accent); color: var(--ww-charcoal); border-color: var(--ww-fg); }
 .ww-seg__opt input:focus-visible + span { outline: 2px solid var(--ww-focus); outline-offset: 2px; position: relative; z-index: 2; }
+/* A phone: each segmented row stays one line and shares the width (the options are the small size, centred, and share what is left), so "city default,
+   metric, imperial" still reads as one control and the chosen option is as clear as on a desktop. The padding gives way a little on the narrowest phones. */
+@media (max-width: 40rem) {
+  .ww-seg__row { flex-wrap: nowrap; }
+  .ww-seg__opt { flex: 1 1 auto; min-width: 0; }
+  .ww-seg__opt span { width: 100%; box-sizing: border-box; justify-content: center; padding: 0 var(--ww-space-1); font-size: var(--ww-fs-small); white-space: nowrap; }
+}
+@media (max-width: 22.5rem) {
+  .ww-seg__opt span { padding: 0 0.25rem; }
+}
 .ww-setactions { display: flex; flex-wrap: wrap; gap: var(--ww-space-1); padding: var(--ww-space-2) 0; }
 .ww-setsaved { font-size: var(--ww-fs-small); color: var(--ww-dim); }
 .ww-setlink { font-size: var(--ww-fs-small); }

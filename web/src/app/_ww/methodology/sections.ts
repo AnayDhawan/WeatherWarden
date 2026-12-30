@@ -55,8 +55,8 @@ export const SECTIONS: Section[] = [
       { name: "India NAQI", id: CPCB_METHOD, what: "India national AQI (CPCB)", state: "observed", note: "docs/methods/aqi-cpcb.md" },
       { name: "European AQI", id: EAQI_METHOD, what: "European AQI (EEA)", state: "observed", note: "docs/methods/aqi-eaqi.md" },
       { name: "UK DAQI", id: DAQI_METHOD, what: "UK Daily AQI", state: "observed", note: "docs/methods/aqi-daqi.md" },
-      // TODO(phase-3): not built yet. The PSI calculator and the Queensland and New South Wales bands are not shown on any page; research mode lists them.
-      { name: "PSI and Australian bands", id: "psi-bands", what: "Singapore PSI calculator, Queensland and New South Wales category bands, in research mode", state: "partial", note: "docs/methods/aqi-psi-qld.md" },
+      // TODO(phase-3): not built yet. The PSI calculator and the Queensland and New South Wales bands are not shown on any page; researcher mode lists them.
+      { name: "PSI and Australian bands", id: "psi-bands", what: "Singapore PSI calculator, Queensland and New South Wales category bands, in researcher mode", state: "partial", note: "docs/methods/aqi-psi-qld.md" },
     ],
   },
   {
@@ -96,7 +96,7 @@ export const SECTIONS: Section[] = [
 
 /**
  * The closing section, styled as a limits block.
- * TODO(phase-3): not built yet. The redistribution rule (a value is left out when its source forbids it) is part of developer mode.
+ * TODO(phase-3): not built yet. The redistribution rule (a value is left out when its source forbids it) is part of researcher mode.
  */
 export const LIMITS = {
   id: "limits",

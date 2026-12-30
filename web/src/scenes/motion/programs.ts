@@ -156,7 +156,6 @@ const PROGRAMS: Record<string, MotionProgram> = {
     A.lanes(LANES["singapore"]),
     A.fireworks({ box: [20, 28, 190, 74], period: 11, seed: 35, offset: 3, chance: 0.9 }),
     A.searchlight({ x: 52, y: 63, n: 3, len: 64, speed: 0.55, seed: 1, color: [170, 255, 220] }),
-    A.searchlight({ x: 118, y: 63, n: 2, len: 56, speed: 0.4, seed: 2, color: [255, 170, 230] }),
     A.plane({ y: [10, 24], period: 84, dur: 50, offset: 20, dir: -1, seed: 36 }),
     A.birds({ y: [30, 100], gap: [8, 16], speed: [10, 14], count: [3, 6], seed: 37 }),
     A.beacon({ x: 221, y: 21 }),

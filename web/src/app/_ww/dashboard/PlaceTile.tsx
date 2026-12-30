@@ -38,7 +38,7 @@ export default function PlaceTile({ city, data }: { city: City; data: CityData }
         .map((h) => ({ label: cityHour(h.t, live.tz), value: Math.round(h.tempC) }))
     : [];
   return (
-    <PixelPanel as="article" title={city.name} className="ww-dashtile">
+    <PixelPanel as="article" title={city.name} className="ww-dashtile" badge={data.replay ? <span className="ww-label">recorded</span> : undefined}>
       <div className="ww-dashtile__scene" aria-hidden="true">
         {hasDrawnScene(city.slug) ? <DrawnScene slug={city.slug} lat={city.geo.lat} lon={city.geo.lon} animate={false} /> : null}
       </div>

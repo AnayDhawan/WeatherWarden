@@ -144,37 +144,51 @@ export function circlers(o: { cx: number; cy: number; rx: number; ry: number; n:
       const x = o.cx + Math.cos(a) * o.rx * rr;
       const y = o.cy + Math.sin(a) * o.ry * rr + Math.sin(c.t * 0.7 + i) * 1.2;
       const slow = o.kind === "glide";
-      const flip = Math.cos(a) < 0;
+      // x = cx + cos(a) * rx, so the bird moves left while sin(a) is positive; a bird faces the way it flies
+      const flip = Math.sin(a) > 0;
       const frame = slow ? (Math.sin(c.t * 0.9 + i * 2) > 0.3 ? B : A) : Math.floor(c.t * 5 + i) % 2 === 0 ? A : B;
       blit(c.px, flip ? flipRows(frame) : frame, x, y, pal);
     }
   };
 }
 
-/** An aeroplane crossing high up every so often: white body and a fading contrail by day, red and white lights at night. */
-export function plane(o: {
+export type PlaneOpts = {
   y: readonly [number, number];
   period: number;
   dur: number;
   offset: number;
+  /** 1 flies left to right, -1 right to left. The sprite is mirrored to match, so the nose always leads. */
   dir: 1 | -1;
   seed: number;
   small?: boolean;
   trail?: boolean;
   chance?: number;
-}): Actor {
-  const def: SpriteDef = o.small ? { rows: PLANE_SMALL.rows, pal: PLANE_SMALL.pal } : PLANE;
+};
+
+/** An aeroplane on screen: top-left cell, the rows it draws (mirrored to face the way it flies) and how far along its crossing it is. */
+export type PlanePlaced = { x: number; y: number; w: number; rows: Sprite; facing: 1 | -1; def: SpriteDef; u: number };
+
+/** Where a plane is at scene time t on a canvas W cells wide, or null while it is off stage. Pure, so the tests can follow it. */
+export function placePlane(o: PlaneOpts, t: number, W: number): PlanePlaced | null {
+  const tt = t + o.offset;
+  const slot = Math.floor(tt / o.period);
+  const within = tt - slot * o.period;
+  if (within > o.dur || hash2(slot, 3, o.seed) > (o.chance ?? 1)) return null;
+  const def: SpriteDef = o.small ? PLANE_SMALL : PLANE;
   const rows = o.dir > 0 ? def.rows : flipRows(def.rows);
+  const u = within / o.dur;
+  const w = rows[0].length;
+  const x = o.dir > 0 ? -w + u * (W + 2 * w) : W + w - u * (W + 2 * w);
+  const y = lerp(o.y[0], o.y[1], u) + (hash2(slot, 4, o.seed) - 0.5) * 6;
+  return { x, y, w, rows, facing: o.dir, def, u };
+}
+
+/** An aeroplane crossing high up every so often: white body and a fading contrail by day, red and white lights at night. */
+export function plane(o: PlaneOpts): Actor {
   return (c) => {
-    const tt = c.t + o.offset;
-    const slot = Math.floor(tt / o.period);
-    const within = tt - slot * o.period;
-    if (within > o.dur || hash2(slot, 3, o.seed) > (o.chance ?? 1)) return;
-    const W = c.px.w;
-    const u = within / o.dur;
-    const w = rows[0].length;
-    const x = o.dir > 0 ? -w + u * (W + 2 * w) : W + w - u * (W + 2 * w);
-    const y = lerp(o.y[0], o.y[1], u) + (hash2(slot, 4, o.seed) - 0.5) * 6;
+    const p = placePlane(o, c.t, c.px.w);
+    if (!p) return;
+    const { x, y, w, rows, def } = p;
     if (c.nightW > 0.55) {
       // lights only: a red beacon pulsing and white wing strobes
       if (Math.floor(c.t * 1.2) % 2 === 0) blend(c.px, x + w / 2, y + 1, [255, 70, 60], 1);
@@ -386,8 +400,8 @@ export type Lane = {
 /** A lane with its path measured once. */
 export type LanePrep = { l: Lane; len: number; segs: { x0: number; y0: number; dx: number; dy: number; d0: number; d: number }[]; defs: readonly SpriteDef[]; flipped: Map<SpriteDef, Sprite>; big: Map<SpriteDef, Sprite> };
 
-/** One vehicle on screen: top-left cell, the rows it draws (scaled and mirrored) and which way it faces. */
-export type Placed = { sx: number; sy: number; rows: Sprite; facing: 1 | -1; def: SpriteDef };
+/** One vehicle on screen: top-left cell, the rows it draws (scaled and mirrored), which way it faces, and which vehicle of the lane it is. */
+export type Placed = { sx: number; sy: number; rows: Sprite; facing: 1 | -1; def: SpriteDef; v: number };
 
 export function prepLane(l: Lane): LanePrep {
   const segs: LanePrep["segs"] = [];
@@ -441,7 +455,7 @@ export function placeLane(P: LanePrep, t: number): Placed[] {
       rows = f;
     }
     if (l.bob && Math.sin(t * 1.1 + v * 2.3 + (l.seed ?? 0)) > 0.78) ay -= 1;
-    out.push({ sx: Math.round(ax - rows[0].length / 2), sy: Math.round(ay - rows.length + 1), rows, facing, def });
+    out.push({ sx: Math.round(ax - rows[0].length / 2), sy: Math.round(ay - rows.length + 1), rows, facing, def, v });
   }
   return out;
 }
@@ -605,13 +619,13 @@ export function walkers(o: { frames: readonly [SpriteDef, SpriteDef]; y: number;
   return (c) => {
     const span = o.x1 - o.x0;
     for (let i = 0; i < o.n; i++) {
-      const dir = hash2(i, 1, o.seed) < 0.5 ? 1 : -1;
       const v = o.speed * (0.7 + 0.6 * hash2(i, 2, o.seed));
       const u = wrap(hash2(i, 3, o.seed) * span + v * c.t, span * 2);
       const x = o.x0 + (u < span ? u : span * 2 - u);
+      // walks right while u climbs to span, then back left: it faces the way it walks
       const facing = u < span ? 1 : -1;
       const def = Math.floor(c.t * 1.6 + i) % 2 === 0 ? o.frames[0] : o.frames[1];
-      const rows = (facing * dir) > 0 ? def.rows : flipRows(def.rows);
+      const rows = facing > 0 ? def.rows : flipRows(def.rows);
       blit(c.px, rows, x, o.y + Math.round((o.yJitter ?? 0) * (hash2(i, 4, o.seed) - 0.5)) - rows.length, c.pal(def));
     }
   };

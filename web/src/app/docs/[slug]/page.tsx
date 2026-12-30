@@ -6,6 +6,7 @@ import { DOC_BODIES } from "../../_ww/docs/DocContent";
 import { DOCS, docBySlug } from "@/lib/ww/docs";
 import { MCP_SETUP, RECIPES, type Recipe } from "@/lib/ww/recipes";
 import CodeRecipe from "../../_ww/docs/CodeRecipe";
+import DocsFrame from "../../_ww/docs/DocsFrame";
 
 export const dynamicParams = false;
 
@@ -28,16 +29,20 @@ export default async function DocPage({ params }: { params: Promise<{ slug: stri
   const body = DOC_BODIES[slug];
   if (!doc || !body) notFound();
   return (
-    <>
-      <PageHeader
-        title={doc.title}
-        breadcrumb={<Breadcrumb items={[{ label: "home", href: "/" }, { label: "docs", href: "/docs" }, { label: doc.title }]} />}
-        lede={<p data-testid="doc-lede">{doc.summary}</p>}
-      />
+    <DocsFrame
+      current={doc.slug}
+      header={
+        <PageHeader
+          title={doc.title}
+          breadcrumb={<Breadcrumb items={[{ label: "home", href: "/" }, { label: "docs", href: "/docs" }, { label: doc.title }]} />}
+          lede={<p data-testid="doc-lede">{doc.summary}</p>}
+        />
+      }
+    >
       {body()}
       {(CODE[slug] ?? []).map((r) => (
         <CodeRecipe key={r.id} recipe={r} />
       ))}
-    </>
+    </DocsFrame>
   );
 }

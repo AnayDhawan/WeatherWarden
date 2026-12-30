@@ -48,6 +48,9 @@
 .ww-shell h2 { font-size: var(--ww-heading-size); margin: 2.5rem 0 0.75rem; }
 .ww-shell h3 { font-size: 1.125rem; margin: 1.5rem 0 0.5rem; }
 .ww-shell p { margin: 0 0 1rem; max-width: 65ch; }
+/* Written pages (sources, methodology, about, settings, design, cities, the 404) read across the whole page column. WwShell puts data-measure="full" on
+   <main> for them, and the 404 page puts it on its own wrapper. Docs, city and ward pages keep the 65 character line. */
+.ww-shell [data-measure="full"] p { max-width: none; }
 /* links: text colour with an accent underline (the accent marks links and the active state only); the focus ring is the text colour */
 .ww-shell a {
   color: var(--ww-fg);
@@ -208,6 +211,12 @@
 
 .ww-tagline { font-size: 1.25rem; margin: 0 0 1rem; }
 .ww-main { flex: 1 1 auto; padding: 1.5rem 0 4rem; }
+/* Each part of the site has a quiet tone of its own (WwShell sets data-area on <main>): teal for docs, emerald for the data pages, a blend for the rest.
+   --ww-area marks things (the tick before a section title, the dash under a page title); --ww-band is the ground of every second section, a few percent
+   off the page; --ww-hair is the hairline between sections. All are mixed from the palette tokens, so day and night each get their own. */
+.ww-main { --ww-area-hue: var(--ww-teal); --ww-area: color-mix(in srgb, var(--ww-area-hue) 85%, var(--ww-fg)); --ww-band: color-mix(in srgb, var(--ww-area-hue) 5%, var(--ww-bg)); --ww-hair: color-mix(in srgb, var(--ww-area-hue) 22%, var(--ww-border)); }
+.ww-main[data-area="data"] { --ww-area-hue: var(--ww-emerald); }
+.ww-main[data-area="site"] { --ww-area-hue: color-mix(in srgb, var(--ww-teal) 50%, var(--ww-emerald)); }
 .ww-main:focus { outline: none; }
 
 .ww-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr)); gap: 0.75rem; list-style: none; padding: 0; margin: 0; }
@@ -254,6 +263,10 @@
   .ww-nav__item { position: static; }
   .ww-header .ww-nav__panel[data-align] { left: 1rem; right: 1rem; width: auto; }
   .ww-header .ww-nav__panel a { min-height: 44px; }
+  /* Once the page scrolls, the wordmark row goes up with it and only the menu row stays (about 60 px, not 104). WwShell sets --ww-hdr-shift
+     (how far the header has moved up, at most the wordmark row) on scroll. Tabbing to the wordmark brings the whole header back. */
+  .ww-header:not(.ww-header--over) { transform: translateY(calc(-1 * var(--ww-hdr-shift, 0px))); }
+  .ww-header:has(.ww-home-link:focus-visible) { transform: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .ww-shell * { transition: none !important; animation: none !important; }
@@ -356,6 +369,10 @@ html[data-ww-scroll="custom"]::-webkit-scrollbar { display: none; }
 .ww-scrollthumb::before { content: ""; position: absolute; inset: 2px 4px; border-radius: 999px; background: var(--ww-border-strong); }
 .ww-scrolltrack:hover .ww-scrollthumb::before, .ww-scrollthumb[data-drag]::before { inset: 2px; background: var(--ww-dim); }
 html:not([data-ww-scroll="custom"]) .ww-scrolltrack { display: none; }
+/* While the page's hero art (data-ww-hero) is on screen the bar is out of sight and cannot be grabbed; ScrollThumb sets data-hero until the hero has
+   scrolled up under the header. It fades in and out (the reduced motion rule below the shell turns the fade off). */
+.ww-scrolltrack { transition: opacity 150ms linear; }
+.ww-scrolltrack[data-hero] { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 150ms linear, visibility 0s linear 150ms; }
 @media (forced-colors: active) {
   html[data-ww-scroll="custom"] { scrollbar-width: auto; --ww-sbw: 10px; }
   html[data-ww-scroll="custom"]::-webkit-scrollbar { display: block; }
@@ -365,26 +382,67 @@ html:not([data-ww-scroll="custom"]) .ww-scrolltrack { display: none; }
 /* Docs home: a card per page. */
 .ww-grid--docs { grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); }
 .ww-grid--docs .ww-card { min-height: 4.5rem; display: flex; flex-direction: column; justify-content: center; }
-/* Sources: a card per source, two columns on a desktop. The id is the anchor the footer and the data pages link to. */
+/* Sources: one full width card per source, so a long licence line is not squeezed. The card opens with two chips (in use, commercial use), then the credit,
+   the licence and the terms. From 52 rem the credit sits left and the licence lines right. The id is the anchor the footer and the data pages link to. */
 .ww-sources { display: grid; grid-template-columns: 1fr; gap: var(--ww-space-2); list-style: none; margin: 0; padding: 0; }
 .ww-sources__item { margin: 0; padding: var(--ww-space-2); background: var(--ww-surface); border: 1px solid var(--ww-border); border-radius: var(--ww-radius); scroll-margin-top: 5rem; }
 .ww-sources__item:target { border-color: var(--ww-accent); }
-.ww-shell .ww-sources__item h2 { margin: 0 0 var(--ww-space-1); font-size: 1.125rem; }
+.ww-sources__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--ww-space-1) var(--ww-space-2); margin-bottom: var(--ww-space-1); }
+.ww-shell .ww-sources__item h2 { margin: 0; font-size: 1.125rem; }
+.ww-sources__chips { display: flex; flex-wrap: wrap; gap: var(--ww-space-1); list-style: none; margin: 0; padding: 0; }
+.ww-sources__chips li { margin: 0; }
 .ww-sources__item p { margin: 0 0 var(--ww-space-1); font-size: var(--ww-fs-small); }
 .ww-sources__item p:last-child { margin-bottom: 0; }
 @media (min-width: 52rem) {
-  .ww-sources { grid-template-columns: repeat(2, 1fr); }
+  .ww-sources__item { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: var(--ww-space-4); align-items: start; }
+  .ww-sources__head { grid-column: 1 / -1; }
+  .ww-sources__credit { grid-column: 1; grid-row: 2 / span 3; }
+  .ww-sources__item p:not(.ww-sources__credit) { grid-column: 2; }
 }
 
 /* Shared by the data cards, pickers and settings: a small dim note line, and a select that matches the inputs. */
 .ww-cardnote { font-size: var(--ww-fs-small); color: var(--ww-dim); margin: var(--ww-space-1) 0 0; }
-.ww-select {
+/* A select keeps its native menu but not the native chevron: appearance is off and a 7 by 4 pixel chevron is drawn in the dim text colour of each theme
+   (a data URI cannot read a CSS variable, so there are two). Still 44 px high; the focus ring is the shell's own. */
+.ww-select,
+select.ww-field__input {
+  --ww-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 4' shape-rendering='crispEdges'%3E%3Cpath fill='%239CA3AF' d='M0 0h1v1H0zM6 0h1v1H6zM1 1h1v1H1zM5 1h1v1H5zM2 2h1v1H2zM4 2h1v1H4zM3 3h1v1H3z'/%3E%3C/svg%3E");
   min-height: 44px;
   max-width: 100%;
-  padding: 0 var(--ww-space-1);
+  box-sizing: border-box;
+  padding: 0 2.5rem 0 var(--ww-space-1);
   border: 1px solid var(--ww-border-strong);
   border-radius: var(--ww-radius-sm);
-  background: var(--ww-surface);
+  background-color: var(--ww-surface);
+  background-image: var(--ww-chevron);
+  background-repeat: no-repeat;
+  background-position: right 0.875rem center;
+  background-size: 14px 8px;
+  image-rendering: pixelated;
   color: var(--ww-fg);
   font: inherit;
+  -webkit-appearance: none;
+  appearance: none;
+  text-overflow: ellipsis;
+}
+.ww-shell[data-theme="day"] .ww-select,
+.ww-shell[data-theme="day"] select.ww-field__input {
+  --ww-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 4' shape-rendering='crispEdges'%3E%3Cpath fill='%234B5563' d='M0 0h1v1H0zM6 0h1v1H6zM1 1h1v1H1zM5 1h1v1H5zM2 2h1v1H2zM4 2h1v1H4zM3 3h1v1H3z'/%3E%3C/svg%3E");
+}
+.ww-select:hover,
+select.ww-field__input:hover { border-color: var(--ww-fg); }
+
+/* the 404 page: the two buttons, then the cities that have data */
+.ww-notfound__links { display: flex; flex-wrap: wrap; gap: var(--ww-space-1); list-style: none; margin: 0 0 var(--ww-space-2); padding: 0; }
+.ww-notfound__links li { margin: 0; }
+.ww-notfound .ww-grid { margin-top: var(--ww-space-1); }
+
+/* Touch screens: a link that stands alone on a line, sits in a badge or in a card note gets a 44 px tall hit area (padding on an inline link adds hit
+   area and no height to the line, so nothing moves). Links inside running sentences keep their line height, which is above the 24 px minimum. */
+@media (max-width: 48rem) {
+  .ww-shell .ww-state a,
+  .ww-shell .ww-cardnote a,
+  .ww-shell .ww-setlink a,
+  .ww-shell .ww-sources__credit a,
+  .ww-shell .ww-sources__terms a { padding-block: 0.875rem; }
 }

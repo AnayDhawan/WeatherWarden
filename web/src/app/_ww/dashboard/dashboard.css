@@ -1,13 +1,14 @@
 /* /dashboard: the empty state and the tile grid (3 columns at 1280, 2 at 768, 1 at 390). */
-.ww-dashempty { margin: var(--ww-space-2) 0 var(--ww-space-4); }
-.ww-dashempty__actions { display: flex; flex-wrap: wrap; gap: var(--ww-space-1); margin: var(--ww-space-2) 0 var(--ww-space-1); }
-.ww-dashgrid { display: grid; grid-template-columns: 1fr; gap: var(--ww-space-2); margin-top: var(--ww-space-2); }
-@media (min-width: 48rem) {
-  .ww-dashgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
+/* the empty-state panel and the example tile share one row from 64rem, and stack on a phone */
+.ww-dashrow { display: grid; grid-template-columns: 1fr; gap: var(--ww-space-4); align-items: start; margin: var(--ww-space-2) 0 var(--ww-space-4); }
 @media (min-width: 64rem) {
-  .ww-dashgrid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .ww-dashrow { grid-template-columns: minmax(0, 1fr) minmax(18rem, 22rem); }
 }
+.ww-dashempty { margin: 0; }
+.ww-dashexample h2 { margin-top: 0; }
+.ww-dashempty__actions { display: flex; flex-wrap: wrap; gap: var(--ww-space-1); margin: var(--ww-space-2) 0 var(--ww-space-1); }
+/* equal tiles at any count: as many 18 rem columns as fit, each stretched to share the row */
+.ww-dashgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)); gap: var(--ww-space-2); margin-top: var(--ww-space-2); }
 .ww-dashtile { min-width: 0; }
 .ww-dashtile .ww-panel__body { display: flex; flex-direction: column; gap: var(--ww-space-1); }
 /* the whole scene, 16:9, at the tile's width */

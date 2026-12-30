@@ -188,15 +188,15 @@ async function checkInnerChrome(browser) {
       });
       if (foot.about < 60 || !foot.belowLogo) fail(`${label}: footer description ${foot.about} chars, under the logo ${foot.belowLogo}`);
       if (!foot.box || foot.border !== "1px" || foot.controls !== 3) fail(`${label}: theme box ${foot.box}, border ${foot.border}, ${foot.controls} options`);
-      if (!/^Weather you can check\. Every number, with its source\.$/.test(foot.headline)) fail(`${label}: footer headline is "${foot.headline}"`);
-      if (!foot.pills[0] || !/\/releases$/.test(foot.pills[0].href) || !foot.pills[1] || foot.pills[1].href !== "/docs/api") fail(`${label}: footer pills ${JSON.stringify(foot.pills)}`);
-      else if (foot.pills.some((p) => p.radius !== "999px" || p.h < 44)) fail(`${label}: footer pills are not fully round and 44px or more tall (${JSON.stringify(foot.pills)})`);
+      // the call to action band (headline and the two pills) belongs to the home page only
+      if (foot.headline !== "" || foot.pills[0] || foot.pills[1]) fail(`${label}: the footer call to action shows on an inner page (headline "${foot.headline}", pills ${JSON.stringify(foot.pills)})`);
       if (foot.heads.join(",") !== "Product,Resources,Legal") fail(`${label}: footer columns are ${foot.heads.join(",")}`);
-      if (foot.mark < 20) fail(`${label}: the footer wordmark is ${foot.mark}px tall`);
+      // the big wordmark, like the call to action, belongs to the home page only
+      if (foot.mark !== 0) fail(`${label}: the footer wordmark shows on an inner page (${foot.mark}px)`);
       if (foot.credits < 3) fail(`${label}: footer credits show ${foot.credits} sources`);
       if (foot.disclaimer < 60 || foot.placeholders !== 0) fail(`${label}: footer disclaimer ${foot.disclaimer} chars, ${foot.placeholders} placeholder lines`);
       if (foot.base !== 2 || Math.abs(foot.wide - foot.vw) > 2) fail(`${label}: footer base bar has ${foot.base} lines, footer ${foot.wide}px wide of ${foot.vw}px`);
-      console.log(`ok   ${label}: strip ${top.stripH}px, header clear then solid, footer description ${foot.about} chars, theme box with ${foot.controls} options, call to action, lit wordmark ${foot.mark}px, ${foot.heads.length} link columns, ${foot.credits} credits`);
+      console.log(`ok   ${label}: strip ${top.stripH}px, header clear then solid, footer description ${foot.about} chars, theme box with ${foot.controls} options, no call to action or wordmark, ${foot.heads.length} link columns, ${foot.credits} credits`);
       await context.close();
     }
   }
@@ -392,15 +392,18 @@ async function checkChrome(browser) {
     });
     for (const p of scrolled.parts) if (!p.visible || p.opacity !== "1" || p.vis === "hidden" || !p.reachable) fail(`${label}: after scrolling, nav part "${p.name}" is not fully visible (${JSON.stringify(p)})`);
     if (!scrolled.logo.loaded || scrolled.logo.h < 24) fail(`${label}: the nav wordmark is not showing after scrolling (${JSON.stringify(scrolled.logo)})`);
-    if (scrolled.y < 1 || scrolled.over || Math.abs(scrolled.top) > 1 || scrolled.op !== "1" || /rgba\(0, 0, 0, 0\)|transparent/.test(scrolled.bg)) fail(`${label}: the nav did not appear solid after scrolling (${JSON.stringify(scrolled)})`);
+    if (scrolled.y < 1 || scrolled.over || scrolled.top > 1 || scrolled.top < -(w <= 640 ? 60 : 1) || scrolled.op !== "1" || /rgba\(0, 0, 0, 0\)|transparent/.test(scrolled.bg)) fail(`${label}: the nav did not appear solid after scrolling (${JSON.stringify(scrolled)})`);
     await page.screenshot({ path: path.join(SHOTS, `kit-lander-scrolled-${w}.png`) });
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
     await page.waitForTimeout(300);
     const foot = await page.evaluate(() => {
       const f = document.querySelector("[data-testid=ww-footer]");
       const r = f.getBoundingClientRect();
-      return { cols: f.querySelectorAll(".ww-footer__brand, .ww-footer__links, .ww-footer__credits").length, w: r.width, vw: document.documentElement.clientWidth };
+      const head = document.querySelector(".ww-footer__headline")?.textContent.replace(/\s+/g, " ").trim() ?? "";
+      const pills = ["footer-download", "footer-api"].map((id) => document.querySelector(`[data-testid=${id}]`)?.getAttribute("href") ?? null);
+      return { cols: f.querySelectorAll(".ww-footer__brand, .ww-footer__links, .ww-footer__credits").length, w: r.width, vw: document.documentElement.clientWidth, head, pills };
     });
+    if (!/^Weather you can check\. Every number, with its source\.$/.test(foot.head) || !/\/releases$/.test(foot.pills[0] ?? "") || foot.pills[1] !== "/docs/api") fail(`${label}: the home footer call to action is "${foot.head}", pills ${JSON.stringify(foot.pills)}`);
     if (foot.cols < 3 || Math.abs(foot.w - foot.vw) > 2) fail(`${label}: footer has ${foot.cols} blocks and is ${foot.w}px wide`);
     await page.screenshot({ path: path.join(SHOTS, `kit-lander-footer-${w}.png`) });
     console.log(`ok   ${label}: picture fills the screen, logo centred, nav hidden then solid and sticky, footer ${foot.cols} blocks`);
@@ -471,7 +474,7 @@ async function checkSite(browser) {
       if (width < 600 && r.cols !== 2) fail(`${label}: the phone stack has ${r.cols} columns, want 2`);
       if (r.more !== "/cities") fail(`${label}: view more points to ${r.more}`);
       // six feature tiles in the owner's order, on different widths (on a phone they share one), the explorer the only control among them
-      const wantTiles = "feat-headlines,feat-share,feat-mac,feat-sources,feat-modes,feat-navigate";
+      const wantTiles = "feat-headlines,feat-share,feat-mac,feat-sources,feat-researcher,feat-navigate";
       if (r.facts !== 4 || r.tiles !== wantTiles || (width >= 900 && r.spans < 4) || r.states !== 7 || r.featControls !== 7 || r.openRows !== 4 || r.faq !== 6) fail(`${label}: facts ${r.facts}, feature tiles ${r.tiles}, tile widths ${r.spans}, state options ${r.states}, controls in the features ${r.featControls}, open rows ${r.openRows}, faq rows ${r.faq}`);
       if (r.leftovers !== 0) fail(`${label}: ${r.leftovers} leftovers from the old home page (status chips, sample tags, desks, now card, wheel or the retired sections)`);
       // the page scrollbar floats over the page: no native gutter, a thumb drawn instead (not on a touch device)

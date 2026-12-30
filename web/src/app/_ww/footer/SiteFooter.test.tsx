@@ -1,11 +1,18 @@
 import { render, screen, within } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { FOOTER_GROUPS } from "@/lib/routes";
-import { ABOUT, AUTHOR, DOWNLOAD_URL, FOOTER_DISCLAIMER, REPO_URL, SOCIALS, TAGLINE } from "@/lib/ww/site";
+import { ABOUT, AUTHOR, DOWNLOAD_URL, FOOTER_DISCLAIMER, REPO_URL, TAGLINE } from "@/lib/ww/site";
 import FooterCredits from "../FooterCredits";
 import SiteFooter from "./SiteFooter";
 
-const renderFooter = () => render(<SiteFooter credits={<FooterCredits />} />);
+// the call to action is for the home page only, so the page the footer is on decides whether it shows
+const nav = vi.hoisted(() => ({ path: "/" }));
+vi.mock("next/navigation", () => ({ usePathname: () => nav.path }));
+
+const renderFooter = (path = "/") => {
+  nav.path = path;
+  return render(<SiteFooter credits={<FooterCredits />} />);
+};
 
 describe("SiteFooter", () => {
   it("is always the night palette and keeps its test ids", () => {
@@ -18,8 +25,8 @@ describe("SiteFooter", () => {
     expect(screen.getByTestId("footer-themebox")).toBeInTheDocument();
   });
 
-  it("opens with the two-tone headline and two pills: download for Mac (white, to the releases page) and the API docs", () => {
-    renderFooter();
+  it("on the home page opens with the two-tone headline and two pills: download for Mac (white, to the releases page) and the API docs", () => {
+    renderFooter("/");
     const cta = screen.getByTestId("footer-cta");
     const headline = within(cta).getByRole("heading", { level: 2 });
     expect(headline).toHaveTextContent("Weather you can check. Every number, with its source.");
@@ -34,24 +41,35 @@ describe("SiteFooter", () => {
     expect(screen.getByTestId("footer-api")).toHaveAttribute("href", "/docs/api");
   });
 
+  it.each(["/about", "/sources", "/settings", "/cities", "/singapore", "/docs/api", "/does-not-exist"])("has no call to action and no big wordmark on %s, and the rest of the footer stays", (path) => {
+    renderFooter(path);
+    expect(screen.queryByTestId("footer-cta")).toBeNull();
+    expect(screen.queryByTestId("footer-download")).toBeNull();
+    expect(screen.queryByTestId("footer-api")).toBeNull();
+    expect(document.querySelector(".ww-footer__headline")).toBeNull();
+    expect(screen.queryByTestId("footer-mark")).toBeNull();
+    // the brand block, the three link columns, the credits and the base bar are on every page
+    expect(screen.getByTestId("footer-about")).toBeInTheDocument();
+    expect(screen.getAllByRole("navigation").length).toBe(FOOTER_GROUPS.length);
+    expect(screen.getByTestId("footer-credits")).toBeInTheDocument();
+    expect(document.querySelector(".ww-footer__base")).not.toBeNull();
+  });
+
   it("has the pointer-lit wordmark between the call to action and the links", () => {
-    renderFooter();
+    renderFooter("/");
     const mark = screen.getByTestId("footer-mark");
     const cta = screen.getByTestId("footer-cta");
     expect(cta.compareDocumentPosition(mark) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
-  it("puts the brand block first: the logo, the description under it, a round GitHub icon and the theme box with its three choices", () => {
+  it("puts the brand block first: the logo, the description under it and the theme box with its three choices", () => {
     renderFooter();
     const logo = screen.getByAltText("WeatherWarden");
     expect(logo.getAttribute("src")).toBe("/brand/logo/wordmark-on-dark.svg");
     const about = screen.getByTestId("footer-about");
     expect(logo.compareDocumentPosition(about) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    // only real accounts: the public repository
-    expect(SOCIALS.map((s) => s.label)).toEqual(["GitHub"]);
-    const github = screen.getByRole("link", { name: "GitHub" });
-    expect(github).toHaveAttribute("href", REPO_URL);
-    expect(github.closest("ul")).toHaveClass("ww-footer__social");
+    // no social icons: the footer carries links only
+    expect(document.querySelector(".ww-footer__social")).toBeNull();
     expect(within(screen.getByTestId("footer-themebox")).getAllByRole("radio")).toHaveLength(3);
   });
 

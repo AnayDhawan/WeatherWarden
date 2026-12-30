@@ -4,10 +4,11 @@
 import { browserSettings, useSettings } from "@/lib/settings/browser";
 import type { Units } from "@/lib/settings/schema";
 
-export default function UnitsControl({ cityUnits }: { cityUnits: "metric" | "us" }) {
+/** `cityUnits` names what auto means for one city; left out (a list of cities), auto means each city's own units. */
+export default function UnitsControl({ cityUnits }: { cityUnits?: "metric" | "us" }) {
   const units = useSettings().units;
   const options: { value: Units; text: string; label: string }[] = [
-    { value: "city", text: "auto", label: `city default (${cityUnits === "us" ? "°F" : "°C"})` },
+    { value: "city", text: "auto", label: cityUnits ? `city default (${cityUnits === "us" ? "°F" : "°C"})` : "each city's own units" },
     { value: "metric", text: "°C", label: "metric (°C, km/h)" },
     { value: "imperial", text: "°F", label: "imperial (°F, mph)" },
   ];

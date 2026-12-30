@@ -31,22 +31,26 @@ export default async function CityPage({ params }: { params: Promise<{ city: str
   const wards = loadWards(city.slug);
   const data = await loadCityData(city.slug);
 
-  // The city's drawn scene is shown whole, edge to edge, with nothing over it. Under it: the scene caption, then the title block (breadcrumb, name,
-  // one line with country, local time and the compact units toggle). Then one calm column: four key numbers, forecast, sources and status, wards.
+  // The page header is two columns on a desktop: the title block on the left (breadcrumb, name, country and local time now, the units toggle) and the whole drawn scene on the right, 60 percent of the section, uncropped, level with the title. On a phone they stack, title first.
+  // Under it: one calm column of four key numbers, forecast, sources and status, wards. data-ww-hero marks the art for the page scrollbar.
   return (
     <>
-      <SceneHero slug={city.slug} whole />
-      <header className="ww-cityhead" data-testid="city-head">
-        <Breadcrumb items={[{ label: "home", href: "/" }, { label: "cities", href: "/cities" }, { label: city.name }]} />
-        <h1>{city.name}</h1>
-        <div className="ww-cityhead__row">
+      <div className="ww-cityhero" data-ww-hero data-testid="city-hero">
+        <header className="ww-cityhead" data-testid="city-head">
+          <Breadcrumb items={[{ label: "home", href: "/" }, { label: "cities", href: "/cities" }, { label: city.name }]} />
+          <h1>{city.name}</h1>
           <p className="ww-cityhead__meta">
             {city.country}, <LocalClock tz={city.timezone} />
           </p>
-          <UnitsControl cityUnits={city.default_units} />
+          <div className="ww-cityhead__row">
+            <UnitsControl cityUnits={city.default_units} />
+          </div>
+        </header>
+        <div className="ww-cityhero__scene">
+          <SceneHero slug={city.slug} whole />
         </div>
-      </header>
-      <CityDataBlock city={city} data={data} />
+      </div>
+      <CityDataBlock city={city} data={data} dateLine={false} />
 
       <h2>Wards</h2>
       {wards.length > 0 ? (

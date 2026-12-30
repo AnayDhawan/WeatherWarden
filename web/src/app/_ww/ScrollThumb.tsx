@@ -5,6 +5,9 @@
 // It behaves like the native one: the track runs from the bottom edge of the header (never over the nav) to the bottom of the window,
 // the bar's length is the share of the page in view, you can drag the bar, and a click on the track pages up or down by one screen.
 // Wheel, keys, touch and find-in-page still scroll the page as before. Phones keep their own overlay scrollbar.
+// The bar stays out of sight while the page's hero art is on screen: any element with data-ww-hero is the hero, and the bar fades in once the
+// hero's bottom edge has gone up under the header (and out again if the visitor scrolls back up to it). A page with no hero shows the bar as soon as it scrolls.
+import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 
 const MIN_HEIGHT = 48;
@@ -12,6 +15,13 @@ const MIN_HEIGHT = 48;
 export default function ScrollThumb() {
   const trackRef = useRef<HTMLDivElement>(null);
   const thumbRef = useRef<HTMLDivElement>(null);
+  const pathname = usePathname();
+  // a page change swaps the hero (or removes it) without any scroll or resize the bar would notice, so the effect below hands it a nudge
+  const refresh = useRef<() => void>(() => {});
+
+  useEffect(() => {
+    refresh.current();
+  }, [pathname]);
 
   useEffect(() => {
     const track = trackRef.current;
@@ -36,8 +46,16 @@ export default function ScrollThumb() {
         return;
       }
       track.hidden = false;
-      // the home page's header is hidden at the top (ww-header--over): then nothing is in the way
-      inset = header && !header.classList.contains("ww-header--over") ? header.offsetHeight : 0;
+      // the home page's header is hidden at the top (ww-header--over): then nothing is in the way. On a phone the header's first row scrolls away
+      // (WwShell shifts it up), so what is in the way is where its bottom edge really is; without layout (a test) the header's height is used.
+      if (header && !header.classList.contains("ww-header--over")) {
+        const box = header.getBoundingClientRect();
+        inset = box.height > 0 ? Math.max(0, Math.round(box.bottom)) : header.offsetHeight;
+      } else inset = 0;
+      // the hero is on screen until its bottom edge is above the header's bottom edge; then the bar shows
+      const hero = document.querySelector("[data-ww-hero]");
+      if (hero && hero.getBoundingClientRect().bottom > inset) track.dataset.hero = "1";
+      else delete track.dataset.hero;
       const room = Math.max(0, view - inset);
       length = Math.min(room, Math.max(MIN_HEIGHT, (room * view) / total));
       offset = Math.max(0, Math.min(room - length, (window.scrollY / (total - view)) * (room - length)));
@@ -48,6 +66,7 @@ export default function ScrollThumb() {
     const queue = () => {
       if (!frame) frame = requestAnimationFrame(place);
     };
+    refresh.current = queue;
 
     const down = (e: PointerEvent) => {
       // the primary button, a finger or a pen; a right click is left to the browser
@@ -94,6 +113,7 @@ export default function ScrollThumb() {
     if (header) classes?.observe(header, { attributes: true, attributeFilter: ["class"] });
 
     return () => {
+      refresh.current = () => {};
       if (frame) cancelAnimationFrame(frame);
       window.removeEventListener("scroll", queue);
       window.removeEventListener("resize", queue);

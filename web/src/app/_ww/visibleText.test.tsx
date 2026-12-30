@@ -1,6 +1,6 @@
 /** No visitor ever reads a TODO or a raw code: every city page, a ward page with and without an archetype, /methodology and /dashboard. */
 import { cleanup, render } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import CityPage from "@/app/[city]/page";
 import WardPage from "@/app/[city]/[ward]/page";
 import MethodologyPage from "@/app/methodology/page";
@@ -11,6 +11,9 @@ import SiteFooter from "./footer/SiteFooter";
 import { loadCities } from "@/lib/ww/config";
 import { LABELLED_CODES, plainCode } from "@/lib/ww/labels";
 import { leaks, textOutsideCode } from "@/lib/ww/visibleText";
+
+// the footer shows its call to action on the home page only: pretend to be there, so its words are checked too
+vi.mock("next/navigation", async (orig) => ({ ...(await orig<typeof import("next/navigation")>()), usePathname: () => "/" }));
 
 const check = (label: string, el: Element) => {
   expect(leaks(textOutsideCode(el)), label).toEqual([]);

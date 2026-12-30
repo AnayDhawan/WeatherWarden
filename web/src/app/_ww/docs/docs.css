@@ -1,0 +1,63 @@
+/* Docs pages. Only the previous and next links so far; tokens only, one card style (1px border, 8px radius, no shadow). */
+.ww-docspager {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--ww-space-2);
+  margin: var(--ww-space-6) 0 0;
+  padding-top: var(--ww-space-3);
+  border-top: 1px solid var(--ww-border);
+}
+.ww-shell .ww-docspager__link {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  box-sizing: border-box;
+  min-height: 3.5rem;
+  padding: 0.75rem 1rem;
+  background: var(--ww-surface);
+  border: 1px solid var(--ww-border);
+  border-radius: var(--ww-radius);
+  text-decoration: none;
+}
+.ww-shell .ww-docspager__link:hover { border-color: var(--ww-accent); }
+.ww-docspager__link--next { grid-column: 2; text-align: right; }
+.ww-docspager__dir { font-size: var(--ww-fs-small); color: var(--ww-dim); }
+.ww-docspager__title { font-weight: 600; }
+@media (max-width: 30rem) {
+  .ww-docspager { grid-template-columns: 1fr; }
+  .ww-docspager__link--next { grid-column: 1; }
+}
+
+/* Code boxes with a copy button (CodeBlock.tsx): the card style, the surface colour, the button in the top right corner. */
+.ww-code { position: relative; margin: 0 0 var(--ww-space-3); max-width: 100%; }
+.ww-shell .ww-code pre {
+  margin: 0;
+  padding: var(--ww-space-2) 5rem var(--ww-space-2) var(--ww-space-2);
+  background: var(--ww-surface);
+  border: 1px solid var(--ww-border);
+  border-radius: var(--ww-radius);
+  font-family: var(--ww-font-body), monospace;
+  font-size: var(--ww-fs-small);
+  line-height: 1.6;
+  white-space: pre;
+}
+.ww-shell .ww-code pre:focus-visible { outline: 2px solid var(--ww-accent); outline-offset: 2px; }
+.ww-shell .ww-code code { overflow-wrap: normal; }
+.ww-shell .ww-code__copy {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  min-height: 2rem;
+  padding: 0 0.75rem;
+  background: var(--ww-bg);
+  border: 1px solid var(--ww-border-strong);
+  border-radius: var(--ww-radius-sm);
+  color: var(--ww-fg);
+  font-family: var(--ww-font-body), monospace;
+  font-size: var(--ww-fs-small);
+  cursor: pointer;
+}
+.ww-shell .ww-code__copy:hover { border-color: var(--ww-fg); }
+.ww-shell .ww-code__copy[data-copied="1"] { background: var(--ww-accent); color: var(--ww-charcoal); border-color: var(--ww-fg); }
+.ww-shell .ww-code__copy:focus-visible { outline: 2px solid var(--ww-accent); outline-offset: 2px; }
+@media (pointer: coarse) { .ww-shell .ww-code__copy { min-height: 2.75rem; min-width: 2.75rem; } }

@@ -50,7 +50,7 @@ rest:
     title: "Embed widget",
     language: "html",
     code: `<!-- add ?theme=day for the light version -->
-<iframe src="${SITE_URL}/embed/mumbai" title="Mumbai weather" width="320" height="300" style="border:0"></iframe>`,
+<iframe src="${SITE_URL}/embed/mumbai" title="Mumbai weather" width="320" height="420" style="border:0"></iframe>`,
   },
   {
     id: "terminal",

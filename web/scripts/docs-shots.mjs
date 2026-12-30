@@ -12,7 +12,7 @@ const SHOTS = [
   { id: "dashboard", route: "/dashboard", width: 1280, height: 800, scene: true },
   { id: "settings", route: "/settings", width: 1280, height: 800 },
   // The widget is a plain page of its own, at the size the recipe embeds it. It builds from live sources.
-  { id: "embed", route: "/embed/mumbai?theme=day", width: 320, height: 300 },
+  { id: "embed", route: "/embed/mumbai?theme=day", width: 320, height: 340 },
 ];
 
 const day = (iso) => iso.slice(0, 10);

@@ -3,12 +3,15 @@ import { Fragment, type ReactNode } from "react";
 import { REPO_URL, SITE_URL } from "@/lib/ww/site";
 import CopySlot from "../kit/CopySlot";
 import Section from "../kit/Section";
+import DocShot from "./DocShot";
 import { HONEST_STATE_MEANING } from "./stateMeaning";
 
 /** The written body of each docs page except /docs/api, which has its own route. Keyed by slug from lib/ww/docs.ts. */
 export const DOC_BODIES: Record<string, () => ReactNode> = {
   "getting-started": () => (
     <>
+      <DocShot id="home" alt="The WeatherWarden home page: a pixel art skyline behind the name and the tagline" />
+
       <Section title="Read a city page">
         <p>
           Open a city from the <Link href="/cities">cities list</Link>. The scene at the top shows the city at its own time of day. Under it are four numbers:
@@ -18,6 +21,10 @@ export const DOC_BODIES: Record<string, () => ReactNode> = {
           The forecast follows, for the next 24 hours and the next days. Open &quot;sources and status&quot; at the bottom to see every source that was tried, how old its
           data is and its licence.
         </p>
+        <DocShot id="city" alt="The Mumbai city page: the drawn scene at the top with the city name under it" />
+        <DocShot id="ward" alt="The page of ward A in Mumbai" />
+        <DocShot id="dashboard" alt="The dashboard before any place is saved, with the buttons to add a city or a ward" />
+        <DocShot id="settings" alt="The settings page: units, air quality scale and other choices kept in this browser" />
       </Section>
 
       <Section title="Make one API call">
@@ -180,6 +187,7 @@ export const DOC_BODIES: Record<string, () => ReactNode> = {
           Each example reads the public API, so none of them needs a key. Keep the credit next to the numbers you show: every answer carries an <code>attribution</code> list,
           and every source is on the <Link href="/sources">sources page</Link>.
         </p>
+        <DocShot id="embed" alt="The embed widget for Mumbai: temperature, wind, air quality and heat with their credit lines" />
       </Section>
     </>
   ),

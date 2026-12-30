@@ -36,16 +36,21 @@
   .ww-reveal[data-reveal] { opacity: 1; transform: none; transition: none; }
 }
 
-/* ---- 1. four figures, no head, right under the hero: a hairline, a big number, a small label ---- */
-.ww-home-section.ww-hfigs { padding-block: clamp(2.5rem, 6vw, 4.5rem) 0; }
-.ww-hfigs__list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ww-space-4) var(--ww-space-3); list-style: none; margin: 0; padding: 0; }
-@media (min-width: 40rem) {
-  .ww-hfigs__list { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--ww-space-2); }
+/* ---- 1. four figures, no head, right under the hero: label, a big number, one line of what it counts; hairlines between the columns ---- */
+.ww-home-section.ww-hfigs { padding-block: clamp(3rem, 7vw, 5.5rem); }
+.ww-hfigs__list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); list-style: none; margin: 0; padding: 0; border-block: 1px solid var(--ww-hline); }
+.ww-hfigs__item { display: flex; flex-direction: column; gap: var(--ww-space-1); margin: 0; padding: var(--ww-space-4) var(--ww-space-3); border-left: 1px solid var(--ww-hline); }
+.ww-hfigs__item:nth-child(odd) { border-left: 0; padding-left: 0; }
+.ww-hfigs__item:nth-child(n + 3) { border-top: 1px solid var(--ww-hline); }
+@media (min-width: 56rem) {
+  .ww-hfigs__list { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .ww-hfigs__item:nth-child(odd) { border-left: 1px solid var(--ww-hline); padding-left: var(--ww-space-3); }
+  .ww-hfigs__item:first-child { border-left: 0; padding-left: 0; }
+  .ww-hfigs__item:nth-child(n + 3) { border-top: 0; }
 }
-.ww-hfigs__item { display: flex; flex-direction: column; gap: 0.25rem; margin: 0; padding-top: var(--ww-space-2); border-top: 1px solid var(--ww-hline); }
-.ww-hfigs__num { font-size: 3rem; font-weight: 600; line-height: 1.1; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
-.ww-hfigs__label { color: var(--ww-dim); }
-.ww-shell .ww-hfigs__date { margin: var(--ww-space-3) 0 0; font-size: var(--ww-fs-small); color: var(--ww-dim); }
+.ww-hfigs__label { font-size: var(--ww-fs-small); color: var(--ww-dim); letter-spacing: 0.04em; }
+.ww-hfigs__num { font-size: clamp(3.25rem, 2rem + 5.5vw, 6rem); font-weight: 600; line-height: 1; letter-spacing: -0.05em; font-variant-numeric: tabular-nums; }
+.ww-hfigs__note { max-width: 16rem; font-size: var(--ww-fs-small); color: var(--ww-dim); text-wrap: balance; }
 
 /* ---- 2. cities: head on the left, the stack on the right; one column on a phone ---- */
 .ww-citysec { display: grid; gap: var(--ww-space-4); align-items: center; scroll-margin-top: 5rem; }

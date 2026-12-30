@@ -9,6 +9,8 @@ const SOURCE = "defra-uk-air";
 export const DEFRA_BASE = "https://uk-air.defra.gov.uk/sos-ukair/api/v1";
 export const DEFRA_CITIES: readonly string[] = ["london"];
 const PER_POLLUTANT = 6;
+/** UK-AIR is slow and sometimes answers 504 after 30 s. The hourly job has 60 s for 16 cities, so each call gets 12 s and a miss is just a dropped source. */
+const DEFRA_TIMEOUT_MS = 12_000;
 
 /** EEA pollutant vocabulary ids used as `phenomenon` by UK-AIR (ids seen on the live API 2026-11-26). */
 const PHENOMENA: Array<{ id: string; variable: Variable }> = [
@@ -45,7 +47,7 @@ export const defraUkAir: SourceAdapter = {
     const urls: string[] = [];
     const notes: string[] = [];
     const chosen = new Map<string, { variable: Variable; label: string; lat: number; lon: number }>();
-    const lists = await Promise.all(PHENOMENA.map(async (p) => ({ p, r: await httpGet(ctx, timeseriesUrl(p.id), headers, 30_000) })));
+    const lists = await Promise.all(PHENOMENA.map(async (p) => ({ p, r: await httpGet(ctx, timeseriesUrl(p.id), headers, DEFRA_TIMEOUT_MS) })));
     for (const { p, r } of lists) {
       urls.push(r.url);
       if (!r.ok) {
@@ -68,7 +70,7 @@ export const defraUkAir: SourceAdapter = {
         method: "POST",
         headers: { ...headers, "Content-Type": "application/json" },
         body: JSON.stringify({ timeseries: [...chosen.keys()], timespan: `PT24H/${end}` }),
-        signal: AbortSignal.timeout(30_000),
+        signal: AbortSignal.timeout(DEFRA_TIMEOUT_MS),
         cache: "no-store",
       });
     } catch (e) {

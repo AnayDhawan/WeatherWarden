@@ -38,6 +38,25 @@ describe("snapshot job", () => {
     expect(r.failed).toEqual([{ city: "berlin", reason: "boom" }]);
   });
 
+  it("gives up on one slow city, keeps the others, and reports it as degraded", async () => {
+    const store = memory();
+    const slow: JobDeps["build"] = (slug) => (slug === "london" ? new Promise(() => {}) : build(slug));
+    const r = await runSnapshotJob({ cities: ["london", "berlin"], build: slow, ...store, cityTimeoutMs: 30 });
+    expect(r.built).toEqual(["berlin"]);
+    expect(r.degraded.map((d) => d.city)).toEqual(["london"]);
+    expect(r.degraded[0].reason).toMatch(/longer than/);
+    expect(r.failed).toEqual([]);
+    expect(store.saved.has("london")).toBe(false);
+  });
+
+  it("starts no new city once the overall deadline has passed", async () => {
+    const store = memory();
+    const r = await runSnapshotJob({ cities: ["berlin", "singapore"], build, ...store, parallel: 1, deadlineMs: 0 });
+    expect(r.built).toEqual([]);
+    expect(r.degraded.map((d) => d.city)).toEqual(["berlin", "singapore"]);
+    expect(r.degraded[0].reason).toMatch(/time limit/);
+  });
+
   it("does not call a source once the budget guard says no", async () => {
     const replay = replayFetch();
     const none = { perDay: 0 };

@@ -87,6 +87,8 @@
 .ww-stack__head { display: flex; align-items: center; justify-content: space-between; gap: var(--ww-space-1); height: calc(44 * var(--u)); padding: 0 var(--ww-space-1); font-size: var(--ww-fs-small); white-space: nowrap; }
 .ww-stack__head strong { font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .ww-stack__head span { color: var(--ww-dim); min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+/* a phone card is too narrow for both on one line, so the country goes under the name */
+@media (max-width: 40rem) { .ww-stack__head { flex-direction: column; align-items: flex-start; justify-content: center; gap: 0; line-height: 1.2; } .ww-stack__head strong, .ww-stack__head span { max-width: 100%; } }
 .ww-stack .ww-cityart { border-top: 1px solid var(--ww-border-strong); }
 
 /* the fly-in, once, when the stack is first scrolled into view: back cards first, in steps */

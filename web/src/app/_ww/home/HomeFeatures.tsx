@@ -4,15 +4,15 @@ import Reveal from "./Reveal";
 import SectionHead from "./SectionHead";
 import TileHeadlines from "./TileHeadlines";
 import TileMac from "./TileMac";
-import TileModes from "./TileModes";
 import TileNavigate from "./TileNavigate";
+import TileResearcher from "./TileResearcher";
 import TileShare from "./TileShare";
 import TileSources from "./TileSources";
 import "./home.css";
 
 export default async function HomeFeatures() {
   return (
-    <section className="ww-home-section" aria-labelledby="home-features" data-testid="home-features">
+    <section className="ww-home-section" aria-labelledby="home-features" data-ground="c" data-testid="home-features">
       <Reveal>
         <div className="ww-home-headrow">
           <SectionHead id="home-features" first="Everything the weather needs." second="Each part sourced." />
@@ -24,7 +24,7 @@ export default async function HomeFeatures() {
         {await TileShare()}
         {await TileMac()}
         {await TileSources()}
-        {await TileModes()}
+        {await TileResearcher()}
         <TileNavigate />
       </div>
     </section>

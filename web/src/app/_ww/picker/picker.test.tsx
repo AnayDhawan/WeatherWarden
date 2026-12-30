@@ -49,6 +49,26 @@ describe("CityDirectory", () => {
   });
 });
 
+describe("CityDirectory with data", () => {
+  const withData = (c: CityItem): CityItem => ({ ...c, temp: { c: 20, date: "2026-11-26T14:15:00Z", state: "observed", recorded: true } });
+
+  it("puts the cities with data first, marks them recorded, and gives the others a reason", () => {
+    render(<CityDirectory cities={[CITIES[0], withData(CITIES[1]), CITIES[2]]} />);
+    expect(screen.getAllByRole("link").map((a) => a.getAttribute("href"))).toEqual(["/berlin", "/mumbai", "/dubai"]);
+    expect(screen.getByTestId("city-source")).toHaveTextContent("recorded");
+    expect(screen.getAllByTestId("city-reason")).toHaveLength(2);
+    expect(screen.getByRole("status")).toHaveTextContent("3 of 3 cities, 1 with data");
+  });
+
+  it("has the shared units control before the first card", () => {
+    render(<CityDirectory cities={CITIES} />);
+    const radios = screen.getAllByRole("radio");
+    expect(radios).toHaveLength(3);
+    const first = screen.getAllByRole("link")[0];
+    expect(radios[2].compareDocumentPosition(first) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+});
+
 describe("WardPicker", () => {
   it("searches ward names and areas", () => {
     render(<WardPicker city="mumbai" wards={[{ id: "A", name: "A", areas: ["Colaba"] }, { id: "K-W", name: "K/W", areas: ["Juhu"] }]} />);
@@ -56,5 +76,37 @@ describe("WardPicker", () => {
     expect(screen.getAllByRole("link").map((a) => a.getAttribute("href"))).toEqual(["/mumbai/K-W"]);
     fireEvent.change(screen.getByTestId("ward-search"), { target: { value: "nowhere" } });
     expect(screen.getByTestId("ward-empty")).toBeInTheDocument();
+  });
+
+  it("groups New York's community districts under borough headings with short labels, and shows no heading for a city without groups", () => {
+    const nyc = [
+      { id: "manhattan-1", name: "Manhattan Community District 1", areas: [] },
+      { id: "manhattan-2", name: "Manhattan Community District 2", areas: [] },
+      { id: "bronx-1", name: "Bronx Community District 1", areas: [] },
+    ];
+    const { unmount } = render(<WardPicker city="new-york-city" wards={nyc} />);
+    expect(screen.getAllByRole("heading", { level: 3 }).map((h) => h.textContent)).toEqual(["Manhattan", "Bronx"]);
+    expect(screen.getAllByRole("link").map((a) => a.textContent)).toEqual(["CD 1, Manhattan Community District 1", "CD 2, Manhattan Community District 2", "CD 1, Bronx Community District 1"]);
+    fireEvent.change(screen.getByTestId("ward-search"), { target: { value: "bronx" } });
+    expect(screen.getAllByRole("heading", { level: 3 }).map((h) => h.textContent)).toEqual(["Bronx"]);
+    expect(screen.getByRole("status")).toHaveTextContent("1 of 3 wards");
+    unmount();
+    render(<WardPicker city="singapore" wards={[{ id: "bedok", name: "Bedok", areas: [] }]} />);
+    expect(screen.queryByRole("heading")).toBeNull();
+  });
+
+  it("is one Tab stop: only one tile is tabbable, and the arrow keys move between all of them", () => {
+    const wards = ["a", "b", "c"].map((id) => ({ id, name: id.toUpperCase(), areas: [] }));
+    render(<WardPicker city="mumbai" wards={wards} />);
+    const links = screen.getAllByRole("link");
+    expect(links.map((l) => l.getAttribute("tabindex"))).toEqual(["0", "-1", "-1"]);
+    links[0].focus();
+    fireEvent.keyDown(links[0], { key: "ArrowRight" });
+    expect(document.activeElement).toBe(links[1]);
+    expect(links.map((l) => l.getAttribute("tabindex"))).toEqual(["-1", "0", "-1"]);
+    fireEvent.keyDown(links[1], { key: "End" });
+    expect(document.activeElement).toBe(links[2]);
+    fireEvent.keyDown(links[2], { key: "Home" });
+    expect(document.activeElement).toBe(links[0]);
   });
 });

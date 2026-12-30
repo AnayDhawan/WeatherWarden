@@ -1,6 +1,9 @@
 import fs from "node:fs";
 import path from "node:path";
 import Image from "next/image";
+import Link from "next/link";
+import Breadcrumb from "../_ww/kit/Breadcrumb";
+import PageHeader from "../_ww/kit/PageHeader";
 import DataStates from "./DataStates";
 import KitSpecimen from "./KitSpecimen";
 
@@ -94,11 +97,16 @@ export default function DesignPage() {
   const { palette, risk, fonts, themes } = readTokens();
   return (
     <>
-      <h1>Design</h1>
-      <p>
-        Palette and type are locked. Night is the default theme and day is a toggle in the header. Everything below is
-        read from <code>tokens.css</code> and the files in <code>brand/</code>.
-      </p>
+      <PageHeader
+        title="Design"
+        breadcrumb={<Breadcrumb items={[{ label: "home", href: "/" }, { label: "design" }]} />}
+        lede={
+          <p>
+            Palette and type are locked. The theme is system, day or dark: the footer and <Link href="/settings">Settings</Link> set it, and system follows
+            the device. Everything below is read from <code>tokens.css</code> and the files in <code>brand/</code>.
+          </p>
+        }
+      />
 
       <h2>Tokens</h2>
       <h3>Palette</h3>

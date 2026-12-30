@@ -1,4 +1,5 @@
 import Link from "next/link";
+import DocsFrame from "../../_ww/docs/DocsFrame";
 import Breadcrumb from "../../_ww/kit/Breadcrumb";
 import PageHeader from "../../_ww/kit/PageHeader";
 import { endpoints } from "@/lib/api/endpoints";
@@ -13,17 +14,19 @@ export const metadata = {
 export default function ApiDocPage() {
   const list = endpoints(SITE_URL);
   return (
-    <>
-      <PageHeader title="API" breadcrumb={<Breadcrumb items={[{ label: "home", href: "/" }, { label: "docs", href: "/docs" }, { label: "API" }]} />} />
+    <DocsFrame
+      current="api"
+      header={<PageHeader title="API" breadcrumb={<Breadcrumb items={[{ label: "home", href: "/" }, { label: "docs", href: "/docs" }, { label: "API" }]} />} />}
+    >
       <div data-testid="api-intro">
         <p>
           The API serves the same snapshots as the site, as read only JSON. Every city answer carries the data date (<code>asOf</code>), the time it was built (
           <code>generatedAt</code>), the time zone and an <code>attribution</code> list. Show that list wherever you show the data.
         </p>
-        {/* TODO(phase-3): not built yet. Developer mode keys with higher limits, and the field gating by redistribution licence, are depth features still in build. */}
+        {/* TODO(phase-3): not built yet. Researcher mode (login, API keys with higher limits, usage views) and the field gating by redistribution licence are not built yet. */}
         <p>
-          Reading needs no key and CORS is open. A developer mode login gives a key with higher limits. A value whose source does not allow redistribution is left out of the
-          answer, and the answer says so.
+          Reading needs no key and CORS is open. A researcher mode login gives you API keys with higher limits and a usage view for each key. A value whose source does not allow
+          redistribution is left out of the answer, and the answer says so.
         </p>
       </div>
       <section aria-labelledby="api-base">
@@ -69,7 +72,7 @@ export default function ApiDocPage() {
               <td>{REQUESTS_PER_MINUTE} requests a minute per client; 429 with Retry-After beyond it</td>
             </tr>
             <tr>
-              <th scope="row">With an API key</th>
+              <th scope="row">With an API key (researcher mode)</th>
               <td>
                 <code>Authorization: Bearer &lt;key&gt;</code>: {KEY_REQUESTS_PER_MINUTE} requests a minute per key; 401 for an unknown or revoked key
               </td>
@@ -91,6 +94,6 @@ export default function ApiDocPage() {
           </tbody>
         </table>
       </section>
-    </>
+    </DocsFrame>
   );
 }

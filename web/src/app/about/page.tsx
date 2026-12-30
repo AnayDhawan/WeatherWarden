@@ -2,7 +2,6 @@ import Link from "next/link";
 import { loadCities } from "@/lib/ww/config";
 import { REPO_URL } from "@/lib/ww/site";
 import Breadcrumb from "../_ww/kit/Breadcrumb";
-import CopySlot from "../_ww/kit/CopySlot";
 import PageHeader from "../_ww/kit/PageHeader";
 import Section from "../_ww/kit/Section";
 
@@ -34,18 +33,15 @@ export default function AboutPage() {
         <p>The Mac app puts the temperature and air quality in the menu bar and keeps the last data readable without a connection.</p>
       </Section>
 
-      <Section title="Three ways in">
-        {/* TODO(phase-3): not built yet. Login, research mode and developer mode (keys, MCP) are depth features still in build. */}
+      <Section title="Two ways in">
+        {/* TODO(phase-3): not built yet. Researcher mode (login, API keys, the MCP server, developer tools, exports and the ward level dashboard) is not built yet. */}
         <ul data-testid="about-ways">
           <li>
             <strong>The app.</strong> The website and the Mac app need no login.
           </li>
           <li>
-            <strong>Research mode.</strong> Needs a login. Query any variable, city and source, compare cities, check forecast accuracy and export the data with its
-            provenance.
-          </li>
-          <li>
-            <strong>Developer mode.</strong> Needs a login. API keys with higher limits, and an MCP server that lets AI tools read the same data.
+            <strong>Researcher mode.</strong> Needs a login. API keys with higher limits, the MCP server that lets AI tools read the same data, developer tools, csv, json and
+            citation exports, and a ward level dashboard that starts with Mumbai. Ward values are modelled from satellite and forecast data, not measured on your street.
           </li>
         </ul>
       </Section>
@@ -75,7 +71,9 @@ export default function AboutPage() {
           The way to report a wrong number, a bug or a missing city is a <a href={`${REPO_URL}/issues/new/choose`}>GitHub issue</a>. To help build it, read{" "}
           <a href={`${REPO_URL}/blob/main/CONTRIBUTING.md`}>CONTRIBUTING</a>.
         </p>
-        <CopySlot id="about.contact" />
+        <p>
+          WeatherWarden has no contact email. The issue form and the <a href={REPO_URL}>repository</a> are how you reach the project, and what is said there is public.
+        </p>
       </Section>
     </>
   );

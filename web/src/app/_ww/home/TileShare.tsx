@@ -21,7 +21,7 @@ export default async function TileShare() {
   ];
 
   return (
-    <Tile id="feat-share" span={4} delay={0.1} lead="Share cards." rest="A card for any city, with its source.">
+    <Tile id="feat-share" span={4} delay={0.1} lead="Share cards." rest="A card per city, with its source.">
       <div className="ww-hmock ww-hshare">
         <p className="ww-hshare__name">
           <strong>{sg.city.name}</strong>

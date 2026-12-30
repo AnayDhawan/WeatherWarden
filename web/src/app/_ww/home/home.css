@@ -8,6 +8,19 @@
  */
 .ww-home { --ww-hline: color-mix(in srgb, var(--ww-fg) 16%, transparent); }
 .ww-home-section { padding-block: clamp(5rem, 12vw, 8.75rem); }
+/*
+ * Each section rests on its own quiet ground, a few percent off the page ground, drawn full width behind the content, with a hairline where one
+ * section meets the next. Plain color-mix of existing tokens, no new colour. The first section keeps the page ground so the hero's dither edge
+ * runs straight into it. Plates inside keep their own surface and border.
+ *   none: the page ground. b: a little toward the surface. c: a little toward the text colour.
+ */
+.ww-home-section { position: relative; isolation: isolate; }
+.ww-home-section::before { content: ""; position: absolute; z-index: -1; top: 0; bottom: 0; left: calc(50% - 50vw + var(--ww-sbw) / 2); width: calc(100vw - var(--ww-sbw)); pointer-events: none; }
+.ww-home-section + .ww-home-section::before { border-top: 1px solid var(--ww-hline); }
+.ww-home-section[data-ground="b"]::before { background: color-mix(in srgb, var(--ww-surface) 60%, var(--ww-bg)); }
+.ww-home-section[data-ground="c"]::before { background: color-mix(in srgb, var(--ww-fg) 3%, var(--ww-bg)); }
+/* the shell pads the bottom of main; on the home the last section runs down to the footer so its ground does not stop short */
+.ww-main:has(> .ww-home) { padding-bottom: 0; }
 
 /* ---- the head: one h2 in two tones, at most one lede line ---- */
 .ww-shell .ww-home-head { margin: 0; max-width: 18em; font-size: var(--ww-section-size); font-weight: 600; line-height: 1.1; letter-spacing: -0.03em; text-wrap: balance; }
@@ -163,17 +176,25 @@
 .ww-hshare__stat .ww-state { grid-column: 1 / -1; justify-self: start; }
 .ww-shell .ww-hshare__foot { margin: 0; max-width: none; padding: var(--ww-space-1) var(--ww-space-2) var(--ww-space-2); border-top: 1px solid var(--ww-border); font-size: var(--ww-fs-small); color: var(--ww-dim); }
 
-/* d: research and developer mode, two panes */
-.ww-hmodes { width: 100%; display: grid; gap: var(--ww-space-1); grid-template-columns: 1fr; }
-@media (min-width: 40rem) {
-  .ww-hmodes { grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr); }
+/* d: researcher mode, a small ward dashboard for Mumbai, then the endpoint and the export chips */
+.ww-hres { width: 100%; max-width: 36rem; padding: var(--ww-space-2) var(--ww-space-3); }
+.ww-hres__head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ww-space-1) var(--ww-space-2); padding-bottom: var(--ww-space-2); border-bottom: 1px solid var(--ww-border); }
+.ww-hres__temp { font-weight: 600; }
+.ww-hres__date { margin-left: auto; font-size: var(--ww-fs-small); color: var(--ww-dim); }
+.ww-hres__wards { list-style: none; margin: 0; padding: 0; }
+.ww-hres__ward { display: grid; grid-template-columns: 2rem 1fr auto; gap: var(--ww-space-1) var(--ww-space-2); align-items: center; margin: 0; padding: var(--ww-space-1) 0; border-bottom: 1px solid var(--ww-border); }
+.ww-hres__code { display: grid; place-items: center; width: 1.75rem; height: 1.75rem; border: 1px solid var(--ww-border-strong); border-radius: var(--ww-radius-sm); font-size: var(--ww-fs-small); font-weight: 600; }
+.ww-hres__foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--ww-space-1) var(--ww-space-2); padding-top: var(--ww-space-2); }
+.ww-shell .ww-hres__key { font-size: var(--ww-fs-small); color: var(--ww-dim); overflow-wrap: anywhere; }
+.ww-hres__chips { list-style: none; display: flex; gap: 0.25rem; margin: 0; padding: 0; }
+.ww-hres__chips li { margin: 0; padding: 0.125rem 0.625rem; border: 1px solid var(--ww-border-strong); border-radius: var(--ww-radius-sm); font-size: var(--ww-fs-small); }
+@media (max-width: 30rem) {
+  .ww-hres { padding-inline: var(--ww-space-2); }
+  .ww-hres__ward { grid-template-columns: 1.75rem 1fr auto; gap: var(--ww-space-1); }
 }
-.ww-hmodes__pane { min-width: 0; margin: 0; padding: var(--ww-space-2); }
-.ww-shell .ww-hmodes__title { margin: 0 0 var(--ww-space-1); font-size: var(--ww-fs-small); color: var(--ww-dim); }
-.ww-hmodes__chips { list-style: none; display: flex; flex-wrap: wrap; gap: 0.25rem; margin: 0; padding: 0; }
-.ww-hmodes__chips li { margin: 0; padding: 0.25rem 0.75rem; border: 1px solid var(--ww-border-strong); border-radius: var(--ww-radius-sm); font-size: var(--ww-fs-small); }
-.ww-shell .ww-hcode { box-sizing: border-box; overflow-x: auto; white-space: pre; font-size: var(--ww-fs-small); line-height: 1.5; color: var(--ww-fg); }
-.ww-hcode__dim { color: var(--ww-dim); }
+@media (max-width: 22rem) {
+  .ww-hres { padding-inline: var(--ww-space-1); }
+}
 
 /* e: the Mac menu bar item and its popover */
 .ww-hmac { width: 100%; max-width: 19rem; }
@@ -200,7 +221,7 @@
 .ww-hnav .ww-theme__icon { display: block; width: 1.25rem; height: 1.25rem; }
 
 /* ---- 4. FAQ: head on the left, six closed rows on the right ---- */
-.ww-hfaq { display: grid; gap: var(--ww-space-4); align-items: start; }
+.ww-hfaq { display: grid; gap: var(--ww-space-4); align-items: center; }
 @media (min-width: 56rem) {
   .ww-hfaq { grid-template-columns: 0.8fr 1.2fr; gap: var(--ww-space-6); }
 }
@@ -220,7 +241,7 @@
 .ww-hfaq__item details[open] .ww-hfaq__icon::before { background: var(--ww-accent); }
 
 /* ---- 5. built in the open: head on the left, four link rows on the right ---- */
-.ww-hopen { display: grid; gap: var(--ww-space-4); align-items: start; }
+.ww-hopen { display: grid; gap: var(--ww-space-4); align-items: center; }
 @media (min-width: 56rem) {
   .ww-hopen { grid-template-columns: 0.8fr 1.2fr; gap: var(--ww-space-6); }
 }
@@ -240,3 +261,30 @@
 .ww-shell a.ww-hopen__row:hover .ww-hopen__name { text-decoration: underline; text-decoration-color: var(--ww-accent); text-underline-offset: 4px; }
 .ww-shell a.ww-hopen__row:hover .ww-hopen__arrow { transform: translateX(0.25rem); }
 .ww-shell a.ww-hopen__row:focus-visible { outline-offset: -3px; }
+
+/* ---- hero extras (HeroCue.tsx): a quiet chevron at the bottom of the first screen, and the header's pointer peek ---- */
+.ww-herocue {
+  position: absolute;
+  z-index: 1;
+  top: calc(100vh - 3.75rem);
+  top: calc(100svh - 3.75rem);
+  left: 50%;
+  transform: translateX(-50%);
+  display: grid;
+  place-items: center;
+  padding: 0.5rem 0.875rem;
+  background: color-mix(in srgb, var(--ww-bg) 82%, transparent);
+  border: 1px solid var(--ww-border);
+  border-radius: var(--ww-radius);
+  color: var(--ww-fg);
+  pointer-events: none;
+}
+.ww-herocue svg { display: block; }
+/* one nudge in three steps after the page has settled, then it rests; reduced motion and ?still=1 never set data-nudge */
+@keyframes ww-herocue-nudge {
+  50% { transform: translate(-50%, 0.375rem); }
+}
+.ww-herocue[data-nudge="1"] { animation: ww-herocue-nudge 0.6s steps(3) 1.2s 1; }
+/* a mouse at the very top of the window brings the hidden header in (data-peek is set by HeroCue) */
+.ww-shell .ww-header--over { transition: opacity 0.18s steps(4), transform 0.18s steps(4); }
+.ww-shell .ww-header--over[data-peek="1"] { opacity: 1; transform: none; pointer-events: auto; }

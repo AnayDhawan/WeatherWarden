@@ -9,7 +9,7 @@ export default function HomeFaq() {
   return (
     <section className="ww-home-section ww-hfaq" aria-labelledby="home-faq" data-testid="home-faq">
       <Reveal>
-        <SectionHead id="home-faq" first="Questions," second="answered." />
+        <SectionHead id="home-faq" first="Frequently Asked" second="Questions." />
       </Reveal>
       <Reveal delay={0.1}>
         <ul className="ww-hfaq__list">

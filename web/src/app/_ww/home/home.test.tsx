@@ -3,10 +3,11 @@ import axe from "axe-core";
 import fs from "node:fs";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { loadCities } from "@/lib/ww/config";
+import { loadCities, loadWards } from "@/lib/ww/config";
 import { REPO_URL } from "@/lib/ww/site";
 import { leaks, textOutsideCode } from "@/lib/ww/visibleText";
 import { HONEST_STATES } from "../kit/states";
+import HeroCue from "./HeroCue";
 import HomeCities from "./HomeCities";
 import HomeFaq from "./HomeFaq";
 import HomeFeatures from "./HomeFeatures";
@@ -19,8 +20,8 @@ import { aqiNow, liveCity, nowTemp } from "./homeLive";
 import { STATE_MEANING, stateExamples } from "./stateExamples";
 import TileHeadlines from "./TileHeadlines";
 import TileMac from "./TileMac";
-import TileModes from "./TileModes";
 import TileNavigate from "./TileNavigate";
+import TileResearcher from "./TileResearcher";
 import TileShare from "./TileShare";
 import TileSources from "./TileSources";
 
@@ -138,7 +139,7 @@ describe("home sections", () => {
     render(await HomeFeatures());
     expect(screen.getAllByRole("heading", { level: 2 })).toHaveLength(1);
     expect(screen.getByRole("heading", { level: 2 })).toHaveTextContent("Everything the weather needs. Each part sourced.");
-    const ids = ["feat-headlines", "feat-share", "feat-mac", "feat-sources", "feat-modes", "feat-navigate"];
+    const ids = ["feat-headlines", "feat-share", "feat-mac", "feat-sources", "feat-researcher", "feat-navigate"];
     const tiles = [...document.querySelectorAll("article.ww-hcard")];
     expect(tiles.map((t) => t.getAttribute("data-testid"))).toEqual(ids);
     for (const t of tiles) {
@@ -227,15 +228,30 @@ describe("home sections", () => {
     expect(tile.querySelector(".ww-hshare__foot")).toHaveTextContent("NEA Singapore via data.gov.sg, 2026-11-26 14:14 UTC");
   });
 
-  it("modes tile: research exports on the left, five lines of the recorded API answer and an MCP line on the right", async () => {
-    render(await TileModes());
-    const sg = (await liveCity("singapore"))!;
-    const tile = screen.getByTestId("feat-modes");
-    expect(within(tile).getAllByRole("listitem").map((li) => li.textContent)).toEqual(["csv", "json", "citation"]);
-    const lines = (tile.querySelector("code")!.textContent ?? "").split("\n");
-    expect(lines[0]).toBe("GET /api/v1/city/singapore");
-    expect(JSON.parse(lines.slice(1, 6).join("\n"))).toEqual({ city: "singapore", asOf: sg.snapshot.asOf, now: { tempC: sg.snapshot.now.tempC } });
-    expect(lines[6]).toBe("mcp get_city_now singapore");
+  it("researcher tile: one mode, a Mumbai ward dashboard of real wards each marked modelled, the endpoint and the export chips", async () => {
+    render(await TileResearcher());
+    const tile = screen.getByTestId("feat-researcher");
+    const mumbai = (await liveCity("mumbai"))!;
+    const wards = loadWards("mumbai");
+    // the city's recorded number once, with its state and date
+    const head = tile.querySelector(".ww-hres__head")!;
+    expect(head).toHaveTextContent("Mumbai");
+    expect(head).toHaveTextContent("29 °C");
+    expect(head.querySelector("time")).toHaveTextContent("2026-11-26");
+    // three real wards, in registry order, each modelled and none with a number of its own
+    const rows = within(screen.getByTestId("ward-rows")).getAllByRole("listitem");
+    expect(rows).toHaveLength(3);
+    rows.forEach((r, i) => {
+      expect(r.querySelector(".ww-hres__code")).toHaveTextContent(wards[i].name);
+      expect(r.querySelector(".ww-hres__area")).toHaveTextContent(wards[i].areas[0]);
+      expect(within(r).getByTestId("state-badge")).toHaveAttribute("data-state", "modelled");
+      expect(r.textContent).not.toMatch(/\d/);
+    });
+    expect(tile.querySelector("code")!.textContent).toBe(`GET /api/v1/city/${mumbai.city.slug}/ward/${wards[0].id}`);
+    expect([...tile.querySelectorAll(".ww-hres__chips li")].map((li) => li.textContent)).toEqual(["csv", "json", "citation"]);
+    // one mode: no second "developer" mode and no name of the old project on screen
+    expect(tile.textContent).not.toMatch(new RegExp(["developer mode", "research mode", "uc" + "ip"].join("|"), "i"));
+    expect(tile.querySelector(".ww-hcard__cap")).toHaveTextContent("Researcher mode. A login opens API keys, MCP, developer tools and ward dashboards.");
   });
 
   it("mac tile: a menu bar item and a popover with three recorded cities", async () => {
@@ -263,7 +279,7 @@ describe("home sections", () => {
   });
 
   it("status of unbuilt things lives in code comments next to the claim, never on screen", async () => {
-    for (const f of ["TileHeadlines.tsx", "TileShare.tsx", "TileModes.tsx", "TileMac.tsx"]) {
+    for (const f of ["TileHeadlines.tsx", "TileShare.tsx", "TileResearcher.tsx", "TileMac.tsx"]) {
       expect(fs.readFileSync(path.join(HOME, f), "utf8")).toContain("TODO(phase-3): not built yet");
     }
     const { container } = await renderHome();
@@ -281,7 +297,7 @@ describe("home sections", () => {
 
   it("FAQ: six closed rows, one group, a short real answer each", () => {
     render(<HomeFaq />);
-    expect(screen.getByRole("heading", { level: 2 })).toHaveTextContent("Questions, answered.");
+    expect(screen.getByRole("heading", { level: 2 })).toHaveTextContent("Frequently Asked Questions.");
     const rows = document.querySelectorAll("details");
     expect(rows).toHaveLength(6);
     expect(FAQ_TOPICS).toHaveLength(6);
@@ -356,7 +372,7 @@ describe("home copy", () => {
   });
 
   it("the old pieces are gone: no status chips, no sample tags, no now card, no wheel", async () => {
-    for (const f of ["HomeSections.tsx", "HomeNow.tsx", "StateWheel.tsx", "homeFeatures.ts", "HomeNumbers.tsx", "HomeStates.tsx", "HomeBeyond.tsx"]) expect(fs.existsSync(path.join(HOME, f))).toBe(false);
+    for (const f of ["HomeSections.tsx", "HomeNow.tsx", "StateWheel.tsx", "homeFeatures.ts", "HomeNumbers.tsx", "HomeStates.tsx", "HomeBeyond.tsx", "TileModes.tsx"]) expect(fs.existsSync(path.join(HOME, f))).toBe(false);
     const { container } = await renderHome();
     expect(container.querySelector(".ww-status, .ww-desk__tag, [data-testid=feature-status], [data-testid=state-wheel], .ww-homenow")).toBeNull();
     // no pattern, band or backdrop in the home styles
@@ -364,6 +380,86 @@ describe("home copy", () => {
     expect(css).not.toMatch(/conic-gradient|repeating-|hex-ward|pixelgrid|url\(/);
     expect(css).not.toContain("--ww-home-head-size");
     expect(css).toContain("var(--ww-section-size)");
+  });
+});
+
+describe("section grounds and layout", () => {
+  const css = fs.readFileSync(path.join(HOME, "home.css"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+
+  it("each section rests on a quiet ground made with color-mix of existing tokens, with a full width hairline between sections", async () => {
+    const { container } = await renderHome();
+    const grounds = [...container.querySelectorAll("section")].map((s) => s.getAttribute("data-ground"));
+    // figures keep the page ground (the hero dithers into it); neighbours always differ
+    expect(grounds).toEqual([null, "b", "c", null, "b"]);
+    expect(css).toMatch(/\[data-ground="b"\]::before \{ background: color-mix\(in srgb, var\(--ww-surface\) \d+%, var\(--ww-bg\)\)/);
+    expect(css).toMatch(/\[data-ground="c"\]::before \{ background: color-mix\(in srgb, var\(--ww-fg\) \d+%, var\(--ww-bg\)\)/);
+    expect(css).toMatch(/\.ww-home-section \+ \.ww-home-section::before \{ border-top: 1px solid var\(--ww-hline\)/);
+    // no gradient, pattern or shadow came with it
+    expect(css).not.toMatch(/gradient|box-shadow: 0 0 0 100|drop-shadow/);
+  });
+
+  it("the heading sits in the middle of the content in every two column section (cities, FAQ, built in the open)", () => {
+    for (const sel of [".ww-citysec", ".ww-hfaq", ".ww-hopen"]) {
+      const rule = new RegExp(`${sel.replace(".", "\\.")} \\{[^}]*align-items: center`);
+      expect(css).toMatch(rule);
+    }
+  });
+});
+
+describe("hero cue", () => {
+  it("is a decorative chevron: hidden from assistive tech, no link, no tab stop", () => {
+    render(<HeroCue />);
+    const cue = screen.getByTestId("hero-cue");
+    expect(cue).toHaveAttribute("aria-hidden", "true");
+    expect(cue.querySelector("a, button, [tabindex]")).toBeNull();
+    // one nudge, in steps, once; reduced motion is honoured twice over (here and by the shell's own rule)
+    const css = fs.readFileSync(path.join(HOME, "home.css"), "utf8");
+    expect(css).toMatch(/\.ww-herocue\[data-nudge="1"\] \{ animation: ww-herocue-nudge 0\.6s steps\(3\) 1\.2s 1;/);
+  });
+
+  it("nudges only when motion is allowed", () => {
+    render(<HeroCue />);
+    expect(screen.getByTestId("hero-cue").dataset.nudge).toBe("1");
+    cleanup();
+    window.history.replaceState(null, "", "/?still=1");
+    render(<HeroCue />);
+    expect(screen.getByTestId("hero-cue").dataset.nudge).toBeUndefined();
+    cleanup();
+    window.history.replaceState(null, "", "/");
+    vi.stubGlobal("matchMedia", () => ({ matches: true }));
+    render(<HeroCue />);
+    expect(screen.getByTestId("hero-cue").dataset.nudge).toBeUndefined();
+  });
+
+  it("a mouse in the top 48 px at scroll position 0 peeks the header, and it goes again after the pointer leaves", () => {
+    vi.useFakeTimers();
+    document.body.insertAdjacentHTML("beforeend", '<header data-testid="ww-header" class="ww-header ww-header--over"></header>');
+    const header = document.querySelector<HTMLElement>("[data-testid=ww-header]")!;
+    vi.spyOn(header, "getBoundingClientRect").mockReturnValue({ bottom: 60 } as DOMRect);
+    render(<HeroCue />);
+    const move = (clientY: number, pointerType = "mouse") => act(() => void window.dispatchEvent(Object.assign(new Event("pointermove"), { clientY, pointerType })));
+    move(300);
+    expect(header.dataset.peek).toBeUndefined();
+    move(20);
+    expect(header.dataset.peek).toBe("1");
+    // on the header itself it stays
+    move(55);
+    act(() => void vi.advanceTimersByTime(1000));
+    expect(header.dataset.peek).toBe("1");
+    move(300);
+    act(() => void vi.advanceTimersByTime(500));
+    expect(header.dataset.peek).toBeUndefined();
+    // touch never peeks
+    move(10, "touch");
+    expect(header.dataset.peek).toBeUndefined();
+    header.remove();
+  });
+
+  it("the hero carries data-ww-hero and the cue; the rule that shows the header is in the home styles", () => {
+    const page = fs.readFileSync(path.join(process.cwd(), "src", "app", "page.tsx"), "utf8");
+    expect(page).toMatch(/<section className="ww-lander"[^>]*data-ww-hero/);
+    expect(page).toContain("<HeroCue />");
+    expect(fs.readFileSync(path.join(HOME, "home.css"), "utf8")).toContain('.ww-header--over[data-peek="1"] { opacity: 1;');
   });
 });
 

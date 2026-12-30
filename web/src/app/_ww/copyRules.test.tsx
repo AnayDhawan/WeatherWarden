@@ -1,6 +1,6 @@
 /**
  * The written copy on the non-home pages follows the writing rules: no dashes, no curly quotes, none of the banned vocabulary, no planning words, no "sample",
- * and a placeholder only where the thing is undecided (the contact address, the client package names and the MCP install line).
+ * and no placeholder at all: every written page is final copy. (The /design specimen keeps its demo slots and is not scanned.)
  */
 import { cleanup, render } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
@@ -26,8 +26,8 @@ const BANNED =
   /\b(delve|intricate|tapestry|pivotal|underscore|landscape|foster|testament|enhance|crucial|boast|elevate|robust|seamless|navigate|unlock|unleash|game-changer|leverage|realm|myriad|plethora|showcase|embark|harness|cutting-edge|state-of-the-art|meticulous|vibrant|bustling|stunning|renowned|world-class)\b/i;
 const PLANNING = /\b(phase|roadmap|soon|later release|not yet|being rewritten|in build|coming|planned)\b/i;
 
-/** The slots that stay placeholders because the thing is undecided. */
-const UNDECIDED = ["about.contact", "docs.client-packages"];
+/** The slots that stay placeholders because the thing is undecided. None: the contact and client package copy is written. */
+const UNDECIDED: string[] = [];
 
 /** The first match with 30 characters of context either side, so a failure names the sentence. */
 function around(text: string, re: RegExp): string | undefined {
@@ -50,8 +50,12 @@ function rules(label: string, el: Element, slots: string[] = []) {
 }
 
 describe("copy rules on the written pages", () => {
-  it("about: one placeholder, the contact address", () => {
-    rules("about", render(<AboutPage />).container, ["about.contact"]);
+  it("about: no placeholder, and two ways in (no old mode names)", () => {
+    const { container } = render(<AboutPage />);
+    expect(container.textContent).not.toMatch(/research mode|developer mode|three ways/i);
+    expect(container.textContent).toContain("Researcher mode");
+    expect(container.textContent).not.toMatch(/@\w+\.\w+/);
+    rules("about", container, UNDECIDED);
   });
 
   it("cities, dashboard, settings, methodology, sources and the 404", async () => {
@@ -60,15 +64,16 @@ describe("copy rules on the written pages", () => {
     rules("settings", render(<SettingsPage />).container);
     rules("methodology", render(<MethodologyPage />).container);
     rules("sources", render(<SourcesPage />).container);
-    rules("not-found", render(<NotFound />).container);
+    rules("not-found", render(await NotFound()).container);
   });
 
   it("docs hub, api and every doc page", async () => {
     rules("docs", render(<DocsPage />).container);
     rules("docs/api", render(<ApiDocPage />).container);
     for (const d of DOCS.filter((x) => x.slug !== "api")) {
-      const slots = d.slug === "getting-started" ? ["docs.client-packages"] : [];
-      rules(`docs/${d.slug}`, render(await DocPage({ params: Promise.resolve({ slug: d.slug }) })).container, slots);
+      const { container } = render(await DocPage({ params: Promise.resolve({ slug: d.slug }) }));
+      expect(container.textContent, `docs/${d.slug}: old mode names`).not.toMatch(/research mode|developer mode|dev mode/i);
+      rules(`docs/${d.slug}`, container, UNDECIDED);
     }
   });
 
@@ -85,7 +90,7 @@ describe("copy rules on the written pages", () => {
     }
   });
 
-  it("the only placeholders left are the undecided ones", () => {
-    expect(UNDECIDED).toEqual(["about.contact", "docs.client-packages"]);
+  it("no placeholder is left on a written page", () => {
+    expect(UNDECIDED).toEqual([]);
   });
 });

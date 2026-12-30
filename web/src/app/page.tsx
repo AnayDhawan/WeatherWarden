@@ -6,6 +6,7 @@ import HomeCities from "./_ww/home/HomeCities";
 import HomeFaq from "./_ww/home/HomeFaq";
 import HomeFeatures from "./_ww/home/HomeFeatures";
 import HomeFigures from "./_ww/home/HomeFigures";
+import HeroCue from "./_ww/home/HeroCue";
 import HomeOpen from "./_ww/home/HomeOpen";
 import { TAGLINE } from "@/lib/ww/site";
 
@@ -21,7 +22,7 @@ export default async function HomePage() {
     <>
       {/* The hero is the whole screen: the brand scenery, gently moving, with the logo and the tagline in the middle and nothing else on it.
           The nav stays hidden until the page scrolls; it then slides in solid and sticks. */}
-      <section className="ww-lander" aria-label="WeatherWarden">
+      <section className="ww-lander" aria-label="WeatherWarden" data-ww-hero>
         <HeroScenery />
         {/* night or day art from the visitor's clock, set before the hero paints */}
         <PrepaintScript scenery />
@@ -32,6 +33,7 @@ export default async function HomePage() {
           </h1>
           <p className="ww-lander__tagline">{TAGLINE}</p>
         </div>
+        <HeroCue />
         <DitherEdge />
       </section>
 

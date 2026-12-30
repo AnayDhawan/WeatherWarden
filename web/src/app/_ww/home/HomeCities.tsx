@@ -9,7 +9,7 @@ import "./home.css";
 export default function HomeCities() {
   const cities = featuredCities().map((c) => ({ slug: c.slug, name: c.name, country: c.country }));
   return (
-    <section id="cities" className="ww-home-section ww-citysec" aria-labelledby="home-cities" data-testid="home-cities">
+    <section id="cities" className="ww-home-section ww-citysec" aria-labelledby="home-cities" data-ground="b" data-testid="home-cities">
       <Reveal className="ww-citysec__text">
         <SectionHead id="home-cities" first={`${cityCount()} cities.`} second="Each one drawn." lede="Each opens to weather, air quality and heat stress.">
           <Button variant="ghost" href="/cities" className="ww-citysec__more" data-testid="view-more-cities">

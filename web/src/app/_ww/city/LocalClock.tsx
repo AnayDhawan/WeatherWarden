@@ -1,5 +1,5 @@
 "use client";
-// The city's local time, HH:MM, kept current once a minute. Rendered after hydration only (a static page cannot know the time);
+// The city's local time now, HH:MM, kept current once a minute (the words "now" keep it from being read as the data time). Rendered after hydration only (a static page cannot know the time);
 // the box keeps its width so nothing moves when the time appears.
 import { useSyncExternalStore } from "react";
 
@@ -15,7 +15,7 @@ export default function LocalClock({ tz }: { tz: string }) {
     minute === null ? "" : new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: tz }).format(new Date(minute * 60_000));
   return (
     <span className="ww-clock" data-testid="local-time">
-      local time <time>{text}</time>
+      local time now <time>{text}</time>
     </span>
   );
 }

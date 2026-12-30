@@ -1,9 +1,28 @@
 import Link from "next/link";
 import { Fragment, type ReactNode } from "react";
+import { CLIENT_PACKAGES } from "@/lib/ww/recipes";
 import { REPO_URL, SITE_URL } from "@/lib/ww/site";
-import CopySlot from "../kit/CopySlot";
 import Section from "../kit/Section";
 import { HONEST_STATE_MEANING } from "./stateMeaning";
+
+/** The three client packages: what each is, its install line and a three line example. Focusable code boxes, so the sideways scroll works from the keyboard. */
+function ClientPackages() {
+  return (
+    <div data-testid="client-packages">
+      {CLIENT_PACKAGES.map((c) => (
+        <div key={c.id}>
+          <h3>{c.title}</h3>
+          <pre tabIndex={0} aria-label={`${c.install.title}, code`}>
+            <code className={`language-${c.install.language}`}>{c.install.code}</code>
+          </pre>
+          <pre tabIndex={0} aria-label={`${c.example.title}, code`}>
+            <code className={`language-${c.example.language}`}>{c.example.code}</code>
+          </pre>
+        </div>
+      ))}
+    </div>
+  );
+}
 
 /** The written body of each docs page except /docs/api, which has its own route. Keyed by slug from lib/ww/docs.ts. */
 export const DOC_BODIES: Record<string, () => ReactNode> = {
@@ -32,15 +51,22 @@ export const DOC_BODIES: Record<string, () => ReactNode> = {
       </Section>
 
       <Section title="Use a client library">
-        {/* TODO(phase-3): not built yet. The TypeScript and Python clients are published under names that are still undecided. */}
-        <p>The TypeScript and Python clients wrap the same endpoints, with retries, caching and the attribution list built in.</p>
-        <CopySlot id="docs.client-packages" />
+        {/* TODO(publish): packages are not on npm or PyPI yet. The names are decided (docs/decisions/PACKAGES.md); the install lines work once they are published. */}
+        <p>
+          The TypeScript and Python clients wrap the same endpoints. Each returns the answer with its <code>attribution</code> list, takes an optional API key, and raises one
+          error type that carries the status and the retry delay. The MCP package serves the same data to AI tools.
+        </p>
+        <ClientPackages />
       </Section>
 
-      <Section title="Developer mode">
-        {/* TODO(phase-3): not built yet. Login, API keys and usage views are depth features still in build. */}
+      <Section title="Researcher mode">
+        {/* TODO(phase-3): not built yet. Login, API keys, usage views, exports and the ward level dashboard are not built yet. */}
         <p>
-          A login gives you an API key with higher limits and a usage view for each endpoint. The same login opens research mode. The website and the Mac app never need one.
+          Researcher mode is one mode, reached with a login. It gives you API keys with higher limits, the MCP server, developer tools and usage views for each key,
+          exports as csv, json or a citation, and a ward level dashboard that starts with Mumbai.
+        </p>
+        <p>
+          Ward values in the dashboard are modelled from satellite and forecast data, never measured on your street. The website and the Mac app never need a login.
         </p>
       </Section>
 
@@ -78,7 +104,8 @@ export const DOC_BODIES: Record<string, () => ReactNode> = {
       <Section title="Observed and modelled">
         <p>
           An observed value is a station reading. A modelled value is an estimate from a weather or air quality model. WeatherWarden never averages the two into one number
-          labelled observed. Neighbourhood values are modelled from satellite and forecast data, not measured on your street.
+          labelled observed. Neighbourhood values are modelled from satellite and forecast data, not measured on your street. The ward level dashboard in researcher mode
+          uses the same modelled values.
         </p>
       </Section>
 
@@ -159,8 +186,8 @@ export const DOC_BODIES: Record<string, () => ReactNode> = {
 
       <Section title="Connect a client">
         <p>
-          The server runs over HTTP and over stdio for local clients. Anonymous use works at low limits. A developer mode login gives a key with higher limits. The setup block
-          at the end of this page starts the stdio server from a clone of the repository.
+          The server runs over HTTP and over stdio for local clients. Anonymous use works at low limits. A researcher mode login gives you a key with higher limits, which the
+          server reads from <code>WEATHERWARDEN_API_KEY</code>. The setup block at the end of this page starts the stdio server from a clone of the repository.
         </p>
       </Section>
 
@@ -211,11 +238,15 @@ export const DOC_BODIES: Record<string, () => ReactNode> = {
       </Section>
 
       <Section title="Do I need an account?">
-        <p>No. The website and the Mac app need no login. Research mode and developer mode need one.</p>
+        {/* TODO(phase-3): not built yet. Researcher mode (login, keys, exports, ward level dashboard) is not built yet. */}
+        <p>
+          No. The website and the Mac app need no login. Researcher mode needs one: it gives you API keys with higher limits, the MCP server, developer tools, csv, json and
+          citation exports, and a ward level dashboard that starts with Mumbai. Ward values there are modelled from satellite and forecast data, never measured on your street.
+        </p>
       </Section>
 
       <Section title="Is it free?">
-        <p>Yes. WeatherWarden is free and open source, forever. API limits exist to protect the data sources and the servers.</p>
+        <p>Yes. WeatherWarden is free and open source, forever, researcher mode included. API limits exist to protect the data sources and the servers.</p>
       </Section>
 
       <Section title="Is my location stored?">

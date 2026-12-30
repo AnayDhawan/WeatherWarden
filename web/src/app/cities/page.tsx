@@ -30,7 +30,8 @@ export default async function CitiesPage() {
       lat: c.geo.lat,
       lon: c.geo.lon,
       units: c.default_units,
-      temp: d.status === "ok" ? { c: d.snapshot.now.tempC, date: d.snapshot.asOf, state: tempKind(d.snapshot) } : null,
+      temp: d.status === "ok" ? { c: d.snapshot.now.tempC, date: d.snapshot.asOf, state: tempKind(d.snapshot), recorded: d.replay } : null,
+      reason: d.status === "ok" ? undefined : d.replay ? "not in the recorded set" : "no source has reported",
     });
   }
   return (
@@ -38,7 +39,7 @@ export default async function CitiesPage() {
       <PageHeader
         title="Cities"
         breadcrumb={<Breadcrumb items={[{ label: "home", href: "/" }, { label: "cities" }]} />}
-        chips={[`${cities.length} cities`, ...(replayed ? ["recorded data, replayed"] : [])]}
+        chips={[`${cities.length} cities`, `${items.filter((i) => i.temp).length} with data`, ...(replayed ? ["recorded data, replayed"] : [])]}
         lede={
           <p data-testid="cities-lede">
             Every city has a pixel scene drawn in code and lit by its real time of day. Search by name or country, sort by local time, and open a city for its forecast, air

@@ -3,8 +3,8 @@
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { useEffect, useSyncExternalStore, type ReactNode } from "react";
-import { navGroups } from "@/lib/routes";
+import { useEffect, useRef, useSyncExternalStore, type ReactNode } from "react";
+import { navGroups, pageArea } from "@/lib/routes";
 import { THEME_PREPAINT, useTheme } from "@/lib/ww/theme";
 import DitherEdge from "./kit/DitherEdge";
 import HeroScenery from "./kit/HeroScenery";
@@ -37,10 +37,47 @@ export default function WwShell({ children, credits, cities = [] }: { children: 
   const scrolled = useSyncExternalStore(subscribeScroll, getScrolled, getScrolledServer);
   const pathname = usePathname() ?? "/";
   const isHome = pathname === "/";
-  // Inner pages (about, cities, docs, settings and the like) start with a thin scenery strip and the nav on top of it. City and ward pages have
-  // their own full scene, and the home page its hero, so neither gets the strip.
-  const firstSegment = pathname.split("/")[1] ?? "";
-  const hasStrip = !isHome && !cities.some((c) => c.slug === firstSegment);
+  // Inner pages (about, cities, docs, settings and the like) start with a thin scenery strip and the nav on top of it. City pages have their own full
+  // scene, and the home page its hero, so neither gets the strip. A ward page (/singapore/bukit-timah) draws the same strip itself with the city's
+  // picture in it (WardStrip, first in <main>), so its header takes the strip behaviour (clear at the top, solid after a scroll) but the shell draws no band.
+  const [firstSegment = "", secondSegment = ""] = pathname.split("/").filter(Boolean);
+  const inCity = cities.some((c) => c.slug === firstSegment);
+  const wardPage = inCity && secondSegment !== "";
+  const hasStrip = !isHome && (!inCity || wardPage);
+  const area = pageArea(pathname, cities);
+  // On a phone the header is two rows (the wordmark, then the menus) and about 100 px tall. Once the page scrolls, the wordmark row goes up with the page
+  // and only the menu row stays: --ww-hdr-shift is how far the header has moved up (ww.css turns it into a translate on phones). Tabbing to the
+  // wordmark brings the whole header back (CSS :has(:focus-visible)), so a keyboard user is never left on a link that is off screen.
+  const headerRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const header = headerRef.current;
+    if (!header || typeof window.matchMedia !== "function") return;
+    const phone = window.matchMedia("(max-width: 40rem)");
+    let frame = 0;
+    const apply = () => {
+      frame = 0;
+      const nav = header.querySelector("nav");
+      const inner = header.firstElementChild;
+      if (!phone.matches || !nav || !inner) {
+        header.style.removeProperty("--ww-hdr-shift");
+        return;
+      }
+      // the first row is everything above the menu row, less the bar's own top padding, which stays
+      const row = Math.max(0, nav.offsetTop - (parseFloat(getComputedStyle(inner).paddingTop) || 0));
+      header.style.setProperty("--ww-hdr-shift", `${Math.min(Math.max(window.scrollY, 0), row)}px`);
+    };
+    const queue = () => {
+      if (!frame) frame = requestAnimationFrame(apply);
+    };
+    apply();
+    window.addEventListener("scroll", queue, { passive: true });
+    window.addEventListener("resize", queue);
+    return () => {
+      if (frame) cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", queue);
+      window.removeEventListener("resize", queue);
+    };
+  }, [pathname]);
   // The page scrollbar belongs to <html>, outside the shell, so it gets the theme too (night is the :root default).
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
@@ -58,13 +95,14 @@ export default function WwShell({ children, credits, cities = [] }: { children: 
       <a className="ww-skip" href="#main">
         Skip to content
       </a>
-      {hasStrip ? (
-        <div className="ww-strip" aria-hidden="true" data-testid="page-strip">
+      {hasStrip && !wardPage ? (
+        <div className="ww-strip" aria-hidden="true" data-testid="page-strip" data-ww-hero>
           <HeroScenery band night />
           <DitherEdge />
         </div>
       ) : null}
       <header
+        ref={headerRef}
         className={`ww-header${over ? " ww-header--over" : ""}${hasStrip ? " ww-header--strip" : ""}`}
         data-home={isHome ? "1" : undefined}
         data-strip={hasStrip ? (onStrip ? "top" : "solid") : undefined}
@@ -79,7 +117,7 @@ export default function WwShell({ children, credits, cities = [] }: { children: 
         </div>
       </header>
       <div className="ww-wrap">
-        <main className="ww-main" id="main" tabIndex={-1}>
+        <main className="ww-main" id="main" tabIndex={-1} data-area={area.name} data-measure={area.fullWidth ? "full" : undefined}>
           {children}
         </main>
       </div>

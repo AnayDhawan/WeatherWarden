@@ -1,5 +1,6 @@
+import type { ReactNode } from "react";
 import StateBadge, { type StateBadgeProps } from "./StateBadge";
-import { formatDataDate, type HonestState } from "./states";
+import { formatDataDate, formatDataDateShort, type HonestState } from "./states";
 
 export type StatProps = {
   label: string;
@@ -10,10 +11,14 @@ export type StatProps = {
   /** Data date, ISO UTC. Required: with no date there is no number, only `no live data`. */
   date: string | null;
   badge?: Omit<StateBadgeProps, "state">;
+  /** A small visual between the number and the state, for example a scale bar. Only shown with a number. */
+  extra?: ReactNode;
+  /** Shorter date, "26 Nov 14:00 UTC", for a tight card. The datetime attribute is the full ISO time either way. */
+  compact?: boolean;
 };
 
 /** A number with its label, unit, honest state and data date. Never shows a number it cannot date. */
-export default function Stat({ label, value, unit, state, date, badge }: StatProps) {
+export default function Stat({ label, value, unit, state, date, badge, extra, compact = false }: StatProps) {
   const live = value !== null && date !== null;
   return (
     <div className="ww-stat" data-testid="stat">
@@ -28,11 +33,12 @@ export default function Stat({ label, value, unit, state, date, badge }: StatPro
           <span className="ww-stat__none">no live data</span>
         )}
       </p>
+      {live ? extra : null}
       <StateBadge state={live ? state : "no live data"} {...(live ? badge : undefined)} />
       <p className="ww-stat__date">
         {live ? (
           <>
-            data date <time dateTime={date}>{formatDataDate(date)}</time>
+            <span className="ww-stat__datelabel">data date</span> <time dateTime={date}>{compact ? formatDataDateShort(date) : formatDataDate(date)}</time>
           </>
         ) : (
           "data date unknown"

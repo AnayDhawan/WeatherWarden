@@ -52,3 +52,31 @@ export function plainNote(note: string): string {
 
 /** The codes with a written label, for tests. */
 export const LABELLED_CODES: readonly string[] = Object.keys(LABELS);
+
+// Method ids (the versioned names of the fusion and index methods) in plain words. The id stays available as a hover title and in the docs.
+const METHODS: Record<string, string> = {
+  "obs-median/1": "median of the station readings",
+  "obs-single/1": "a single station reading",
+  "us-aqi/2024-05": "US AQI, EPA 2024 breakpoints",
+  "cpcb-naqi/2014": "India NAQI, CPCB 2014 breakpoints",
+  "eaqi/2024-17": "European air quality index, 2024 bands",
+  "uk-daqi/uk-air": "UK daily air quality index",
+  "sg-psi/2014-03": "Singapore PSI, NEA 2014 breakpoints",
+  "liljegren/1": "Liljegren globe temperature model",
+  none: "no method, no data",
+};
+const MODEL_SOURCES: Record<string, string> = { "open-meteo": "Open-Meteo" };
+
+/** A method id as words: "obs-median/1" reads "median of the station readings". An id with no entry still comes out as words, never as the raw id. */
+export function plainMethod(id: string): string {
+  if (METHODS[id]) return METHODS[id];
+  const fill = /^model-fill\/([^:]+)(?::(.+))?$/.exec(id);
+  if (fill) {
+    const source = MODEL_SOURCES[fill[1]] ?? fill[1].replace(/[-_]+/g, " ");
+    return fill[2] ? `forecast model fill (${source}, ${fill[2].replace(/[-_]+/g, " ")})` : `forecast model fill (${source})`;
+  }
+  return id.replace(/\/\d[\w.]*$/, "").replace(/[-_/]+/g, " ");
+}
+
+/** The method ids with a written label, for tests. */
+export const LABELLED_METHODS: readonly string[] = Object.keys(METHODS);

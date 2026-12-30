@@ -1,0 +1,29 @@
+/* Docs pages. Only the previous and next links so far; tokens only, one card style (1px border, 8px radius, no shadow). */
+.ww-docspager {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--ww-space-2);
+  margin: var(--ww-space-6) 0 0;
+  padding-top: var(--ww-space-3);
+  border-top: 1px solid var(--ww-border);
+}
+.ww-shell .ww-docspager__link {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  box-sizing: border-box;
+  min-height: 3.5rem;
+  padding: 0.75rem 1rem;
+  background: var(--ww-surface);
+  border: 1px solid var(--ww-border);
+  border-radius: var(--ww-radius);
+  text-decoration: none;
+}
+.ww-shell .ww-docspager__link:hover { border-color: var(--ww-accent); }
+.ww-docspager__link--next { grid-column: 2; text-align: right; }
+.ww-docspager__dir { font-size: var(--ww-fs-small); color: var(--ww-dim); }
+.ww-docspager__title { font-weight: 600; }
+@media (max-width: 30rem) {
+  .ww-docspager { grid-template-columns: 1fr; }
+  .ww-docspager__link--next { grid-column: 1; }
+}

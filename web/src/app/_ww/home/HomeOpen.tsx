@@ -49,7 +49,7 @@ function Body({ name, line, icon }: { name: string; line: string; icon: keyof ty
 
 export default function HomeOpen() {
   return (
-    <section className="ww-home-section ww-hopen" aria-labelledby="home-open" data-testid="home-open">
+    <section className="ww-home-section ww-hopen" aria-labelledby="home-open" data-ground="b" data-testid="home-open">
       <Reveal>
         <SectionHead id="home-open" first="Built in" second="the open." />
       </Reveal>

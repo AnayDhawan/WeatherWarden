@@ -13,5 +13,22 @@
 /* .ww-card makes every span a block; the state badge keeps its own inline layout */
 .ww-citycard .ww-state { display: inline-flex !important; }
 .ww-citycard .ww-state span { display: inline !important; }
-/* wards: two columns on a phone (24 Mumbai wards in one column was a 2,000 px scroll), more as the page widens */
-.ww-grid--wards { grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.5rem), 1fr)); }
+/* wards: two columns on a phone (24 Mumbai wards in one column was a 2,000 px scroll), more as the page widens. Every row is as tall as the tallest tile in the
+   list, so a name that wraps does not leave ragged rows; the tile fills its cell. */
+.ww-grid--wards { grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.5rem), 1fr)); grid-auto-rows: 1fr; }
+.ww-grid--wards > li { display: flex; }
+.ww-grid--wards .ww-wardtile { flex: 1 1 auto; box-sizing: border-box; min-height: 2.75rem; }
+/* short labels ("CD 12" under a borough heading) need less room */
+.ww-grid--wards-compact { grid-template-columns: repeat(auto-fill, minmax(min(100%, 5rem), 1fr)); }
+.ww-grid--wards-compact .ww-wardtile { display: flex; align-items: center; }
+/* a borough or region heading: a small teal square marks it, so the groups read as separate blocks without another box */
+.ww-wardgroup + .ww-wardgroup { margin-top: var(--ww-space-3); }
+.ww-shell .ww-wardgroup__head { display: flex; align-items: center; gap: var(--ww-space-1); margin: var(--ww-space-3) 0 var(--ww-space-1); font-size: var(--ww-fs-body); }
+.ww-wardgroup:first-child .ww-wardgroup__head { margin-top: var(--ww-space-2); }
+.ww-wardgroup__head::before { content: ""; flex: none; width: 0.5rem; height: 0.5rem; background: var(--ww-accent-2); }
+/* the arrow key hint is for a keyboard; a touch screen has none */
+@media (pointer: coarse) { .ww-wardhint { display: none; } }
+/* a city with no data: the picture is a little less saturated and the reason sits under the badge, so the cities that work stand out */
+.ww-citycard[data-has-data="0"] .ww-cityart { filter: saturate(0.55); }
+.ww-citycard__src { display: inline-block !important; }
+.ww-citycard__reason { color: var(--ww-dim); }

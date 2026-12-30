@@ -61,6 +61,7 @@ export function navGroups(cities: readonly { slug: string; name: string }[]): Na
         { label: "Dashboard", href: "/dashboard" },
         { label: "Methodology", href: "/methodology" },
         { label: "Sources", href: "/sources" },
+        { label: "Settings", href: "/settings" },
       ],
     },
     {
@@ -73,10 +74,7 @@ export function navGroups(cities: readonly { slug: string; name: string }[]): Na
       label: "About",
       href: "/about",
       align: "end",
-      items: [
-        { label: "About", href: "/about" },
-        { label: "Settings", href: "/settings" },
-      ],
+      items: [{ label: "About", href: "/about" }],
     },
   ];
 }
@@ -123,4 +121,18 @@ export const FOOTER_GROUPS: readonly FooterGroup[] = [
 /** Whether `pathname` is on `path` or beneath it. The home page matches only itself. */
 export function isActiveRoute(pathname: string, path: string): boolean {
   return path === "/" ? pathname === "/" : pathname.startsWith(path);
+}
+
+/** The part of the site a page belongs to. It gives each part a quiet tone of its own: a teal one for docs, an emerald one for the data pages, a blend for the rest. */
+export type AreaName = "docs" | "data" | "site";
+
+const DATA_PAGES = new Set(["cities", "dashboard", "sources", "methodology", "embed", "card"]);
+/** Pages whose text runs the whole width of the page column instead of stopping at 65 characters. Docs and the data pages with a scene keep the shorter line. */
+const FULL_WIDTH_PAGES = new Set(["sources", "methodology", "about", "settings", "design", "cities"]);
+
+/** Which part of the site `pathname` is in, and whether its text uses the full column. A city or a ward page is a data page. */
+export function pageArea(pathname: string, cities: readonly { slug: string }[] = []): { name: AreaName; fullWidth: boolean } {
+  const first = pathname.split("/")[1] ?? "";
+  const name: AreaName = first === "docs" ? "docs" : DATA_PAGES.has(first) || cities.some((c) => c.slug === first) ? "data" : "site";
+  return { name, fullWidth: FULL_WIDTH_PAGES.has(first) };
 }

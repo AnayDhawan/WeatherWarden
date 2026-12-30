@@ -20,6 +20,11 @@ const RAW: Array<{ key: "pm25" | "pm10" | "o3" | "no2" | "so2" | "co"; label: st
   { key: "co", label: "CO", unit: "mg/m³" },
 ];
 
+/** A raw concentration to at most two decimals, so a float tail such as 30.439999999999998 never reaches the page. */
+export function roundRaw(v: number): number {
+  return Number(v.toFixed(2));
+}
+
 /** The source the settings pick, if this city has it, else the blend. */
 function pick(blocks: Record<string, AqBlock>, wanted: string): string {
   return blocks[wanted] ? wanted : "blend";
@@ -81,7 +86,7 @@ export default function AqCard({ blocks, names, stale, as = "section" }: { block
               <div key={r.key}>
                 <dt>{r.label}</dt>
                 <dd>
-                  {aq[r.key]} <span className="ww-muted">{r.unit}</span>
+                  {roundRaw(aq[r.key]!)} <span className="ww-muted">{r.unit}</span>
                 </dd>
               </div>
             ))}

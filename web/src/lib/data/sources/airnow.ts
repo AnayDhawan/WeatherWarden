@@ -113,6 +113,6 @@ export const airnow: SourceAdapter = {
     if (p.observations.length === 0) return failure(SOURCE, ctx, "no PM rows in response", { requestUrls: [r.url] });
     const { kept, dropped } = dropProvisionalHours(p.observations, ctx.now());
     if (kept.length === 0) return failure(SOURCE, ctx, "only the hour in progress so far", { requestUrls: [r.url] });
-    return success(SOURCE, ctx, kept, { requestUrls: [r.url], ...(dropped > 0 ? { notes: [`${dropped} rows of the hour in progress or carried forward from the previous hour were dropped`] } : {}) });
+    return success(SOURCE, ctx, kept, { requestUrls: [r.url], ...(dropped > 0 ? { notes: [`${dropped} ${dropped === 1 ? "row" : "rows"} of the hour in progress or carried forward from the previous hour ${dropped === 1 ? "was" : "were"} dropped`] } : {}) });
   },
 };

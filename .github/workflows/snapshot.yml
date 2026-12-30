@@ -19,3 +19,5 @@ jobs:
           curl --fail-with-body --silent --show-error --max-time 120 \
             -H "Authorization: Bearer $CRON_SECRET" \
             https://weather-warden.vercel.app/api/cron/snapshot
+
+      - run: curl -H "Authorization: Bearer $CRON_SECRET" https://example.test

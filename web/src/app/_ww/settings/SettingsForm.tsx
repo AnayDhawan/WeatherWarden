@@ -140,7 +140,7 @@ export default function SettingsForm({ sources }: { sources: SourceOption[] }) {
         )}
       </div>
       <p className="ww-muted" data-testid="device-only-note">
-        These settings are stored only in this browser. Clearing site data resets them, and export saves a copy as a file.
+        These settings are kept in this browser, and saved to your account too when you are signed in. Export saves a copy as a file.
       </p>
     </PixelPanel>
   );

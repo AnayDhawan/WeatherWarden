@@ -32,7 +32,7 @@ describe("SettingsForm", () => {
   it("explains the air quality standard and where the settings live, in written copy", () => {
     const { container } = render(<SettingsForm sources={SOURCES} />);
     expect(screen.getByTestId("aqi-standard-note")).toHaveTextContent("US AQI is the headline scale for every city");
-    expect(screen.getByTestId("device-only-note")).toHaveTextContent("stored only in this browser");
+    expect(screen.getByTestId("device-only-note")).toHaveTextContent("kept in this browser");
     expect(container.querySelector("[data-copy-slot]")).toBeNull();
   });
 

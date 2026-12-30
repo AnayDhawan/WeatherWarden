@@ -5,6 +5,9 @@ import { beforeAll, describe, expect, it, vi } from "vitest";
 type Row = Record<string, unknown>;
 const tables: Record<string, Row[]> = { api_keys: [], entitlements: [{ user_id: "u1", role: "developer" }] };
 
+// Set to make another key appear during an insert, and the take-back fail.
+let race = false;
+
 function query(table: string) {
   const tests: ((r: Row) => boolean)[] = [];
   let change: Row | null = null;
@@ -21,8 +24,10 @@ function query(table: string) {
     insert: (row: Row) => {
       added = { id: `k${tables[table].length + 1}`, revoked_at: null, ...row };
       tables[table].push(added);
+      if (race) tables[table].push({ ...added, id: "other", key_hash: "other" });
       return q;
     },
+    delete: () => ({ eq: async () => ({ error: race ? { message: "down" } : null }) }),
     update: (row: Row) => ((change = row), q),
     eq: (column: string, value: unknown) => (tests.push((r) => r[column] === value), q),
     is: (column: string, value: unknown) => (tests.push((r) => r[column] === value), q),
@@ -95,16 +100,33 @@ describe("API keys", () => {
   it("note the last use at most every five minutes, and stop with the developer role", async () => {
     const { key, record } = (await (await POST(account("POST", { name: "later" }))).json()) as { key: string; record: { id: string } };
     const row = tables.api_keys.find((r) => r.id === record.id)!;
-    const recent = new Date().toISOString();
+    const clock = vi.spyOn(Date, "now");
+    const start = new Date().getTime();
+    const recent = new Date(start).toISOString();
     row.last_used_at = recent;
     await call(key);
     expect(row.last_used_at).toBe(recent);
     row.last_used_at = "2000-01-01T00:00:00.000Z";
+    // Inside the minute the key comes from memory: no database, so nothing is written.
+    await call(key);
+    expect(row.last_used_at).toBe("2000-01-01T00:00:00.000Z");
+    clock.mockReturnValue(start + 61_000);
     await call(key);
     await vi.waitFor(() => expect(row.last_used_at).not.toBe("2000-01-01T00:00:00.000Z"));
     tables.entitlements[0].role = "user";
+    clock.mockReturnValue(start + 122_000);
     expect((await call(key, "203.0.113.2")).status).toBe(401);
     tables.entitlements[0].role = "developer";
+    clock.mockRestore();
+  });
+
+  it("say so when a key over the limit cannot be taken back", async () => {
+    race = true;
+    tables.api_keys = Array.from({ length: 4 }, (_, i) => ({ id: `old${i}`, user_id: "u1", revoked_at: null }));
+    const res = await POST(account("POST", { name: "sixth" }));
+    expect(res.status).toBe(502);
+    expect(await res.json()).toMatchObject({ error: "store-failed" });
+    race = false;
   });
 
   it("answer 401 for a key that does not exist", async () => {

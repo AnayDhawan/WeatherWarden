@@ -14,28 +14,38 @@ export const KEY_REQUESTS_PER_MINUTE = 600;
 /** Sign-in mails a minute per client. The mail quota is small and shared by everyone. */
 export const EMAILS_PER_MINUTE = 3;
 
-const PREFIX: Record<number, string> = { [REQUESTS_PER_MINUTE]: "weatherwarden-api", [KEY_REQUESTS_PER_MINUTE]: "weatherwarden-key", [EMAILS_PER_MINUTE]: "weatherwarden-email" };
 
-const limiters = new Map<number, Ratelimit | null>();
+// Sign-in mails per hour, to one mailbox and in total: many addresses could still drain the shared mail quota.
+export const EMAILS_PER_HOUR_PER_MAILBOX = 5;
+export const EMAILS_PER_HOUR_TOTAL = 30;
 
-function getLimiter(perMinute: number): Ratelimit | null {
-  const made = limiters.get(perMinute);
+// The Redis prefix of each limit.
+const LIMITS = {
+  "weatherwarden-api": [REQUESTS_PER_MINUTE, "1 m"],
+  "weatherwarden-key": [KEY_REQUESTS_PER_MINUTE, "1 m"],
+  "weatherwarden-email": [EMAILS_PER_MINUTE, "1 m"],
+  "weatherwarden-email-mailbox": [EMAILS_PER_HOUR_PER_MAILBOX, "1 h"],
+  "weatherwarden-email-total": [EMAILS_PER_HOUR_TOTAL, "1 h"],
+} as const;
+
+type LimitName = keyof typeof LIMITS;
+
+const limiters = new Map<LimitName, Ratelimit | null>();
+
+function getLimiter(name: LimitName): Ratelimit | null {
+  const made = limiters.get(name);
   if (made !== undefined) return made;
 
   const url = process.env.UPSTASH_REDIS_REST_URL;
   const token = process.env.UPSTASH_REDIS_REST_TOKEN;
 
   // No credentials means no limiting, not a crash.
+  const [max, window] = LIMITS[name];
   const limiter =
     url && token
-      ? new Ratelimit({
-          redis: new Redis({ url, token }),
-          limiter: Ratelimit.slidingWindow(perMinute, "1 m"),
-          analytics: false,
-          prefix: PREFIX[perMinute],
-        })
+      ? new Ratelimit({ redis: new Redis({ url, token }), limiter: Ratelimit.slidingWindow(max, window), analytics: false, prefix: name })
       : null;
-  limiters.set(perMinute, limiter);
+  limiters.set(name, limiter);
   return limiter;
 }
 
@@ -139,8 +149,8 @@ export type RateLimitResult = {
   retryAfterSeconds: number;
 };
 
-async function limit(perMinute: number, key: string): Promise<RateLimitResult | null> {
-  const ratelimit = getLimiter(perMinute);
+async function count(name: LimitName, key: string): Promise<RateLimitResult | null> {
+  const ratelimit = getLimiter(name);
   if (!ratelimit) return null;
 
   try {
@@ -158,18 +168,30 @@ async function limit(perMinute: number, key: string): Promise<RateLimitResult | 
   }
 }
 
+const secretHash = (key: string) => hashedKey(key, process.env.UPSTASH_REDIS_REST_TOKEN ?? "");
+
 /** Null means no opinion (no store configured, or the store failed): the request proceeds. */
 export function checkRateLimit(headers: Headers): Promise<RateLimitResult | null> {
-  return limit(REQUESTS_PER_MINUTE, hashedKey(rateLimitKey(headers), process.env.UPSTASH_REDIS_REST_TOKEN ?? ""));
-}
-
-export function checkEmailRateLimit(headers: Headers): Promise<RateLimitResult | null> {
-  return limit(EMAILS_PER_MINUTE, hashedKey(rateLimitKey(headers), process.env.UPSTASH_REDIS_REST_TOKEN ?? ""));
+  return count("weatherwarden-api", secretHash(rateLimitKey(headers)));
 }
 
 /** A request with a valid API key is counted against the key's id, not the address. */
 export function checkKeyRateLimit(keyId: string): Promise<RateLimitResult | null> {
-  return limit(KEY_REQUESTS_PER_MINUTE, keyId);
+  return count("weatherwarden-key", keyId);
+}
+
+/** The first mail limit that is used up, else null. A refused request does not count against the later ones. */
+export async function checkEmailRateLimit(headers: Headers, email: string): Promise<RateLimitResult | null> {
+  const checks: Array<[LimitName, string]> = [
+    ["weatherwarden-email", rateLimitKey(headers)],
+    ["weatherwarden-email-mailbox", email.toLowerCase()],
+    ["weatherwarden-email-total", "all"],
+  ];
+  for (const [name, key] of checks) {
+    const result = await count(name, secretHash(key));
+    if (result && !result.ok) return result;
+  }
+  return null;
 }
 
 /** Test seam: forces the limiters to be rebuilt after env vars change. */

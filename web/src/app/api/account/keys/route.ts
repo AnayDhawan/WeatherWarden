@@ -30,7 +30,9 @@ export function POST(req: Request) {
     // Requests made at the same moment can all pass the count above, so count again and take this one back.
     const now = await admin.from("api_keys").select("id").eq("user_id", user.id).is("revoked_at", null);
     if (now.error || now.data.length > MAX_ACTIVE) {
-      await admin.from("api_keys").delete().eq("id", data.id);
+      const undo = await admin.from("api_keys").delete().eq("id", data.id);
+      // The extra key is still active: say so instead of "too many".
+      if (undo.error) return answer({ error: "store-failed", keyStillActive: data.id }, 502);
       return answer({ error: "too-many-keys", max: MAX_ACTIVE }, 409);
     }
     return answer({ key, record: data }, 201);

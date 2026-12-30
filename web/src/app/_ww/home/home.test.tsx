@@ -15,7 +15,7 @@ import HomeFigures from "./HomeFigures";
 import HomeOpen from "./HomeOpen";
 import Reveal from "./Reveal";
 import { FAQ_TOPICS } from "./faqTopics";
-import { COUNTED_ON, FEATURED_SLUGS, cityCount, featuredCities, homeFacts } from "./homeData";
+import { FEATURED_SLUGS, cityCount, featuredCities, homeFacts } from "./homeData";
 import { aqiNow, liveCity, nowTemp } from "./homeLive";
 import { STATE_MEANING, stateExamples } from "./stateExamples";
 import TileHeadlines from "./TileHeadlines";
@@ -64,14 +64,14 @@ describe("home data", () => {
     expect(featuredCities().map((c) => c.slug)).toEqual([...FEATURED_SLUGS]);
   });
 
-  it("the four counts come from config and the registry, and carry the day they were counted", () => {
+  it("the four counts come from config and the registry, each with a plain note and no date", () => {
     const facts = homeFacts();
     expect(facts.map((f) => f.label)).toEqual(["cities", "time zones", "wards and districts", "data sources"]);
     expect(facts[0].value).toBe(loadCities().length);
     expect(cityCount()).toBe(loadCities().length);
     for (const f of facts) expect(f.value).toBeGreaterThan(0);
     expect(facts[1].value).toBeLessThanOrEqual(facts[0].value);
-    expect(COUNTED_ON).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    for (const f of facts) expect(f.note.length).toBeGreaterThan(10);
   });
 
   it("the recorded values the mocks use are the ones the city page shows", async () => {
@@ -105,13 +105,24 @@ describe("state examples", () => {
     }
   });
 
-  it("stale and outside coverage have no recorded example, so no number; no live data is a real city with nothing", async () => {
+  it("stale and outside coverage have no example value, so no number; no live data is a real city with nothing", async () => {
     const by = Object.fromEntries(stateExamples(await liveCity("singapore"), { name: "Nairobi" }).map((e) => [e.state, e]));
     expect(by.stale.stat).toBeNull();
     expect(by["outside coverage"].stat).toBeNull();
     expect(by["no live data"].stat).toEqual({ label: "temperature", value: null, date: null });
     expect(by["no live data"].where).toBe("Nairobi");
     expect(by["no live data"].recorded).toBeNull();
+  });
+
+  it("when the first city cannot show a state, the next city does, so the card is never left empty", async () => {
+    const sg = (await liveCity("singapore"))!;
+    const berlin = (await liveCity("berlin"))!;
+    // Singapore's temperature filled by a model: it cannot be the observed example
+    const modelledSg = { ...sg, snapshot: { ...sg.snapshot, now: { ...sg.snapshot.now, temp: { ...sg.snapshot.now.temp, method: "model-fill" } } } };
+    const by = Object.fromEntries(stateExamples(modelledSg, null, [berlin]).map((e) => [e.state, e]));
+    expect(by.observed.stat).toMatchObject({ label: "temperature" });
+    expect(by.observed.where).toBe("Berlin");
+    expect(by.modelled.where).toBe("Singapore");
   });
 
   it("with no recording at all every example drops its number", () => {
@@ -186,10 +197,10 @@ describe("home sections", () => {
       observed: /temperature.*29.*°C.*observed/,
       modelled: /feels like.*35.*°C.*modelled.*Open-Meteo forecast/,
       partial: /humidity.*87.*%.*partial/,
-      stale: /no recorded example/,
+      stale: /no example value right now/,
       unvalidated: /WBGT in shade.*27.*°C.*unvalidated/,
       "no live data": /Nairobi.*no live data.*data date unknown/,
-      "outside coverage": /no recorded example/,
+      "outside coverage": /no example value right now/,
     };
     for (const r of radios) {
       fireEvent.click(r);
@@ -197,7 +208,7 @@ describe("home sections", () => {
       expect(r).toBeChecked();
       expect(result.textContent ?? "").toMatch(expected[v]);
       expect(result).toHaveTextContent(STATE_MEANING[v as keyof typeof STATE_MEANING]);
-      // a state with no recorded example never shows a number
+      // a state with no example value never shows a number
       if (v === "stale" || v === "outside coverage") expect(result.querySelector(".ww-stat")).toBeNull();
     }
     // one quiet provenance line under a recorded number, none under a state without one
@@ -286,13 +297,14 @@ describe("home sections", () => {
     expect(container.textContent).not.toMatch(/TODO|not built/);
   });
 
-  it("figures: four numbers over labels and the day they were counted, no head", () => {
+  it("figures: four numbers with a label and a note each, no head and no date", () => {
     render(<HomeFigures />);
     const items = within(screen.getByTestId("home-facts")).getAllByRole("listitem");
     expect(items).toHaveLength(4);
-    for (const li of items) expect(li.querySelectorAll("span")).toHaveLength(2);
+    for (const li of items) expect(li.querySelectorAll("span")).toHaveLength(3);
     expect(screen.queryByRole("heading")).toBeNull();
-    expect(screen.getByText(COUNTED_ON).tagName).toBe("TIME");
+    expect(document.querySelector("time")).toBeNull();
+    expect(screen.queryByText(/as of/i)).toBeNull();
   });
 
   it("FAQ: six closed rows, one group, a short real answer each", () => {

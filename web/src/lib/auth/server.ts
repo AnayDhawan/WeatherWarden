@@ -34,8 +34,8 @@ export async function markSignedIn(signedIn: boolean): Promise<void> {
   else jar.delete(SIGNED_IN_COOKIE);
 }
 
-export function answer(body: object, status = 200): Response {
-  return Response.json(body, { status, headers: { "Cache-Control": "no-store" } });
+export function answer(body: object, status = 200, headers: Record<string, string> = {}): Response {
+  return Response.json(body, { status, headers: { "Cache-Control": "no-store", ...headers } });
 }
 
 /** A page on another site must not be able to act with the visitor's cookies. */

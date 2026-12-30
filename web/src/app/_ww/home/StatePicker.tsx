@@ -34,7 +34,7 @@ export default function StatePicker({ examples }: { examples: StateExample[] }) 
         ) : (
           <>
             <StateBadge state={cur.state} />
-            <p className="ww-hpick__none">no recorded example</p>
+            <p className="ww-hpick__none">no example value right now</p>
           </>
         )}
         <p className="ww-hpick__meaning">{cur.meaning}</p>

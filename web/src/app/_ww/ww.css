@@ -232,6 +232,13 @@
 .ww-card strong, .ww-card span { display: block; }
 .ww-card strong { font-weight: 600; }
 .ww-card span { font-size: var(--ww-fs-small); }
+/* On a phone the endpoint table scrolls sideways instead of breaking words. */
+@media (max-width: 640px) {
+  [data-testid="api-endpoints"] :is(th, td, code) { white-space: nowrap; }
+}
+.ww-docshot { width: fit-content; max-width: 100%; margin: var(--ww-space-2) 0; }
+.ww-docshot img { display: block; max-width: 100%; height: auto; border: 1px solid var(--ww-border); border-radius: var(--ww-radius); }
+.ww-docshot figcaption { font-size: var(--ww-fs-small); color: var(--ww-dim); margin-top: var(--ww-space-1); }
 .ww-dl { display: grid; grid-template-columns: max-content 1fr; gap: 0.25rem 1.5rem; margin: 0 0 1.5rem; }
 .ww-dl dt { font-weight: 600; }
 .ww-dl dd { margin: 0; }
@@ -374,7 +381,7 @@ html:not([data-ww-scroll="custom"]) .ww-scrolltrack { display: none; }
 
 /* Docs home: a card per page. */
 .ww-grid--docs { grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); }
-.ww-grid--docs .ww-card { min-height: 4.5rem; display: flex; align-items: center; }
+.ww-grid--docs .ww-card { min-height: 4.5rem; display: flex; flex-direction: column; justify-content: center; }
 /* Sources: one full width card per source, so a long licence line is not squeezed. The card opens with two chips (in use, commercial use), then the credit,
    the licence and the terms. From 52 rem the credit sits left and the licence lines right. The id is the anchor the footer and the data pages link to. */
 .ww-sources { display: grid; grid-template-columns: 1fr; gap: var(--ww-space-2); list-style: none; margin: 0; padding: 0; }

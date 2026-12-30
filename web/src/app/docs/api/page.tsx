@@ -40,7 +40,8 @@ export default function ApiDocPage() {
       </section>
       <section aria-labelledby="api-endpoints">
         <h2 id="api-endpoints">Endpoints</h2>
-        <table data-testid="api-endpoints">
+        {/* focusable so the sideways scroll works from the keyboard */}
+        <table data-testid="api-endpoints" tabIndex={0} aria-label="Endpoints">
           <thead>
             <tr>
               <th scope="col">Path</th>

@@ -9,15 +9,17 @@
  */
 .ww-footer {
   --ww-footer-pill-radius: 999px;
+  /* charcoal, one step darker than the dark page ground (which is charcoal too), so the footer reads as its own plate in both themes */
+  --ww-footer-bg: color-mix(in srgb, var(--ww-charcoal) 70%, black);
   --ww-footer-line: color-mix(in srgb, var(--ww-fg) 14%, transparent);
   --ww-footer-line-soft: color-mix(in srgb, var(--ww-fg) 9%, transparent);
   position: relative;
   overflow: hidden;
   margin-top: 0;
-  background: var(--ww-bg);
+  background: var(--ww-footer-bg);
   color: var(--ww-fg);
-  /* night on night has no edge of its own, so the footer carries a rule on top */
-  border-top: 1px solid var(--ww-border);
+  /* the dark page and the footer are both near charcoal, so the footer also carries a rule on top */
+  border-top: 1px solid var(--ww-border-strong);
   font-size: var(--ww-fs-small);
   line-height: 1.5;
 }

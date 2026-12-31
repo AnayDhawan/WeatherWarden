@@ -39,7 +39,7 @@ jobs:
         # The runner's installed Google Chrome, so nothing is downloaded.
         run: |
           npm start -- -p 3000 &
-          for i in $(seq 60); do
+          for _ in $(seq 60); do
             curl -sf http://localhost:3000/dashboard >/dev/null && break
             sleep 1
           done

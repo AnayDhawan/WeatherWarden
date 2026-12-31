@@ -14,6 +14,17 @@ export default function DocsFrame({ header, current, children }: { header: React
   return (
     <div className="ww-docs">
       {header}
+      {current ? (
+        <nav className="ww-docsnav" aria-label="Docs pages">
+          <ul>
+            {DOCS.map((doc) => (
+              <li key={doc.slug}>
+                <Link href={`/docs/${doc.slug}`} aria-current={doc.slug === current ? "page" : undefined}>{doc.title}</Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      ) : null}
       {children}
       {prev || next ? (
         <nav className="ww-docspager" aria-label="Previous and next docs page" data-testid="docs-pager">

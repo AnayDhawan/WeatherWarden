@@ -24,7 +24,7 @@ export type CityData =
       /** True while pages show the recorded replay, not live data. */
       replay: boolean;
     }
-  | { status: "no-live-data"; reason: string; provenance: Provenance[]; clock: string; replay: boolean };
+  | { status: "no-live-data"; reason: string; provenance: Provenance[]; clock: string; replay: boolean; recordingMissing?: boolean };
 
 export const RECORDED_AT: string = JSON.parse(fs.readFileSync(path.join(FIXTURE_DIR, "RECORDED_AT.json"), "utf8")).iso;
 
@@ -39,28 +39,34 @@ export function replayService(wrap?: (f: typeof fetch) => typeof fetch) {
   });
 }
 
-// One service per city, not one for the build: a service keeps one circuit breaker per source, and the replay clock never moves, so
-// the cities with no recordings (their Open-Meteo calls fail) opened the breaker for every city built after them and the four
-// anchor cities showed "no live data" in the built site (#4).
-const services = new Map<string, ReturnType<typeof replayService>>();
-function serviceFor(slug: string) {
-  let svc = services.get(slug);
-  if (!svc) services.set(slug, (svc = replayService()));
-  return svc;
-}
+// The replay clock is fixed. Cache the completed fixture result, not a mutable circuit
+// breaker that would report a different failure on a second render of the same city.
+const recordings = new Map<string, Promise<CityData>>();
 
 /** With a service given, builds from it. Without one, the stored hourly snapshot, else the replay. */
 export async function loadCityData(slug: string, svc?: ReturnType<typeof replayService>): Promise<CityData> {
-  if (demoMode()) svc = serviceFor(slug);
-  if (!svc) {
+  if (svc) return buildReplay(slug, svc, false);
+  // Explicit recorded demo mode never reads the stored hourly snapshot.
+  if (!demoMode()) {
     const stored = await readStored(slug, { next: { revalidate: 3600 } });
     if (stored) return { status: "ok", snapshot: stored.snapshot, aqBySource: stored.aqBySource, clock: new Date().toISOString(), replay: false };
-    svc = serviceFor(slug);
   }
+  let result = recordings.get(slug);
+  if (!result) {
+    result = buildReplay(slug, replayService(), true).catch((error: unknown) => {
+      recordings.delete(slug);
+      throw error;
+    });
+    recordings.set(slug, result);
+  }
+  return result;
+}
+
+async function buildReplay(slug: string, svc: ReturnType<typeof replayService>, automatic: boolean): Promise<CityData> {
   const local = localIndexFor(slug);
   const r = await svc.get(slug, local ? { local } : undefined);
   if (r.status === "unknown-city") throw new Error(`unknown city: ${slug}`);
-  if (r.status === "no-live-data") return { status: "no-live-data", reason: r.reason, provenance: r.provenance, clock: RECORDED_AT, replay: true };
+  if (r.status === "no-live-data") return { status: "no-live-data", reason: r.reason, provenance: r.provenance, clock: RECORDED_AT, replay: true, recordingMissing: automatic && r.provenance.some((p) => /\bHTTP 599\b/.test(p.note ?? "")) };
   const aqBySource: Record<string, CitySnapshot["aq"]> = { blend: r.snapshot.aq };
   for (const p of r.snapshot.provenance) {
     if (!p.ok || !p.role.includes("aq")) continue;

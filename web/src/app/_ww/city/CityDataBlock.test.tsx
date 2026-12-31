@@ -129,6 +129,17 @@ describe("city data block from the recorded replay", () => {
     expect(screen.queryByTestId("placeholder")).toBeNull();
   });
 
+  it("missing recording is not an outage and links only to available alternatives", async () => {
+    const [d, again] = await Promise.all([loadCityData("london"), loadCityData("london")]);
+    expect(again).toEqual(d);
+    render(<CityDataBlock city={loadCity("london")!} data={d} alternatives={[{ slug: "mumbai", name: "Mumbai" }]} />);
+    expect(screen.getByTestId("no-live-reason")).toHaveTextContent("not in the recorded set");
+    expect(screen.queryByTestId("replay-label")).toBeNull();
+    expect(within(screen.getByTestId("cities-with-data")).getByRole("link", { name: "Mumbai" })).toHaveAttribute("href", "/mumbai");
+    expect(screen.getByTestId("provenance-list")).not.toHaveTextContent("HTTP 599");
+    expect(screen.getByTestId("provenance-list")).toHaveTextContent("request failed");
+  });
+
   it("hourly strip: one tab stop, arrow keys move between hours", async () => {
     show("singapore", await data("singapore"));
     const cells = screen.getByTestId("hourly-strip").querySelectorAll("li");

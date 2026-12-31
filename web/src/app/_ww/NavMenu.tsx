@@ -95,10 +95,12 @@ export default function NavMenu({ groups }: { groups: NavGroup[] }) {
                     <Link
                       href={i.href}
                       aria-current={pathname === i.href ? "page" : undefined}
+                      aria-label={i.availability === "none" ? `${i.label} no live data` : undefined}
                       data-testid={i.href === "/settings" ? "settings-link" : undefined}
                       onClick={() => setOpen(null)}
                     >
-                      {i.label}
+                      <span>{i.label}</span>
+                      {i.availability === "none" ? <span className="ww-nav__status"> no live data</span> : null}
                     </Link>
                   </li>
                 ))}

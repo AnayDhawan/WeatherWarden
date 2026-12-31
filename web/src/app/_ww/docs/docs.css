@@ -89,3 +89,9 @@
 [data-testid="api-endpoints"] tbody td { border-bottom: 1px solid var(--ww-border); }
 [data-testid="api-endpoints"] td:first-child { white-space: nowrap; }
 [data-testid="api-limits"] th { font-weight: 600; padding-right: var(--ww-space-3); }
+
+.ww-docs .ww-pagehead { margin-bottom: var(--ww-space-2); padding-bottom: var(--ww-space-2); }
+.ww-docsnav { margin-bottom: var(--ww-space-3); }
+.ww-docsnav ul { display: flex; flex-wrap: wrap; gap: 0 var(--ww-space-2); list-style: none; padding: 0; margin: 0; }
+.ww-shell .ww-docsnav a { display: inline-flex; align-items: center; min-height: 44px; font-size: var(--ww-fs-small); }
+.ww-shell .ww-docsnav a[aria-current="page"] { font-weight: 600; text-decoration-thickness: 2px; }

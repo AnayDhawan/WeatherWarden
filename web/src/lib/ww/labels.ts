@@ -50,7 +50,7 @@ export function plainCode(code: string): string {
 
 /** A source's note as a visitor reads it. A missing key is the operator's business: the name of the setting never shows. */
 export function plainNote(note: string): string {
-  return plainCode(note.replace(/^skipped: [A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+ is not set$/, "skipped: no access key is set").replace(/\b[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+\b/g, "a setting"));
+  return plainCode(note.replace(/\bHTTP 599\b/g, "request failed").replace(/^skipped: [A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+ is not set$/, "skipped: no access key is set").replace(/\b[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+\b/g, "a setting"));
 }
 
 /** The codes with a written label, for tests. */

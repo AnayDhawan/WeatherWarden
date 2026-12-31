@@ -35,6 +35,22 @@ jobs:
       - run: npm run eval:test
       - run: npm run sync:check
       - run: npm run size
+      - name: Phase one browser checks
+        run: |
+          npx playwright install --with-deps chromium
+          npm run e2e -- phase1.spec.ts
+      - name: Phase one screenshot checks
+        run: |
+          npm run start -- -p 3100 -H 127.0.0.1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for _ in $(seq 1 30); do
+            curl -fsS http://127.0.0.1:3100/ >/dev/null && break
+            sleep 1
+          done
+          CHROMIUM_PATH="$(node -e 'console.log(require("playwright-core").chromium.executablePath())')"
+          export CHROMIUM_PATH
+          BASE_URL=http://127.0.0.1:3100 ROUTES=/,/about,/cities,/settings,/mumbai,/docs,/methodology node e2e/shots.mjs
       - name: Check old names
         working-directory: .
         run: bash scripts/check-rebrand.sh

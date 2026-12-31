@@ -1,0 +1,240 @@
+{
+  "berlin": [
+    {
+      "id": "00400",
+      "lat": 52.631,
+      "lon": 13.5021,
+      "elev": 60.0,
+      "name": "Berlin-Buch",
+      "center_km": 13.374119116550405
+    },
+    {
+      "id": "00403",
+      "lat": 52.4537,
+      "lon": 13.3017,
+      "elev": 51.0,
+      "name": "Berlin-Dahlem (FU)",
+      "center_km": 10.772542622464718
+    },
+    {
+      "id": "00420",
+      "lat": 52.5447,
+      "lon": 13.5598,
+      "elev": 61.0,
+      "name": "Berlin-Marzahn",
+      "center_km": 10.346303358612579
+    },
+    {
+      "id": "00427",
+      "lat": 52.3805,
+      "lon": 13.5304,
+      "elev": 46.0,
+      "name": "Berlin Brandenburg",
+      "center_km": 17.94171747035463
+    },
+    {
+      "id": "00433",
+      "lat": 52.4676,
+      "lon": 13.402,
+      "elev": 48.0,
+      "name": "Berlin-Tempelhof",
+      "center_km": 6.338893337181527
+    },
+    {
+      "id": "03376",
+      "lat": 52.5176,
+      "lon": 14.1232,
+      "elev": 64.0,
+      "name": "Müncheberg",
+      "center_km": 48.2241253762969
+    },
+    {
+      "id": "03987",
+      "lat": 52.3812,
+      "lon": 13.0622,
+      "elev": 81.0,
+      "name": "Potsdam",
+      "center_km": 28.47093196276241
+    },
+    {
+      "id": "05745",
+      "lat": 52.9664,
+      "lon": 13.3268,
+      "elev": 51.0,
+      "name": "Zehdenick",
+      "center_km": 49.473567808516265
+    },
+    {
+      "id": "05825",
+      "lat": 52.6198,
+      "lon": 12.7867,
+      "elev": 41.0,
+      "name": "Nauen-Berge",
+      "center_km": 43.47329701844195
+    },
+    {
+      "id": "07389",
+      "lat": 52.7461,
+      "lon": 13.8427,
+      "elev": 83.0,
+      "name": "Heckelberg-Brunow",
+      "center_km": 38.18917466542292
+    }
+  ],
+  "hamburg": [
+    {
+      "id": "00591",
+      "lat": 53.3911,
+      "lon": 10.6878,
+      "elev": 45.0,
+      "name": "Boizenburg",
+      "center_km": 49.44954730778692
+    },
+    {
+      "id": "00760",
+      "lat": 53.3629,
+      "lon": 9.9435,
+      "elev": 83.0,
+      "name": "Rosengarten-Klecken",
+      "center_km": 21.031135836142447
+    },
+    {
+      "id": "01736",
+      "lat": 53.5731,
+      "lon": 10.6797,
+      "elev": 26.0,
+      "name": "Grambek",
+      "center_km": 45.623569155185045
+    },
+    {
+      "id": "01975",
+      "lat": 53.6332,
+      "lon": 9.9881,
+      "elev": 11.0,
+      "name": "Hamburg-Fuhlsbüttel",
+      "center_km": 9.252267691167713
+    },
+    {
+      "id": "01981",
+      "lat": 53.4776,
+      "lon": 9.8957,
+      "elev": 4.0,
+      "name": "Hamburg-Neuwiedenthal",
+      "center_km": 10.18268567150463
+    },
+    {
+      "id": "04039",
+      "lat": 53.7331,
+      "lon": 9.8776,
+      "elev": 11.0,
+      "name": "Quickborn",
+      "center_km": 21.66611446015245
+    },
+    {
+      "id": "04857",
+      "lat": 53.5534,
+      "lon": 9.6097,
+      "elev": 2.0,
+      "name": "Mittelnkirchen-Hohenfelde",
+      "center_km": 25.125658590499235
+    },
+    {
+      "id": "05280",
+      "lat": 53.9224,
+      "lon": 10.2267,
+      "elev": 33.0,
+      "name": "Wittenborn",
+      "center_km": 44.23878642971032
+    },
+    {
+      "id": "06093",
+      "lat": 53.2139,
+      "lon": 10.4704,
+      "elev": 62.0,
+      "name": "Wendisch Evern",
+      "center_km": 49.11130016871057
+    }
+  ],
+  "munich": [
+    {
+      "id": "00142",
+      "lat": 48.4075,
+      "lon": 11.2946,
+      "elev": 495.0,
+      "name": "Altomünster-Pipinsried",
+      "center_km": 36.54261756172706
+    },
+    {
+      "id": "00217",
+      "lat": 47.8774,
+      "lon": 11.3643,
+      "elev": 670.0,
+      "name": "Attenkam",
+      "center_km": 32.84741058543075
+    },
+    {
+      "id": "01103",
+      "lat": 48.1003,
+      "lon": 11.9872,
+      "elev": 592.0,
+      "name": "Ebersberg-Halbing",
+      "center_km": 30.869584894501827
+    },
+    {
+      "id": "01262",
+      "lat": 48.3477,
+      "lon": 11.8134,
+      "elev": 446.0,
+      "name": "München-Flughafen",
+      "center_km": 29.33570567569377
+    },
+    {
+      "id": "02319",
+      "lat": 47.8823,
+      "lon": 11.6961,
+      "elev": 685.0,
+      "name": "Holzkirchen",
+      "center_km": 29.719581345861652
+    },
+    {
+      "id": "03379",
+      "lat": 48.1632,
+      "lon": 11.5429,
+      "elev": 515.0,
+      "name": "München-Stadt",
+      "center_km": 3.7627737242673702
+    },
+    {
+      "id": "05404",
+      "lat": 48.4024,
+      "lon": 11.6946,
+      "elev": 477.0,
+      "name": "Weihenstephan-Dürnast",
+      "center_km": 30.810157831005508
+    },
+    {
+      "id": "05538",
+      "lat": 47.8827,
+      "lon": 11.1576,
+      "elev": 551.0,
+      "name": "Wielenbach (Demollstr.)",
+      "center_km": 41.99631916449165
+    },
+    {
+      "id": "06346",
+      "lat": 48.207,
+      "lon": 11.2035,
+      "elev": 531.0,
+      "name": "Maisach-Galgen",
+      "center_km": 28.627232478730694
+    },
+    {
+      "id": "07431",
+      "lat": 48.013,
+      "lon": 11.5524,
+      "elev": 604.0,
+      "name": "Oberhaching-Laufzorn",
+      "center_km": 13.890031338390504
+    }
+  ]
+}

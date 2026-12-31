@@ -10,6 +10,7 @@ import HeroScenery from "./kit/HeroScenery";
 import NavMenu from "./NavMenu";
 import ScrollThumb from "./ScrollThumb";
 import { usePagePath } from "./usePagePath";
+import { useHeaderPeek } from "./useHeaderPeek";
 import SiteFooter from "./footer/SiteFooter";
 import "./ww.css";
 import "./kit/kit.css";
@@ -30,7 +31,7 @@ const getScrolledServer = () => false;
  * The frame every route shares: skip link, a sticky header with the wordmark and the nav menus, main, and the footer (SiteFooter: a call to action,
  * the lit wordmark, the logo and theme control, three columns of links, a base bar). The theme is system (the device decides), day or dark; the footer is always charcoal.
  * On the home page the header stays hidden at the top (the hero carries the logo) and shows solid once the visitor starts scrolling;
- * tabbing into it brings it into view too.
+ * tabbing into it, or moving a mouse to the top edge of the window, brings it into view too.
  */
 export default function WwShell({ children, cities = [] }: { children: ReactNode; cities?: { slug: string; name: string; availability?: "live" | "recorded" | "none" }[] }) {
   const theme = useTheme();
@@ -82,7 +83,9 @@ export default function WwShell({ children, cities = [] }: { children: ReactNode
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
   }, [theme]);
-  const over = isHome && !scrolled;
+  // At the top of the home page a mouse can bring the hidden header in by moving to the top edge of the window (useHeaderPeek).
+  const peek = useHeaderPeek(isHome && !scrolled, headerRef);
+  const over = isHome && !scrolled && !peek;
   // On a strip page the bar is clear over the picture at the top (night colours, the strip is always night art) and turns solid on the first scroll.
   const onStrip = hasStrip && !scrolled;
   // Brand rule: the wordmark goes in headers, never next to the monogram.

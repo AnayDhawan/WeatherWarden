@@ -15,6 +15,11 @@ export function wardTitle(city: City, ward: Ward): string {
   return /^[A-Za-z0-9/-]{1,4}$/.test(ward.name) ? `${cap(wardUnit(city))} ${ward.name}` : ward.name;
 }
 
+/** The last breadcrumb: the title with the unit word lowercase like every other structural crumb ("ward F/S"). Names that stand alone are written as they are. */
+export function wardCrumb(city: City, ward: Ward): string {
+  return /^[A-Za-z0-9/-]{1,4}$/.test(ward.name) ? `${wardUnit(city)} ${ward.name}` : ward.name;
+}
+
 /** "Planning area": the start of the line under the title ("Planning area in Singapore"). */
 export function wardKind(city: City): string {
   return cap(wardUnit(city));

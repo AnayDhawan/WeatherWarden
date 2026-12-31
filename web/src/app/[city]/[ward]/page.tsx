@@ -20,7 +20,7 @@ import { WARD_ICON_NAMES, type WardIconName } from "@/app/_ww/kit/iconNames";
 import CityDataBlock from "@/app/_ww/city/CityDataBlock";
 import UnitStat from "@/app/_ww/city/UnitStat";
 import WardStrip from "@/app/_ww/ward/WardStrip";
-import { wardKind, wardTitle } from "@/app/_ww/ward/wardLabels";
+import { wardCrumb, wardKind, wardTitle } from "@/app/_ww/ward/wardLabels";
 import { wardView } from "@/app/_ww/ward/wardFixture";
 import "@/app/_ww/ward/ward.css";
 
@@ -73,7 +73,7 @@ export default async function WardPage({ params }: { params: Promise<{ city: str
               { label: "home", href: "/" },
               { label: "cities", href: "/cities" },
               { label: city.name, href: `/${city.slug}` },
-              { label: title },
+              { label: wardCrumb(city, ward) },
             ]}
           />
         }

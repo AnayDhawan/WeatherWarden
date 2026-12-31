@@ -84,9 +84,9 @@ export default async function WardPage({ params }: { params: Promise<{ city: str
         }
       />
 
-      <PixelPanel as="section" title="modelled, not measured on your street" className="ww-honesty">
+      <PixelPanel as="section" title="city level data, not ward measurements" className="ww-honesty">
         <p data-testid="honesty-line">
-          Ward values are modelled from satellite and forecast data, not measured on your street. The panel marked city level is {city.name}&apos;s own reading, observed or
+          This page does not have ward level measurements or estimates. The panel marked city level shows {city.name}&apos;s data, observed or
           modelled as its badges say, with its date.
         </p>
       </PixelPanel>
@@ -136,7 +136,7 @@ export default async function WardPage({ params }: { params: Promise<{ city: str
               {/* the snapshot carries the temperature station distance (BUILD_STATUS QW4) and omits it when the temperature is modelled */}
               <p className="ww-cardnote" data-testid="temp-station-line">
                 {view.tempStationKm !== null
-                  ? `temperature: nearest station ${view.tempStationKm.toFixed(1)} km`
+                  ? `temperature: nearest station ${view.tempStationKm.toFixed(1)} km from city reference point`
                   : tempKind(s) === "modelled"
                     ? "temperature: a model value, no station used"
                     : "temperature: station distance not recorded"}
@@ -144,7 +144,7 @@ export default async function WardPage({ params }: { params: Promise<{ city: str
               {s.aq.usAqi ? (
                 <p className="ww-cardnote" data-testid="station-line">
                   {view.aqStationKm !== null
-                    ? `air quality: nearest station ${view.aqStationKm.toFixed(1)} km`
+                    ? `air quality: nearest station ${view.aqStationKm.toFixed(1)} km from city reference point`
                     : s.aq.kind === "modelled"
                       ? "air quality: a model value, no station used"
                       : "air quality: station distance not recorded"}

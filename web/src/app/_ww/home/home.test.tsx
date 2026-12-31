@@ -239,7 +239,7 @@ describe("home sections", () => {
     expect(tile.querySelector(".ww-hshare__foot")).toHaveTextContent("NEA Singapore via data.gov.sg, 2026-11-26 14:14 UTC");
   });
 
-  it("researcher tile: one mode, a Mumbai ward dashboard of real wards each marked modelled, the endpoint and the export chips", async () => {
+  it("researcher tile: one mode, a Mumbai ward dashboard of real wards each marked city data only, the endpoint and the export chips", async () => {
     render(await TileResearcher());
     const tile = screen.getByTestId("feat-researcher");
     const mumbai = (await liveCity("mumbai"))!;
@@ -249,13 +249,14 @@ describe("home sections", () => {
     expect(head).toHaveTextContent("Mumbai");
     expect(head).toHaveTextContent("29 °C");
     expect(head.querySelector("time")).toHaveTextContent("2026-11-26");
-    // three real wards, in registry order, each modelled and none with a number of its own
+    // three real wards, in registry order, each marked city data only and none with a number of its own
     const rows = within(screen.getByTestId("ward-rows")).getAllByRole("listitem");
     expect(rows).toHaveLength(3);
     rows.forEach((r, i) => {
       expect(r.querySelector(".ww-hres__code")).toHaveTextContent(wards[i].name);
       expect(r.querySelector(".ww-hres__area")).toHaveTextContent(wards[i].areas[0]);
-      expect(within(r).getByTestId("state-badge")).toHaveAttribute("data-state", "modelled");
+      expect(r).toHaveTextContent("city data only");
+      expect(within(r).queryByTestId("state-badge")).toBeNull();
       expect(r.textContent).not.toMatch(/\d/);
     });
     expect(tile.querySelector("code")!.textContent).toBe(`GET /api/v1/city/${mumbai.city.slug}/ward/${wards[0].id}`);

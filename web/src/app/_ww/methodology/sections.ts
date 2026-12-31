@@ -102,7 +102,7 @@ export const LIMITS = {
   id: "limits",
   title: "What we cannot know",
   items: [
-    "Neighbourhood values are modelled from satellite and forecast data, not measured on your street.",
+    "Ward pages show city level data, not measurements or estimates for individual wards.",
     "Airport stations read differently from the city centre. In Mumbai every temperature reading comes from an airport.",
     "Heat stress is estimated and unvalidated. Only Singapore has a published band to apply to it.",
     "Forecasts come from open models and can be wrong. Accuracy results appear only where there is ground truth to check them against.",

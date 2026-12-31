@@ -41,14 +41,14 @@ export default function AboutPage() {
           </li>
           <li>
             <strong>Researcher mode.</strong> Needs a login. API keys with higher limits, the MCP server that lets AI tools read the same data, developer tools, csv, json and
-            citation exports, and a ward level dashboard. Ward values are modelled from satellite and forecast data, not measured on your street.
+            citation exports, and a ward level dashboard. Ward pages do not provide ward level estimates.
           </li>
         </ul>
       </Section>
 
       <Section title="What it does not claim">
         <ul data-testid="about-limits">
-          <li>Neighbourhood values are modelled from satellite and forecast data, not measured on your street.</li>
+          <li>Ward pages show city level data, not measurements or estimates for individual wards.</li>
           <li>Forecasts come from open third party weather models. WeatherWarden adds local context and does not run a forecast model of its own.</li>
           <li>A number without a data date is never shown, and a missing number is shown as missing.</li>
         </ul>

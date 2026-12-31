@@ -17,6 +17,7 @@ describe("terminal card and embed", () => {
     const text = textCard(s, "Mumbai");
     expect(/^[\x20-\x7e\n]*$/.test(text)).toBe(true);
     expect(text).toContain(`${s.now.tempC} C`);
+    expect(text).toContain("does not resolve street hotspots or personal exposure");
     for (const p of s.provenance.filter((p) => p.ok)) expect(text).toContain(p.attribution.slice(0, 20));
   });
 

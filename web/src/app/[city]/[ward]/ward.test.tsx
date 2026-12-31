@@ -13,10 +13,10 @@ describe("ward page", () => {
     expect(loadWards("mumbai")).toHaveLength(24);
   });
 
-  it("says ward values are modelled and the city panel is the city's own reading, labels the recording, and dates every number", async () => {
+  it("says ward values are unavailable and the city panel is the city's own reading, labels the recording, and dates every number", async () => {
     const { container } = await show("F-S");
     expect(screen.getByTestId("honesty-line")).toHaveTextContent(
-      "Ward values are modelled from satellite and forecast data, not measured on your street. The panel marked city level is Mumbai's own reading, observed or modelled as its badges say, with its date."
+      "This page does not have ward level measurements or estimates. The panel marked city level shows Mumbai's data, observed or modelled as its badges say, with its date."
     );
     // no sentence claims nothing is measured while an observed value is on the page
     expect(container.textContent).not.toMatch(/nothing on this page is measured/i);
@@ -25,7 +25,7 @@ describe("ward page", () => {
     expect(screen.getByTestId("scope-line")).toHaveTextContent("Mumbai's own reading, not a value for this ward.");
     expect(screen.getByText(/^city level, (observed|modelled|stale)/)).toBeInTheDocument();
     // the snapshot carries the temperature station distance (Mumbai: the airport METAR), so the page prints it
-    expect(screen.getByTestId("temp-station-line")).toHaveTextContent(/^temperature: nearest station \d+(\.\d)? km$/);
+    expect(screen.getByTestId("temp-station-line")).toHaveTextContent(/^temperature: nearest station \d+(\.\d)? km from city reference point$/);
     expect(screen.getByTestId("station-line")).toHaveTextContent(/^air quality: /);
     expect(container.querySelector("[data-copy-slot]")).toBeNull();
     // the header is the dashboard's: the city's art strip, then breadcrumb, title (no "Ward " prefix for a named ward), lede

@@ -3,7 +3,7 @@
 // The page path is known while the page is built (usePagePath maps Vercel's "/index" to "/"), so the right page is in the HTML the visitor first sees and nothing flashes in or out.
 import Link from "next/link";
 import { usePagePath } from "../usePagePath";
-import { DOWNLOAD_URL, FOOTER_NOTE } from "@/lib/ww/site";
+import { FOOTER_NOTE, REPO_URL } from "@/lib/ww/site";
 
 export default function FooterCta() {
   if (usePagePath() !== "/") return null;
@@ -15,13 +15,12 @@ export default function FooterCta() {
       </h2>
       <div className="ww-footer__get">
         <div className="ww-footer__pills">
-          {/* TODO(phase-3): the Mac app is not built yet; DOWNLOAD_URL is the Releases page until it is */}
-          <a className="ww-footer__pill ww-footer__pill--primary" href={DOWNLOAD_URL} target="_blank" rel="noopener noreferrer" data-testid="footer-download">
-            Download for Mac
-          </a>
-          <Link className="ww-footer__pill" href="/docs/api" data-testid="footer-api">
+          <Link className="ww-footer__pill ww-footer__pill--primary" href="/docs/api" data-testid="footer-api">
             Read the API docs
           </Link>
+          <a className="ww-footer__pill" href={REPO_URL} target="_blank" rel="noopener noreferrer" data-testid="footer-source">
+            View the source
+          </a>
         </div>
         <p className="ww-footer__note">{FOOTER_NOTE}</p>
       </div>

@@ -1,8 +1,7 @@
 import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { FOOTER_GROUPS } from "@/lib/routes";
-import { ABOUT, AUTHOR, DOWNLOAD_URL, FOOTER_DISCLAIMER, REPO_URL, TAGLINE } from "@/lib/ww/site";
-import FooterCredits from "../FooterCredits";
+import { ABOUT, AUTHOR, FOOTER_DISCLAIMER, FOOTER_SAFETY, REPO_URL, TAGLINE } from "@/lib/ww/site";
 import SiteFooter from "./SiteFooter";
 
 // the call to action is for the home page only, so the page the footer is on decides whether it shows
@@ -11,7 +10,7 @@ vi.mock("next/navigation", () => ({ usePathname: () => nav.path }));
 
 const renderFooter = (path = "/") => {
   nav.path = path;
-  return render(<SiteFooter credits={<FooterCredits />} />);
+  return render(<SiteFooter />);
 };
 
 describe("SiteFooter", () => {
@@ -25,39 +24,42 @@ describe("SiteFooter", () => {
     expect(screen.getByTestId("footer-themebox")).toBeInTheDocument();
   });
 
-  it("on the home page opens with the two-tone headline and two pills: download for Mac (white, to the releases page) and the API docs", () => {
+  it("on the home page opens with the two-tone headline and two pills: the API docs (white) and the source on GitHub", () => {
     renderFooter("/");
     const cta = screen.getByTestId("footer-cta");
     const headline = within(cta).getByRole("heading", { level: 2 });
     expect(headline).toHaveTextContent("Weather you can check. Every number, with its source.");
     // the second clause is its own element, so it can be dimmed
     expect(headline.querySelector("span")).toHaveTextContent("Every number, with its source.");
-    const download = screen.getByTestId("footer-download");
-    expect(download).toHaveTextContent("Download for Mac");
-    expect(download).toHaveAttribute("href", DOWNLOAD_URL);
-    expect(download.className).toContain("ww-footer__pill--primary");
-    expect(download).toHaveAttribute("rel", "noopener noreferrer");
-    expect(screen.getByTestId("footer-api")).toHaveTextContent("Read the API docs");
-    expect(screen.getByTestId("footer-api")).toHaveAttribute("href", "/docs/api");
+    const api = screen.getByTestId("footer-api");
+    expect(api).toHaveTextContent("Read the API docs");
+    expect(api).toHaveAttribute("href", "/docs/api");
+    expect(api.className).toContain("ww-footer__pill--primary");
+    const source = screen.getByTestId("footer-source");
+    expect(source).toHaveTextContent("View the source");
+    expect(source).toHaveAttribute("href", REPO_URL);
+    expect(source).toHaveAttribute("rel", "noopener noreferrer");
+    // no Mac app exists, so no download button anywhere in the footer
+    expect(screen.queryByTestId("footer-download")).toBeNull();
+    expect(screen.getByTestId("ww-footer").textContent).not.toMatch(/Download|Mac app|for Mac/);
   });
 
   it("treats /index, the name Vercel gives the home page while it builds it, as the home page", () => {
     renderFooter("/index");
     expect(screen.getByTestId("footer-cta")).toBeInTheDocument();
-    expect(screen.getByTestId("footer-download")).toBeInTheDocument();
+    expect(screen.getByTestId("footer-source")).toBeInTheDocument();
   });
 
   it.each(["/about", "/sources", "/settings", "/cities", "/singapore", "/docs/api", "/does-not-exist"])("has no call to action and no big wordmark on %s, and the rest of the footer stays", (path) => {
     renderFooter(path);
     expect(screen.queryByTestId("footer-cta")).toBeNull();
-    expect(screen.queryByTestId("footer-download")).toBeNull();
+    expect(screen.queryByTestId("footer-source")).toBeNull();
     expect(screen.queryByTestId("footer-api")).toBeNull();
     expect(document.querySelector(".ww-footer__headline")).toBeNull();
     expect(screen.queryByTestId("footer-mark")).toBeNull();
-    // the brand block, the three link columns, the credits and the base bar are on every page
+    // the brand block, the three link columns and the base bar are on every page
     expect(screen.getByTestId("footer-about")).toBeInTheDocument();
     expect(screen.getAllByRole("navigation").length).toBe(FOOTER_GROUPS.length);
-    expect(screen.getByTestId("footer-credits")).toBeInTheDocument();
     expect(document.querySelector(".ww-footer__base")).not.toBeNull();
   });
 
@@ -95,22 +97,26 @@ describe("SiteFooter", () => {
     }
   });
 
-  it("keeps the data credits visible above the base bar, under a real disclaimer (no placeholder line)", () => {
+  it("keeps the footer clean: no credits list and no notes block, one link to /sources for the credits, one safety line in the base bar", () => {
     renderFooter();
-    expect(screen.getByTestId("footer-credits")).toBeInTheDocument();
-    expect(screen.getAllByTestId("footer-credits")[0].querySelectorAll("li").length).toBeGreaterThan(3);
-    const disclaimer = screen.getByTestId("footer-disclaimer");
-    expect(disclaimer).toHaveTextContent(FOOTER_DISCLAIMER);
-    expect(disclaimer.textContent).toMatch(/modelled/);
-    expect(disclaimer.textContent).toMatch(/emergenc/);
+    expect(screen.queryByTestId("footer-credits")).toBeNull();
+    expect(screen.queryByTestId("footer-disclaimer")).toBeNull();
+    expect(document.querySelector(".ww-footer__data")).toBeNull();
+    expect(screen.getByTestId("ww-footer").textContent).not.toContain(FOOTER_DISCLAIMER);
+    // the credits and the notes about the data are one click away, in the Resources column
+    const resources = screen.getByRole("navigation", { name: "Resources" });
+    expect(within(resources).getByRole("link", { name: "Sources and credits" })).toHaveAttribute("href", "/sources");
+    const safety = screen.getByTestId("footer-safety");
+    expect(safety).toHaveTextContent(FOOTER_SAFETY);
+    expect(safety.textContent).toMatch(/emergenc/);
     expect(screen.queryByTestId("placeholder")).toBeNull();
-    const base = document.querySelector(".ww-footer__base")!;
-    expect(screen.getByTestId("footer-credits").compareDocumentPosition(base) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(document.querySelector(".ww-footer__base")!.contains(safety)).toBe(true);
   });
 
-  it("ends with the licence on the left and who made it on the right, with the real licence text", () => {
+  it("ends with the licence and the safety line on the left and who made it on the right, with the real licence text", () => {
     renderFooter();
-    const [left, right] = Array.from(document.querySelectorAll(".ww-footer__base p"));
+    const [left] = Array.from(document.querySelectorAll(".ww-footer__legal > p"));
+    const right = document.querySelector(".ww-footer__base > p")!;
     expect(left.textContent).toBe("© WeatherWarden. Code under the Apache License 2.0");
     expect(within(left as HTMLElement).getByRole("link", { name: "Apache License 2.0" })).toHaveAttribute("href", `${REPO_URL}/blob/main/LICENSE`);
     expect(right.textContent).toContain("Made by");

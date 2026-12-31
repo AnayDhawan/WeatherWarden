@@ -3,18 +3,20 @@
 **Tagline:** E2E Worldwide Weather Data.
 
 ## One line
-WeatherWarden is a free, open-source weather app that shows weather, air quality and heat stress for your actual ward, with every number sourced.
+WeatherWarden is a free, open-source weather and air quality site and API where every number shows its source and its date.
 
 ## Short (about 50 words)
-WeatherWarden gives you weather, air quality and heat-stress guidance at ward level for a growing list of cities. Each ward gets its own shareable card. Everything is open and sourced, so researchers and developers can use the same data through downloads, an API and an MCP server.
+WeatherWarden shows weather, air quality and heat stress for 16 cities, each on a pixel scene drawn in code. Every number carries its source and date. Students, teachers, researchers and developers can use the same data through the website, an open API, an MCP server and client libraries.
 
 ## Facts you can state
 - Free and open source, forever.
-- Ward-level detail for the cities we support. Neighbourhood values are **modelled** from satellite and forecast data, not measured on your street. Say so.
+- Ward pages show city level data today. Ward level values, once they ship, are **modelled** from satellite and forecast data, not measured on your street. Say so.
 - Forecasts come from open third-party weather models. We add local context on top; we do not run our own forecast model.
-- Three ways in: the app (no login), research mode (login), developer mode (login: API and MCP).
+- The website needs no login.
+- There is no desktop or mobile app.
 
 ## Facts you must not state
+- Ward level values as measured, or as available for a city before they ship.
 - Live street-level measurements.
 - Any accuracy, user or star figure we have not verified.
 - Sample data on the ward-card template is illustrative only.

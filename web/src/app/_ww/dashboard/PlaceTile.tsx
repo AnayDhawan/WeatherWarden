@@ -1,3 +1,4 @@
+import { AQ_SCOPE } from "@/lib/aqi/scope";
 import { WMO_DESCRIPTION } from "@/lib/data/wmo";
 import { cityHour, freshness, tempKind } from "@/lib/ww/cityView";
 import type { CitySnapshot } from "@/lib/data/types";
@@ -43,6 +44,7 @@ export default function PlaceTile({ city, data }: { city: City; data: CityData }
         {hasDrawnScene(city.slug) ? <DrawnScene slug={city.slug} lat={city.geo.lat} lon={city.geo.lon} animate={false} /> : null}
       </div>
       <p data-testid="tile-summary">{live ? summary(live) : `${city.name} has no fresh data.`}</p>
+      {live?.aq.usAqi ? <p className="ww-cardnote">{AQ_SCOPE}</p> : null}
       {live ? (
         <UnitStat kind="temp" label="temperature" value={live.now.tempC} cityUnits={city.default_units} state={state} date={live.asOf} />
       ) : (

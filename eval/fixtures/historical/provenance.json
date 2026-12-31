@@ -1,0 +1,22 @@
+[
+  {
+    "file": "dwd-00400-excerpt.txt",
+    "sha256": "442c482e8910e9eecce40a556e0ed54a2c105fdb9b493f4b858d996c17113ffb",
+    "originalSource": {
+      "path": "raw/dwd-00400.zip",
+      "url": "https://opendata.dwd.de/climate_environment/CDC/observations_germany/climate/hourly/air_temperature/recent/stundenwerte_TU_00400_akt.zip",
+      "sha256": "fdd917ff79ffd5673b0a97c94e841d6528d36303a422929e7cc2697d9e1fe272",
+      "bytes": 78690
+    }
+  },
+  {
+    "file": "nea-excerpt.json",
+    "sha256": "80afceedc536b2d30d2bf33d06da1530e43f297f8f1a0b301a20a0592dc6aa0b",
+    "originalSource": {
+      "path": "raw/nea-2024-11-02T00-00-00.json",
+      "url": "https://api-open.data.gov.sg/v2/real-time/api/air-temperature?date=2024-11-02T00:00:00",
+      "sha256": "80afceedc536b2d30d2bf33d06da1530e43f297f8f1a0b301a20a0592dc6aa0b",
+      "bytes": 2156
+    }
+  }
+]

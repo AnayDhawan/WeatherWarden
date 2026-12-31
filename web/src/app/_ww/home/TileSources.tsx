@@ -15,7 +15,7 @@ export default async function TileSources() {
   // Nairobi has no recording, so the "no live data" example is a real city with nothing to show.
   const none = nairobi ? null : loadCity("nairobi");
   return (
-    <Tile id="feat-sources" span={8} delay={0.1} lead="One value, many sources." rest="Who measured it, and when.">
+    <Tile id="feat-sources" span={12} delay={0.1} lead="One value, many sources." rest="Who measured it, and when.">
       <StatePicker examples={stateExamples(sg, none, rest.filter((c): c is Live => c !== null))} />
     </Tile>
   );

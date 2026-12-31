@@ -30,7 +30,7 @@ WeatherWarden is a more usable alternative to the classic weather app. It does t
 | Name and tagline | `WeatherWarden`, "E2E Worldwide Weather Data." | 2026-12-13 |
 | Live site | `https://weather-warden.vercel.app`, repo `AnayDhawan/WeatherWarden`, public | 2026-12-29 |
 | Cities | 16. Delhi's slug is `delhi` (not `delhi-ncr`); the old paths answer 308 | 2026-12-29 |
-| Accounts | Supabase Auth, Google or email link, nothing else. The site and the Mac app need no login. Details: `decisions/ACCOUNTS.md` | 2026-12-28 |
+| Accounts | Supabase Auth, Google or email link, nothing else. The site needs no login. Details: `decisions/ACCOUNTS.md` | 2026-12-28 |
 | Researcher mode | One login mode, not two. It opens API keys, MCP, developer tools, csv, json and citation exports, and a ward-level dashboard starting with Mumbai (values modelled). Replaces the separate developer and researcher modes | 2026-12-30 |
 | Map | None for now. Wards are picked by list, search and `POST /api/locate`. Look again when ward-level values exist. `decisions/MAP.md` | 2026-12-29 |
 | Refresh | GitHub Actions calls `/api/cron/snapshot` hourly at :07. `decisions/SCHEDULER.md` | 2026-12-29 |
@@ -39,17 +39,19 @@ WeatherWarden is a more usable alternative to the classic weather app. It does t
 | Temperature method | Not final. Shipping default is the per-city mean of reliable local and global sources. The eval harness decides (`TEMP_METHOD`) | 2026-11-25 |
 | Open-Meteo | Free tier, attribution shown, site stays non-commercial. If that changes, buy the commercial licence first | 2026-11-25 |
 | Location | GPS to the nearest ward inside the 16 cities. Outside them: "not covered", offer the nearest city | 2026-11-25 |
-| Scenes | One 16:9 scene per city, 320 x 180 cells, drawn in code (no image, GIF or video backgrounds). Time of day follows the city's sun altitude. No weather in scenes. Every moving vehicle moves in the direction its sprite faces | 2026-12-30 |
+| Scenes | One 16:9 scene per city, 320 x 180 cells, drawn in code (no image, GIF or video backgrounds). Time of day follows the city's sun altitude. No weather in scenes. Every moving vehicle moves in the direction its sprite faces. London and Bengaluru vehicles keep to the left | 2026-12-30 |
 | Home page | Plain and sober. Hero, figures, cities, a short feature set, FAQ ("Frequently Asked Questions"), open source. One section offers choices and a way to explore more. No "now" card | 2026-12-29 |
 | Copy | Written as if Phase 3 shipped. Status lives in code comments. No invented numbers | 2026-12-29 |
-| Footer | Always night. The "Download for Mac" band and the big wordmark above the links show on the home page only. The band is the headline with the two buttons below it. No social icons | 2026-12-30 |
+| Footer | Always night. The call to action band and the big wordmark above the links show on the home page only. The band is the headline with two buttons below it: "Read the API docs" and "View the source". No download button (no Mac app), no social icons. The footer carries no data credits and no notes block: they live on /sources ("Sources and credits", one link in the Resources column), and one safety line ("Not for emergencies: follow alerts from your local authorities.") stays in the base bar | 2026-12-31 |
 | City page header | Title, facts and the units toggle on the left, the scene on the right. No data date line in the header (each card carries its own data date) | 2026-12-30 |
 | Docs | Code and copy-and-paste text sits in a code box with a copy button | 2026-12-30 |
-| Scope | Site, API, MCP and client libraries now. The macOS desktop app is Phase 3. Out: mobile apps, browser extension, WhatsApp and voice, 3D globe, tile maps | 2026-12-29 |
+| Scope | Site, API, MCP and client libraries. Real ward level modelling (values labelled modelled) and a solar physics layer (solar constant, insolation, energy balance) take the place of the desktop app. Out: the macOS desktop app (dropped 2026-12-31), mobile apps, browser extension, WhatsApp and voice, 3D globe, tile maps | 2026-12-31 |
+| Audience | A niche, not the general public: students and teachers learning climate physics, plus researchers and developers who work with weather data | 2026-12-31 |
+| Hackathon scope | No classroom mode. Real ward level values for Mumbai come in Phase 2 (#135). The solar physics layer, the Sun Lab (solar constant, insolation, surface energy balance), is Phase 3 (#136, milestone phase-3-sun-lab; the old desktop milestone was renamed because the Mac app is dropped) | 2026-12-31 |
+| Hackathon | CosmoHacks 2026, Middle and High School division. Build window Dec 19 2026 to Jan 18 2027 4 PM CST (Jan 19 3:30 AM IST). Team of four: Anay, Yash, Satvik, Ayan. Prior work (the earlier project and everything up to the initial public release) is disclosed in the README and the submission | 2026-12-31 |
 
 ## Open
 
 - Contact address for the About page (today: GitHub issues only).
 - When to publish the npm and PyPI packages.
-- London buses and Bengaluru cars drive on the right in the scenes; both cities drive on the left.
 - New questions go to `docs/BUILD_STATUS.md` under "Questions-with-defaults".

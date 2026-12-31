@@ -52,7 +52,7 @@ export type NavGroup = {
  */
 export function navGroups(cities: readonly { slug: string; name: string; availability?: NavItem["availability"] }[]): NavGroup[] {
   return [
-    { label: "Cities", href: "/cities", align: "start", items: [{ label: "All cities", href: "/cities" }, ...[...cities].sort((x, y) => x.name.localeCompare(y.name, "en")).map((c) => ({ label: c.name, href: `/${c.slug}`, ...(c.availability ? { availability: c.availability } : {}) }))] },
+    { label: "Cities", href: "/cities", align: "end", items: [{ label: "All cities", href: "/cities" }, ...[...cities].sort((x, y) => x.name.localeCompare(y.name, "en")).map((c) => ({ label: c.name, href: `/${c.slug}`, ...(c.availability ? { availability: c.availability } : {}) }))] },
     {
       label: "Data",
       href: "/dashboard",

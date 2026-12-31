@@ -44,11 +44,12 @@ jobs:
           npm run start -- -p 3100 -H 127.0.0.1 &
           server=$!
           trap 'kill "$server" 2>/dev/null || true' EXIT
-          for i in {1..30}; do
+          for _ in $(seq 1 30); do
             curl -fsS http://127.0.0.1:3100/ >/dev/null && break
             sleep 1
           done
-          export CHROMIUM_PATH="$(node -e 'console.log(require("playwright-core").chromium.executablePath())')"
+          CHROMIUM_PATH="$(node -e 'console.log(require("playwright-core").chromium.executablePath())')"
+          export CHROMIUM_PATH
           BASE_URL=http://127.0.0.1:3100 ROUTES=/,/about,/cities,/settings,/mumbai,/docs,/methodology node e2e/shots.mjs
       - name: Check old names
         working-directory: .

@@ -11,7 +11,7 @@ for (const width of widths) {
       await page.setViewportSize({ width, height: 900 });
       await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
       for (const route of ["/mumbai", "/london", "/docs", "/methodology", "/sources", "/about", "/settings", "/?still=1"]) {
-        await page.goto(route, { waitUntil: "networkidle" });
+        await page.goto(route, { waitUntil: "load" });
         await page.evaluate(() => document.fonts.ready);
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), route).toBe(true);
         if (route === "/mumbai") {
@@ -75,7 +75,7 @@ test("390px internal link and button height audit", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ reducedMotion: "reduce" });
   for (const route of ["/", "/about", "/sources", "/settings", "/docs"]) {
-    await page.goto(route, { waitUntil: "networkidle" });
+    await page.goto(route, { waitUntil: "load" });
     const audit = async () => page.locator("a[href], button, summary").evaluateAll(elements => elements.flatMap(el => {
       const r = el.getBoundingClientRect();
       if (!r.width || !r.height || getComputedStyle(el).visibility === "hidden" || el.closest("[aria-hidden=true]")) return [];
@@ -105,7 +105,7 @@ test("emulated touch viewport: real device review remains separate", async ({ br
   for (const colorScheme of ["dark", "light"] as const) {
     await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
     for (const route of ["/", "/cities", "/mumbai", "/mumbai/A", "/dashboard", "/settings", "/docs/getting-started", "/docs/api", "/sources", "/methodology", "/about", "/not-a-real-ww-page"]) {
-      await page.goto(route, { waitUntil: "networkidle" });
+      await page.goto(route, { waitUntil: "load" });
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), route).toBe(true);
       await page.evaluate(() => window.scrollTo({ top: 500, behavior: "instant" }));
       expect(await page.locator("[data-testid=scroll-track]").evaluate(el => el.hasAttribute("hidden") || getComputedStyle(el).display === "none" || getComputedStyle(el).visibility === "hidden"), route).toBe(true);

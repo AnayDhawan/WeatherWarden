@@ -1,6 +1,7 @@
 // GET /api/cron/snapshot with Authorization: Bearer <CRON_SECRET>. Builds and stores every city. Called hourly by GitHub Actions.
 import { createHash, timingSafeEqual } from "node:crypto";
 import { revalidatePath } from "next/cache";
+import { demoMode } from "@/lib/data/snapshot/demo";
 import { getSnapshotService } from "@/lib/data/snapshot/server";
 import { runSnapshotJob } from "@/lib/data/snapshot/job";
 import { readStored, storeConfigured, writeStored } from "@/lib/data/snapshot/store";
@@ -22,6 +23,7 @@ const answer = (body: object, status: number) => Response.json(body, { status, h
 
 export async function GET(req: Request) {
   if (!allowed(req)) return answer({ error: "unauthorized" }, 401);
+  if (demoMode()) return answer({ error: "recorded-demo-only" }, 503);
   if (!storeConfigured()) return answer({ error: "no-store-configured" }, 503);
 
   const service = getSnapshotService();

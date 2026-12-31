@@ -1,4 +1,5 @@
 // Shared parts of the /api/v1 routes: CORS, attribution, cache, rate limit and the error answers. Server only.
+import { demoMode } from "@/lib/data/snapshot/demo";
 import { getSnapshotService } from "@/lib/data/snapshot/server";
 import { readStored } from "@/lib/data/snapshot/store";
 import type { BuildAqOptionsLite } from "@/lib/data/snapshot/settings";
@@ -44,6 +45,7 @@ type Served = { snapshot: CitySnapshot; cache: { state: string; ageMs: number } 
 
 /** Runs `make` unless the client is over the limit; the rate limit headers are added to its answer. */
 export async function guarded(req: Request, make: () => Response | Promise<Response>): Promise<Response> {
+  if (demoMode()) return fail(503, "recorded-demo-only");
   const limited = await applyRateLimit(req);
   if (limited.blocked) {
     for (const [k, v] of Object.entries(BASE)) limited.blocked.headers.set(k, v);

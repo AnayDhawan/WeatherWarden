@@ -5,6 +5,7 @@ import path from "node:path";
 import { cityQuery } from "../data/cityQuery";
 import { FIXTURE_DIR, replayFetch } from "../data/sources/testing";
 import { createCitySnapshotService } from "../data/snapshot/service";
+import { demoMode } from "../data/snapshot/demo";
 import { readStored } from "../data/snapshot/store";
 import type { CitySnapshot, Provenance } from "../data/types";
 import { loadCity } from "./config";
@@ -45,8 +46,11 @@ const recordings = new Map<string, Promise<CityData>>();
 /** With a service given, builds from it. Without one, the stored hourly snapshot, else the replay. */
 export async function loadCityData(slug: string, svc?: ReturnType<typeof replayService>): Promise<CityData> {
   if (svc) return buildReplay(slug, svc, false);
-  const stored = await readStored(slug, { next: { revalidate: 3600 } });
-  if (stored) return { status: "ok", snapshot: stored.snapshot, aqBySource: stored.aqBySource, clock: new Date().toISOString(), replay: false };
+  // Explicit recorded demo mode never reads the stored hourly snapshot.
+  if (!demoMode()) {
+    const stored = await readStored(slug, { next: { revalidate: 3600 } });
+    if (stored) return { status: "ok", snapshot: stored.snapshot, aqBySource: stored.aqBySource, clock: new Date().toISOString(), replay: false };
+  }
   let result = recordings.get(slug);
   if (!result) {
     result = buildReplay(slug, replayService(), true).catch((error: unknown) => {

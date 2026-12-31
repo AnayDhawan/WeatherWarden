@@ -2,6 +2,7 @@
 // that each say what they are, the data date with its source. The numbers are the recorded Singapore snapshot.
 // brand/product/ward-card holds template art whose numbers are illustrative and say so, so it is not used here.
 // TODO(phase-3): not built yet. The share and embed card route does not exist; this card is drawn from the same components the route will use.
+import { AQ_SCOPE } from "@/lib/aqi/scope";
 import CityArt from "../CityArt";
 import StateBadge from "../kit/StateBadge";
 import { formatDataDate } from "../kit/states";
@@ -36,6 +37,7 @@ export default async function TileShare() {
             </li>
           ))}
         </ul>
+        {aqi ? <p className="ww-cardnote">{AQ_SCOPE}</p> : null}
         <p className="ww-hshare__foot">
           {sourceFor(sg, "temp-obs") ?? "recorded"}, <time dateTime={s.asOf}>{formatDataDate(s.asOf)}</time>
         </p>

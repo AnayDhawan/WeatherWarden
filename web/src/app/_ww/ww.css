@@ -385,6 +385,10 @@ html:not([data-ww-scroll="custom"]) .ww-scrolltrack { display: none; }
 /* Sources: one full width card per source, so a long licence line is not squeezed. The card opens with two chips (in use, commercial use), then the credit,
    the licence and the terms. From 52 rem the credit sits left and the licence lines right. The id is the anchor the footer and the data pages link to. */
 .ww-sources { display: grid; grid-template-columns: 1fr; gap: var(--ww-space-2); list-style: none; margin: 0; padding: 0; }
+/* The "About the data" note above the cards (it moved here from the footer): the same card, a short heading and the notes. */
+.ww-sources__notes { margin: 0 0 var(--ww-space-2); padding: var(--ww-space-2); background: var(--ww-surface); border: 1px solid var(--ww-border); border-radius: var(--ww-radius); }
+.ww-shell .ww-sources__notes h2 { margin: 0 0 var(--ww-space-1); font-size: 1.125rem; }
+.ww-sources__notes p { margin: 0; font-size: var(--ww-fs-small); }
 .ww-sources__item { margin: 0; padding: var(--ww-space-2); background: var(--ww-surface); border: 1px solid var(--ww-border); border-radius: var(--ww-radius); scroll-margin-top: 5rem; }
 .ww-sources__item:target { border-color: var(--ww-accent); }
 .ww-sources__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--ww-space-1) var(--ww-space-2); margin-bottom: var(--ww-space-1); }

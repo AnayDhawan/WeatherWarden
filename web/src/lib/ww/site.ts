@@ -14,9 +14,12 @@ export const TAGLINE = "E2E Worldwide Weather Data.";
 export const ABOUT =
   "Weather, air quality and heat stress for cities around the world, each with a pixel scene drawn in code. Every number shows where it came from and when it was measured.";
 
-/** The short data disclaimer in the footer. Final copy (2026-12-29). Plain words: no hyphenated compounds, which the visible text check flags. */
+/** The notes about the data, shown on /sources under "About the data". Final copy (2026-12-29). Plain words: no hyphenated compounds, which the visible text check flags. */
 export const FOOTER_DISCLAIMER =
   "Neighbourhood values are modelled, not measured on your street. Forecasts come from open weather models run by other organisations and can be wrong. Do not use WeatherWarden for emergencies: follow alerts from your local authorities.";
+
+/** The one safety line that stays in the footer on every page (the full notes above live on /sources). */
+export const FOOTER_SAFETY = "Not for emergencies: follow alerts from your local authorities.";
 
 /** The one line under the footer's two buttons. */
 export const FOOTER_NOTE = "Free and open source, forever. No login for the website.";

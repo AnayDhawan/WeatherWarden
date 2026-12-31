@@ -178,10 +178,13 @@ async function checkInnerChrome(browser) {
           pills: [pill, api].map((a) => (a ? { href: a.getAttribute("href"), radius: getComputedStyle(a).borderTopLeftRadius, h: Math.round(a.getBoundingClientRect().height) } : null)),
           heads: [...document.querySelectorAll(".ww-footer__links .ww-footer__head")].map((h) => h.textContent),
           mark: mark ? Math.round(mark.getBoundingClientRect().height) : 0,
+          // the credits and the notes about the data are on /sources, not in the footer: no list, no notes block, one link, one safety line
           credits: document.querySelectorAll("[data-testid=footer-credits] li").length,
-          disclaimer: document.querySelector("[data-testid=footer-disclaimer]")?.textContent.length ?? 0,
+          notes: document.querySelectorAll(".ww-footer__data, [data-testid=footer-disclaimer]").length,
+          sourcesLink: document.querySelector(".ww-footer__links a[href='/sources']")?.textContent ?? "",
+          safety: document.querySelector("[data-testid=footer-safety]")?.textContent.length ?? 0,
           placeholders: ft.querySelectorAll("[data-testid=placeholder]").length,
-          base: document.querySelectorAll(".ww-footer__base p").length,
+          base: document.querySelectorAll(".ww-footer__base > p, .ww-footer__legal > p").length,
           wide: ft.getBoundingClientRect().width,
           vw: document.documentElement.clientWidth,
         };
@@ -193,10 +196,11 @@ async function checkInnerChrome(browser) {
       if (foot.heads.join(",") !== "Product,Resources,Legal") fail(`${label}: footer columns are ${foot.heads.join(",")}`);
       // the big wordmark, like the call to action, belongs to the home page only
       if (foot.mark !== 0) fail(`${label}: the footer wordmark shows on an inner page (${foot.mark}px)`);
-      if (foot.credits < 3) fail(`${label}: footer credits show ${foot.credits} sources`);
-      if (foot.disclaimer < 60 || foot.placeholders !== 0) fail(`${label}: footer disclaimer ${foot.disclaimer} chars, ${foot.placeholders} placeholder lines`);
-      if (foot.base !== 2 || Math.abs(foot.wide - foot.vw) > 2) fail(`${label}: footer base bar has ${foot.base} lines, footer ${foot.wide}px wide of ${foot.vw}px`);
-      console.log(`ok   ${label}: strip ${top.stripH}px, header clear then solid, footer description ${foot.about} chars, theme box with ${foot.controls} options, no call to action or wordmark, ${foot.heads.length} link columns, ${foot.credits} credits`);
+      if (foot.credits !== 0 || foot.notes !== 0) fail(`${label}: the footer still shows the credits (${foot.credits} lines) or the notes block (${foot.notes}); they belong on /sources`);
+      if (foot.sourcesLink !== "Sources and credits") fail(`${label}: the footer link to /sources reads "${foot.sourcesLink}"`);
+      if (foot.safety < 30 || foot.placeholders !== 0) fail(`${label}: footer safety line ${foot.safety} chars, ${foot.placeholders} placeholder lines`);
+      if (foot.base !== 3 || Math.abs(foot.wide - foot.vw) > 2) fail(`${label}: footer base bar has ${foot.base} lines, footer ${foot.wide}px wide of ${foot.vw}px`);
+      console.log(`ok   ${label}: strip ${top.stripH}px, header clear then solid, footer description ${foot.about} chars, theme box with ${foot.controls} options, no call to action or wordmark, ${foot.heads.length} link columns, credits on /sources`);
       await context.close();
     }
   }
@@ -401,7 +405,7 @@ async function checkChrome(browser) {
       const r = f.getBoundingClientRect();
       const head = document.querySelector(".ww-footer__headline")?.textContent.replace(/\s+/g, " ").trim() ?? "";
       const pills = ["footer-api", "footer-source"].map((id) => document.querySelector(`[data-testid=${id}]`)?.getAttribute("href") ?? null);
-      return { cols: f.querySelectorAll(".ww-footer__brand, .ww-footer__links, .ww-footer__credits").length, w: r.width, vw: document.documentElement.clientWidth, head, pills };
+      return { cols: f.querySelectorAll(".ww-footer__brand, .ww-footer__links").length, w: r.width, vw: document.documentElement.clientWidth, head, pills };
     });
     if (!/^Weather you can check\. Every number, with its source\.$/.test(foot.head) || foot.pills[0] !== "/docs/api" || !/\/WeatherWarden$/.test(foot.pills[1] ?? "")) fail(`${label}: the home footer call to action is "${foot.head}", pills ${JSON.stringify(foot.pills)}`);
     if (foot.cols < 3 || Math.abs(foot.w - foot.vw) > 2) fail(`${label}: footer has ${foot.cols} blocks and is ${foot.w}px wide`);

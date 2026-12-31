@@ -79,7 +79,7 @@ describe("selected states in the stylesheets", () => {
     // the control is in the footer, not the header
     const header = /<header[\s\S]*?<\/header>/.exec(shell)![0];
     expect(header).not.toMatch(/ThemeControl/);
-    expect(shell).toMatch(/<SiteFooter credits=\{credits\} \/>/);
+    expect(shell).toMatch(/<SiteFooter \/>/);
     const footer = /<footer[\s\S]*?<\/footer>/.exec(css("footer/SiteFooter.tsx"))![0];
     expect(footer).toMatch(/<ThemeControl \/>/);
     // always charcoal: the footer element scopes the night tokens, paints the page background token and shows only the light-on-dark logo

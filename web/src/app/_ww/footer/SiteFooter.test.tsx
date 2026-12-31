@@ -1,8 +1,7 @@
 import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { FOOTER_GROUPS } from "@/lib/routes";
-import { ABOUT, AUTHOR, FOOTER_DISCLAIMER, REPO_URL, TAGLINE } from "@/lib/ww/site";
-import FooterCredits from "../FooterCredits";
+import { ABOUT, AUTHOR, FOOTER_DISCLAIMER, FOOTER_SAFETY, REPO_URL, TAGLINE } from "@/lib/ww/site";
 import SiteFooter from "./SiteFooter";
 
 // the call to action is for the home page only, so the page the footer is on decides whether it shows
@@ -11,7 +10,7 @@ vi.mock("next/navigation", () => ({ usePathname: () => nav.path }));
 
 const renderFooter = (path = "/") => {
   nav.path = path;
-  return render(<SiteFooter credits={<FooterCredits />} />);
+  return render(<SiteFooter />);
 };
 
 describe("SiteFooter", () => {
@@ -58,10 +57,9 @@ describe("SiteFooter", () => {
     expect(screen.queryByTestId("footer-api")).toBeNull();
     expect(document.querySelector(".ww-footer__headline")).toBeNull();
     expect(screen.queryByTestId("footer-mark")).toBeNull();
-    // the brand block, the three link columns, the credits and the base bar are on every page
+    // the brand block, the three link columns and the base bar are on every page
     expect(screen.getByTestId("footer-about")).toBeInTheDocument();
     expect(screen.getAllByRole("navigation").length).toBe(FOOTER_GROUPS.length);
-    expect(screen.getByTestId("footer-credits")).toBeInTheDocument();
     expect(document.querySelector(".ww-footer__base")).not.toBeNull();
   });
 
@@ -99,22 +97,26 @@ describe("SiteFooter", () => {
     }
   });
 
-  it("keeps the data credits visible above the base bar, under a real disclaimer (no placeholder line)", () => {
+  it("keeps the footer clean: no credits list and no notes block, one link to /sources for the credits, one safety line in the base bar", () => {
     renderFooter();
-    expect(screen.getByTestId("footer-credits")).toBeInTheDocument();
-    expect(screen.getAllByTestId("footer-credits")[0].querySelectorAll("li").length).toBeGreaterThan(3);
-    const disclaimer = screen.getByTestId("footer-disclaimer");
-    expect(disclaimer).toHaveTextContent(FOOTER_DISCLAIMER);
-    expect(disclaimer.textContent).toMatch(/modelled/);
-    expect(disclaimer.textContent).toMatch(/emergenc/);
+    expect(screen.queryByTestId("footer-credits")).toBeNull();
+    expect(screen.queryByTestId("footer-disclaimer")).toBeNull();
+    expect(document.querySelector(".ww-footer__data")).toBeNull();
+    expect(screen.getByTestId("ww-footer").textContent).not.toContain(FOOTER_DISCLAIMER);
+    // the credits and the notes about the data are one click away, in the Resources column
+    const resources = screen.getByRole("navigation", { name: "Resources" });
+    expect(within(resources).getByRole("link", { name: "Sources and credits" })).toHaveAttribute("href", "/sources");
+    const safety = screen.getByTestId("footer-safety");
+    expect(safety).toHaveTextContent(FOOTER_SAFETY);
+    expect(safety.textContent).toMatch(/emergenc/);
     expect(screen.queryByTestId("placeholder")).toBeNull();
-    const base = document.querySelector(".ww-footer__base")!;
-    expect(screen.getByTestId("footer-credits").compareDocumentPosition(base) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(document.querySelector(".ww-footer__base")!.contains(safety)).toBe(true);
   });
 
-  it("ends with the licence on the left and who made it on the right, with the real licence text", () => {
+  it("ends with the licence and the safety line on the left and who made it on the right, with the real licence text", () => {
     renderFooter();
-    const [left, right] = Array.from(document.querySelectorAll(".ww-footer__base p"));
+    const [left] = Array.from(document.querySelectorAll(".ww-footer__legal > p"));
+    const right = document.querySelector(".ww-footer__base > p")!;
     expect(left.textContent).toBe("© WeatherWarden. Code under the Apache License 2.0");
     expect(within(left as HTMLElement).getByRole("link", { name: "Apache License 2.0" })).toHaveAttribute("href", `${REPO_URL}/blob/main/LICENSE`);
     expect(right.textContent).toContain("Made by");

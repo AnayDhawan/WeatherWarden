@@ -99,7 +99,7 @@ export const FOOTER_GROUPS: readonly FooterGroup[] = [
       { label: "Docs", href: "/docs" },
       { label: "API", href: "/docs/api" },
       { label: "Methodology", href: "/methodology" },
-      { label: "Sources", href: "/sources" },
+      { label: "Sources and credits", href: "/sources" },
       { label: "Source code", href: REPO_URL, external: true },
       { label: "Report an issue", href: `${REPO_URL}/issues/new/choose`, external: true },
       { label: "Contributing", href: `${REPO_URL}/blob/main/CONTRIBUTING.md`, external: true },

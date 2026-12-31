@@ -3,9 +3,10 @@ import Breadcrumb from "../_ww/kit/Breadcrumb";
 import Chip, { type ChipTone } from "../_ww/kit/Chip";
 import PageHeader from "../_ww/kit/PageHeader";
 import { SOURCES } from "@/lib/data/registry/sources";
+import { FOOTER_DISCLAIMER } from "@/lib/ww/site";
 
 export const metadata = {
-  title: "Sources | WeatherWarden",
+  title: "Sources and credits | WeatherWarden",
 };
 
 const yesNo = (v: boolean | "unclear") => (v === "unclear" ? "unclear" : v ? "yes" : "no");
@@ -25,7 +26,7 @@ function statusChip(status: "active" | "planned" | "blocked" | undefined): { wor
 export default function SourcesPage() {
   return (
     <>
-      <PageHeader title="Sources" breadcrumb={<Breadcrumb items={[{ label: "home", href: "/" }, { label: "sources" }]} />} />
+      <PageHeader title="Sources and credits" breadcrumb={<Breadcrumb items={[{ label: "home", href: "/" }, { label: "sources" }]} />} />
       <div data-testid="sources-intro">
         <p>
           Every number on WeatherWarden comes from one of the sources below, with its credit, its licence and a link to its terms. Station readings come from national
@@ -33,10 +34,14 @@ export default function SourcesPage() {
         </p>
         <p>
           Licences differ, so each entry says whether the source allows commercial use and redistribution. WeatherWarden is non commercial. Where a licence is unclear, for
-          example METAR reports outside the United States, only the combined number is shown, never the raw report. The credits are repeated in the footer and in every API
-          answer.
+          example METAR reports outside the United States, only the combined number is shown, never the raw report. The credits are also in every API answer, and each city
+          page names the sources behind its numbers.
         </p>
       </div>
+      <aside className="ww-sources__notes" aria-labelledby="sources-notes-head" data-testid="sources-notes">
+        <h2 id="sources-notes-head">About the data</h2>
+        <p>{FOOTER_DISCLAIMER}</p>
+      </aside>
       <ul className="ww-sources">
         {SOURCES.map((s) => {
           const status = statusChip(s.status);

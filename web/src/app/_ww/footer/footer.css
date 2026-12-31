@@ -2,7 +2,7 @@
  * Footer: a copy of Zephium's footer in WeatherWarden's brand. Always the night palette, in both themes (the footer element carries
  * data-theme="night", so every night token resolves inside it). From the top: a call to action with a round white pill and a round
  * translucent pill, the wordmark set across the page and lit by the pointer, a link grid (brand block, then Product, Resources and Legal),
- * the data notes and credits, and a base bar. JetBrains Mono at the two body sizes (16 px and 13 px) except the call to action's headline.
+ * and a base bar. JetBrains Mono at the two body sizes (16 px and 13 px) except the call to action's headline.
  * Hairlines are the text colour at a low alpha (color-mix on the tokens), so they sit on the page in any palette. No shadows.
  * --ww-footer-pill-radius rounds the pills; set it to var(--ww-radius) to bring them back to the site's 8 px card radius.
  * Selectors carry two classes so they win over the shell's element rules (links, paragraphs, headings) whatever order the files load in.
@@ -123,39 +123,22 @@
   border-radius: var(--ww-radius);
 }
 
-/* the column and block headings: 13 px, the text colour (credits and notes use the same class) */
+/* the column and block headings: 13 px, the text colour */
 .ww-footer .ww-footer__head { margin: 0; font: 600 var(--ww-fs-small)/1.4 var(--ww-font-body), var(--ww-script-fallback); letter-spacing: 0; text-transform: none; color: var(--ww-fg); }
 .ww-footer .ww-footer__head::first-letter { text-transform: uppercase; }
 .ww-footer .ww-footer__links ul { display: grid; gap: 0; margin-top: var(--ww-space-1); }
 .ww-footer .ww-footer__links a { display: inline-flex; align-items: center; min-height: 2rem; color: var(--ww-dim); text-decoration: none; }
 .ww-footer .ww-footer__links a:hover { color: var(--ww-fg); text-decoration: underline; text-decoration-color: var(--ww-accent); text-decoration-thickness: 1px; text-underline-offset: 3px; }
 
-/* data notes and credits, lined up with the link grid: the note under the brand block, the credits across the three columns */
-.ww-footer .ww-footer__data { display: grid; gap: var(--ww-space-4) 2rem; padding-block: var(--ww-space-4); }
-.ww-footer .ww-footer__disclaimer { margin-top: var(--ww-space-1); max-width: 24rem; color: var(--ww-dim); line-height: 1.6; }
-.ww-footer .ww-footer__credits .ww-footer__head { margin-bottom: var(--ww-space-1); }
-/* every credit line is the same dim small text, links included (the link is underlined, not recoloured) */
-.ww-footer .ww-footer__creditlist { display: grid; gap: var(--ww-space-1) var(--ww-space-4); color: var(--ww-dim); line-height: 1.5; }
-.ww-footer .ww-footer__creditlist li { overflow-wrap: anywhere; }
-.ww-footer .ww-footer__creditlist a { color: inherit; text-decoration: underline; text-decoration-color: var(--ww-border-strong); }
-@media (min-width: 40rem) {
-  /* two columns that flow, so a short credit next to a long one does not leave a hole */
-  .ww-footer .ww-footer__creditlist { display: block; column-count: 2; column-gap: var(--ww-space-4); }
-  .ww-footer .ww-footer__creditlist li { break-inside: avoid; margin-bottom: var(--ww-space-1); }
-}
-@media (min-width: 56.25rem) {
-  .ww-footer .ww-footer__data { grid-template-columns: 1.6fr repeat(3, 1fr); }
-  .ww-footer .ww-footer__credits { grid-column: 2 / -1; }
-}
-
-/* the base bar: licence on the left, who made it on the right */
+/* the base bar: the licence and the one safety line on the left, who made it on the right. The credits and the notes about the data are on /sources. */
 .ww-footer .ww-footer__base { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; padding-block: 22px 28px; color: var(--ww-dim); }
+.ww-footer .ww-footer__legal { display: grid; gap: var(--ww-space-1); }
+/* the shell's paragraph margin outranks the footer's reset, so the base bar sets its own */
+.ww-footer .ww-footer__base p { margin: 0; }
 .ww-footer .ww-footer__base a { color: var(--ww-fg); text-decoration: underline; text-decoration-color: var(--ww-border-strong); text-underline-offset: 3px; }
 .ww-footer .ww-footer__base a:hover { text-decoration-color: var(--ww-accent); }
 
 /* a phone: links are 44 px tall */
 @media (max-width: 40rem) {
   .ww-footer .ww-footer__links a { min-height: 44px; }
-  /* a credit line is one link on a line of its own, so it gets the same 44 px target */
-  .ww-footer .ww-footer__creditlist a { display: inline-flex; align-items: center; min-height: 44px; }
 }

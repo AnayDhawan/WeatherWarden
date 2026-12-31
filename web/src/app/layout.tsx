@@ -3,7 +3,6 @@ import "../../tokens.css";
 import "../styles/fonts.css";
 import "./globals.css";
 import AnalyticsLazy from "./_ww/AnalyticsLazy";
-import FooterCredits from "./_ww/FooterCredits";
 import WwShell from "./_ww/WwShell";
 import { loadCities } from "@/lib/ww/config";
 import { SITE_DESCRIPTION, SITE_TITLE, shareCard } from "@/lib/metadata";
@@ -65,7 +64,7 @@ export default function RootLayout({
         />
       </head>
       <body className="min-h-full flex flex-col">
-        <WwShell credits={<FooterCredits />} cities={loadCities().map((c) => ({ slug: c.slug, name: c.name }))}>{children}</WwShell>
+        <WwShell cities={loadCities().map((c) => ({ slug: c.slug, name: c.name }))}>{children}</WwShell>
         <AnalyticsLazy />
       </body>
     </html>

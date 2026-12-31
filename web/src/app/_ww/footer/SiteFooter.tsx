@@ -1,16 +1,15 @@
 // The footer, a copy of Zephium's in WeatherWarden's brand: a call to action (the home page only) over a pointer-lit wordmark, then the brand block and
-// three link columns, the data notes and credits, and a base bar. Always the night palette, in both themes.
+// three link columns, and a base bar. The data credits and the notes about the data live on /sources (one link in the Resources column). Always the night palette, in both themes.
 import Image from "next/image";
 import Link from "next/link";
-import type { ReactNode } from "react";
 import { FOOTER_GROUPS } from "@/lib/routes";
-import { ABOUT, AUTHOR, FOOTER_DISCLAIMER, REPO_URL, TAGLINE } from "@/lib/ww/site";
+import { ABOUT, AUTHOR, FOOTER_SAFETY, REPO_URL, TAGLINE } from "@/lib/ww/site";
 import ThemeControl from "../ThemeControl";
 import FooterCta from "./FooterCta";
 import FooterMark from "./FooterMark";
 import "./footer.css";
 
-export default function SiteFooter({ credits }: { credits?: ReactNode }) {
+export default function SiteFooter() {
   return (
     <footer className="ww-footer" data-theme="night" data-testid="ww-footer">
       <FooterCta />
@@ -58,25 +57,18 @@ export default function SiteFooter({ credits }: { credits?: ReactNode }) {
       </div>
 
       <div className="ww-footer__rule ww-footer__rule--soft">
-        <div className="ww-footer__inner ww-footer__data">
-          <div className="ww-footer__notes">
-            <p className="ww-footer__head">About the data</p>
-            <p className="ww-footer__disclaimer" data-testid="footer-disclaimer">
-              {FOOTER_DISCLAIMER}
+        <div className="ww-footer__inner ww-footer__base">
+          <div className="ww-footer__legal">
+            <p>
+              © WeatherWarden. Code under the{" "}
+              <a href={`${REPO_URL}/blob/main/LICENSE`} target="_blank" rel="noopener noreferrer">
+                Apache License 2.0
+              </a>
+            </p>
+            <p className="ww-footer__safety" data-testid="footer-safety">
+              {FOOTER_SAFETY}
             </p>
           </div>
-          {credits}
-        </div>
-      </div>
-
-      <div className="ww-footer__rule ww-footer__rule--soft">
-        <div className="ww-footer__inner ww-footer__base">
-          <p>
-            © WeatherWarden. Code under the{" "}
-            <a href={`${REPO_URL}/blob/main/LICENSE`} target="_blank" rel="noopener noreferrer">
-              Apache License 2.0
-            </a>
-          </p>
           <p>
             Made by{" "}
             <a href={AUTHOR.href} target="_blank" rel="noopener noreferrer">

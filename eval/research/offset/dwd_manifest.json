@@ -1,0 +1,176 @@
+[
+  {
+    "path": "raw/dwd-00400.zip",
+    "url": "https://opendata.dwd.de/climate_environment/CDC/observations_germany/climate/hourly/air_temperature/recent/stundenwerte_TU_00400_akt.zip",
+    "sha256": "fdd917ff79ffd5673b0a97c94e841d6528d36303a422929e7cc2697d9e1fe272",
+    "bytes": 78690
+  },
+  {
+    "path": "raw/dwd-00403.zip",
+    "url": "https://opendata.dwd.de/climate_environment/CDC/observations_germany/climate/hourly/air_temperature/recent/stundenwerte_TU_00403_akt.zip",
+    "sha256": "e54f80143497e0c64ce39c392c7362cc5ec67f208ef3f0164a9a8ffb5caae5ef",
+    "bytes": 77982
+  },
+  {
+    "path": "raw/dwd-00420.zip",
+    "url": "https://opendata.dwd.de/climate_environment/CDC/observations_germany/climate/hourly/air_temperature/recent/stundenwerte_TU_00420_akt.zip",
+    "sha256": "894062ba67fa9b15ffa1537c04144eb29bcb14ba433e0198e1ee1460b20efcd7",
+    "bytes": 78302
+  },
+  {
+    "path": "raw/dwd-00427.zip",
+    "url": "https://opendata.dwd.de/climate_environment/CDC/observations_germany/climate/hourly/air_temperature/recent/stundenwerte_TU_00427_akt.zip",
+    "sha256": "a32168228caf2d8d5b2c5779bcd50b14ecae351e2642639cc77b283f7b6c3d80",
+    "bytes": 81368
+  },
+  {
+    "path": "raw/dwd-00433.zip",
+    "url": "https://opendata.dwd.de/climate_environment/CDC/observations_germany/climate/hourly/air_temperature/recent/stundenwerte_TU_00433_akt.zip",
+    "sha256": "a3fdbe252badd3b70f0b65e077ed01b0d6eaf51ab7262b514d60429ca2ab8d9a",
+    "bytes": 80964
+  },
+  {
+    "path": "raw/dwd-03376.zip",
+    "url": "https://opendata.dwd.de/climate_environment/CDC/observations_germany/climate/hourly/air_temperature/recent/stundenwerte_TU_03376_akt.zip",
+    "sha256": "0bb322111c124fa3c73468c8f38d3ef2f1eab8fc264955a4df0e12e456104a5d",
+    "bytes": 78274
+  },
+  {
+    "path": "raw/dwd-03987.zip",
+    "url": "https://opendata.dwd.de/climate_environment/CDC/observations_germany/climate/hourly/air_temperature/recent/stundenwerte_TU_03987_akt.zip",
+    "sha256": "a0838e37118b5b3e88d753966a604c9f503e65a9db37caa6eae2da01deb2bf7e",
+    "bytes": 80010
+  },
+  {
+    "path": "raw/dwd-05745.zip",
+    "url": "https://opendata.dwd.de/climate_environment/CDC/observations_germany/climate/hourly/air_temperature/recent/stundenwerte_TU_05745_akt.zip",
+    "sha256": "b5c39c98930428ebb1271819aad47c68523838fe3a18298da3eb7063a2a344ad",
+    "bytes": 78231
+  },
+  {
+    "path": "raw/dwd-05825.zip",
+    "url": "https://opendata.dwd.de/climate_environment/CDC/observations_germany/climate/hourly/air_temperature/recent/stundenwerte_TU_05825_akt.zip",
+    "sha256": "99369ce304c74de06c8e647be2b9c13b9bb387d2d70a91546787b0c144bb81d2",
+    "bytes": 79684
+  },
+  {
+    "path": "raw/dwd-07389.zip",
+    "url": "https://opendata.dwd.de/climate_environment/CDC/observations_germany/climate/hourly/air_temperature/recent/stundenwerte_TU_07389_akt.zip",
+    "sha256": "87fd11d9c0a9841dc22c4007bd95cb2248c68ac5efc7a7811a31648141da587a",
+    "bytes": 77673
+  },
+  {
+    "path": "raw/dwd-00591.zip",
+    "url": "https://opendata.dwd.de/climate_environment/CDC/observations_germany/climate/hourly/air_temperature/recent/stundenwerte_TU_00591_akt.zip",
+    "sha256": "54c02420ff8e910016288be64a8b150c7f39bc4f2bb09efa7fc9bb311ca24ec0",
+    "bytes": 79591
+  },
+  {
+    "path": "raw/dwd-00760.zip",
+    "url": "https://opendata.dwd.de/climate_environment/CDC/observations_germany/climate/hourly/air_temperature/recent/stundenwerte_TU_00760_akt.zip",
+    "sha256": "2a6bce08305d15423518a088f9721b491d029e085dfd730b55f75224bf6e7ff5",
+    "bytes": 77052
+  },
+  {
+    "path": "raw/dwd-01736.zip",
+    "url": "https://opendata.dwd.de/climate_environment/CDC/observations_germany/climate/hourly/air_temperature/recent/stundenwerte_TU_01736_akt.zip",
+    "sha256": "157fbfd467de4215a4dd6c831ef1e61edd0d1a6039afb98bddeace8561a6ba14",
+    "bytes": 78829
+  },
+  {
+    "path": "raw/dwd-01975.zip",
+    "url": "https://opendata.dwd.de/climate_environment/CDC/observations_germany/climate/hourly/air_temperature/recent/stundenwerte_TU_01975_akt.zip",
+    "sha256": "9ffe31bbce18e202acf7026d0959db6094e5a7277dcb78c75822831cee7f91c5",
+    "bytes": 80722
+  },
+  {
+    "path": "raw/dwd-01981.zip",
+    "url": "https://opendata.dwd.de/climate_environment/CDC/observations_germany/climate/hourly/air_temperature/recent/stundenwerte_TU_01981_akt.zip",
+    "sha256": "9d4694b664745d9ac01ff3046619ae90fb75aec9e8282bab44c960ae24f52c56",
+    "bytes": 78365
+  },
+  {
+    "path": "raw/dwd-04039.zip",
+    "url": "https://opendata.dwd.de/climate_environment/CDC/observations_germany/climate/hourly/air_temperature/recent/stundenwerte_TU_04039_akt.zip",
+    "sha256": "3c7d9da27c90a395410313a132c17905559f5177ad080a272e2e898a8857122d",
+    "bytes": 79386
+  },
+  {
+    "path": "raw/dwd-04857.zip",
+    "url": "https://opendata.dwd.de/climate_environment/CDC/observations_germany/climate/hourly/air_temperature/recent/stundenwerte_TU_04857_akt.zip",
+    "sha256": "6283053c7a7a9c56d9a5d4b79b8a92d09bef1c6eec515b9915e7401edc1f2453",
+    "bytes": 77097
+  },
+  {
+    "path": "raw/dwd-05280.zip",
+    "url": "https://opendata.dwd.de/climate_environment/CDC/observations_germany/climate/hourly/air_temperature/recent/stundenwerte_TU_05280_akt.zip",
+    "sha256": "02926bd60c533bc51db5eb36996158b25cc3e95b389ec2c34d018589dbc71a3b",
+    "bytes": 76743
+  },
+  {
+    "path": "raw/dwd-06093.zip",
+    "url": "https://opendata.dwd.de/climate_environment/CDC/observations_germany/climate/hourly/air_temperature/recent/stundenwerte_TU_06093_akt.zip",
+    "sha256": "23c4201bda0f85541fa21527e18f13513e8a756c18b7d95d3ed1e77fb50d1f16",
+    "bytes": 78666
+  },
+  {
+    "path": "raw/dwd-00142.zip",
+    "url": "https://opendata.dwd.de/climate_environment/CDC/observations_germany/climate/hourly/air_temperature/recent/stundenwerte_TU_00142_akt.zip",
+    "sha256": "92fe23f38d6b46f0ab27ae0e4209d542fbc7a33f846b058a3ed101f2cc9a5afe",
+    "bytes": 80195
+  },
+  {
+    "path": "raw/dwd-00217.zip",
+    "url": "https://opendata.dwd.de/climate_environment/CDC/observations_germany/climate/hourly/air_temperature/recent/stundenwerte_TU_00217_akt.zip",
+    "sha256": "641700bdc63b0f0f7ee2b1b962aec2289ac8b9e92f696cfbf0825dd8395bdc8f",
+    "bytes": 80044
+  },
+  {
+    "path": "raw/dwd-01103.zip",
+    "url": "https://opendata.dwd.de/climate_environment/CDC/observations_germany/climate/hourly/air_temperature/recent/stundenwerte_TU_01103_akt.zip",
+    "sha256": "66fdb4c47788c0039970ef4285f638b2e302275772c95ece7f7687f4c627884f",
+    "bytes": 78867
+  },
+  {
+    "path": "raw/dwd-01262.zip",
+    "url": "https://opendata.dwd.de/climate_environment/CDC/observations_germany/climate/hourly/air_temperature/recent/stundenwerte_TU_01262_akt.zip",
+    "sha256": "ef0b6cc0c268a7151737f8f824b9466233b56d927035f7d6ae09e221d2912de8",
+    "bytes": 80234
+  },
+  {
+    "path": "raw/dwd-02319.zip",
+    "url": "https://opendata.dwd.de/climate_environment/CDC/observations_germany/climate/hourly/air_temperature/recent/stundenwerte_TU_02319_akt.zip",
+    "sha256": "cbba6616ea40b3c04b71afbf39841681f1b13d8286632b84b6a6c80305c8a146",
+    "bytes": 78058
+  },
+  {
+    "path": "raw/dwd-03379.zip",
+    "url": "https://opendata.dwd.de/climate_environment/CDC/observations_germany/climate/hourly/air_temperature/recent/stundenwerte_TU_03379_akt.zip",
+    "sha256": "4d84b210b3a7e04146549442ffab97f4d7837a7dba7f0636ecece922424f9e48",
+    "bytes": 80920
+  },
+  {
+    "path": "raw/dwd-05404.zip",
+    "url": "https://opendata.dwd.de/climate_environment/CDC/observations_germany/climate/hourly/air_temperature/recent/stundenwerte_TU_05404_akt.zip",
+    "sha256": "530e957c82d0689d3b74b615ebaa97242eb9ba8b850ec559bd3de43313b44c69",
+    "bytes": 80123
+  },
+  {
+    "path": "raw/dwd-05538.zip",
+    "url": "https://opendata.dwd.de/climate_environment/CDC/observations_germany/climate/hourly/air_temperature/recent/stundenwerte_TU_05538_akt.zip",
+    "sha256": "532761291d6c2890e85ba9b8ff07afec4bf8e12f65678755cf1e1ee7e8b91773",
+    "bytes": 80047
+  },
+  {
+    "path": "raw/dwd-06346.zip",
+    "url": "https://opendata.dwd.de/climate_environment/CDC/observations_germany/climate/hourly/air_temperature/recent/stundenwerte_TU_06346_akt.zip",
+    "sha256": "4d0d3dae2ff94efa788cd578d309be1136da9323d4aad161faf673e5d87d2d77",
+    "bytes": 77885
+  },
+  {
+    "path": "raw/dwd-07431.zip",
+    "url": "https://opendata.dwd.de/climate_environment/CDC/observations_germany/climate/hourly/air_temperature/recent/stundenwerte_TU_07431_akt.zip",
+    "sha256": "03a094df99e834a7aad5f2f6965de69d4bb9b0c49d5fffc9d31b10baa77e7f70",
+    "bytes": 79654
+  }
+]

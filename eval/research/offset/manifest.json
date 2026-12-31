@@ -1,0 +1,242 @@
+[
+  {
+    "id": "00400",
+    "kind": "previous",
+    "url": "https://previous-runs-api.open-meteo.com/v1/forecast?latitude=52.631&longitude=13.5021&elevation=60.0&hourly=temperature_2m_previous_day0%2Ctemperature_2m_previous_day1%2Ctemperature_2m_previous_day2%2Ctemperature_2m_previous_day3&models=best_match%2Cecmwf_ifs025%2Cgfs_seamless%2Cicon_seamless&start_date=2026-01-01&end_date=2026-06-30&timezone=GMT",
+    "path": "raw/previous-00400.json",
+    "sha256": "be7754ceabb22cff5f809328b82e7fff22f78b0822400006a6bc42fca393f123",
+    "bytes": 404905
+  },
+  {
+    "id": "00403",
+    "kind": "previous",
+    "url": "https://previous-runs-api.open-meteo.com/v1/forecast?latitude=52.4537&longitude=13.3017&elevation=51.0&hourly=temperature_2m_previous_day0%2Ctemperature_2m_previous_day1%2Ctemperature_2m_previous_day2%2Ctemperature_2m_previous_day3&models=best_match%2Cecmwf_ifs025%2Cgfs_seamless%2Cicon_seamless&start_date=2026-01-01&end_date=2026-06-30&timezone=GMT",
+    "path": "raw/previous-00403.json",
+    "sha256": "73fad19ccd6efd98dd8e068284bbc75de6d7339893e36229815aee2cf698c603",
+    "bytes": 405481
+  },
+  {
+    "id": "00420",
+    "kind": "previous",
+    "url": "https://previous-runs-api.open-meteo.com/v1/forecast?latitude=52.5447&longitude=13.5598&elevation=61.0&hourly=temperature_2m_previous_day0%2Ctemperature_2m_previous_day1%2Ctemperature_2m_previous_day2%2Ctemperature_2m_previous_day3&models=best_match%2Cecmwf_ifs025%2Cgfs_seamless%2Cicon_seamless&start_date=2026-01-01&end_date=2026-06-30&timezone=GMT",
+    "path": "raw/previous-00420.json",
+    "sha256": "49dba619c7fd7ae832f34c3c53700bfc34e0107156700d3465dd240b0c4c2820",
+    "bytes": 405830
+  },
+  {
+    "id": "00427",
+    "kind": "previous",
+    "url": "https://previous-runs-api.open-meteo.com/v1/forecast?latitude=52.3805&longitude=13.5304&elevation=45.64&hourly=temperature_2m_previous_day0%2Ctemperature_2m_previous_day1%2Ctemperature_2m_previous_day2%2Ctemperature_2m_previous_day3&models=best_match%2Cecmwf_ifs025%2Cgfs_seamless%2Cicon_seamless&start_date=2026-01-01&end_date=2026-06-30&timezone=GMT",
+    "path": "raw/previous-00427.json",
+    "sha256": "d45913758a592add9f0b98175948de886e2efdc60ad12a4e5724b654324d502b",
+    "bytes": 405310
+  },
+  {
+    "id": "00433",
+    "kind": "previous",
+    "url": "https://previous-runs-api.open-meteo.com/v1/forecast?latitude=52.4676&longitude=13.402&elevation=47.74&hourly=temperature_2m_previous_day0%2Ctemperature_2m_previous_day1%2Ctemperature_2m_previous_day2%2Ctemperature_2m_previous_day3&models=best_match%2Cecmwf_ifs025%2Cgfs_seamless%2Cicon_seamless&start_date=2026-01-01&end_date=2026-06-30&timezone=GMT",
+    "path": "raw/previous-00433.json",
+    "sha256": "4e94c00b8705e4a21ea1bce1a7a928e1252f8b3ad25bd8c7da739112e819cc8d",
+    "bytes": 405904
+  },
+  {
+    "id": "03376",
+    "kind": "previous",
+    "url": "https://previous-runs-api.open-meteo.com/v1/forecast?latitude=52.5176&longitude=14.1232&elevation=63.5&hourly=temperature_2m_previous_day0%2Ctemperature_2m_previous_day1%2Ctemperature_2m_previous_day2%2Ctemperature_2m_previous_day3&models=best_match%2Cecmwf_ifs025%2Cgfs_seamless%2Cicon_seamless&start_date=2026-01-01&end_date=2026-06-30&timezone=GMT",
+    "path": "raw/previous-03376.json",
+    "sha256": "fb3dc58199bdf25f874c529ebaac05543bc3e73b76bfe8758acb7ef8f746d16b",
+    "bytes": 405131
+  },
+  {
+    "id": "03987",
+    "kind": "previous",
+    "url": "https://previous-runs-api.open-meteo.com/v1/forecast?latitude=52.3812&longitude=13.0622&elevation=80.86&hourly=temperature_2m_previous_day0%2Ctemperature_2m_previous_day1%2Ctemperature_2m_previous_day2%2Ctemperature_2m_previous_day3&models=best_match%2Cecmwf_ifs025%2Cgfs_seamless%2Cicon_seamless&start_date=2026-01-01&end_date=2026-06-30&timezone=GMT",
+    "path": "raw/previous-03987.json",
+    "sha256": "609aae4daa17fbcd6b5f095de8672952a1df07d8c52ac2d14b034b1f858d6ebc",
+    "bytes": 404507
+  },
+  {
+    "id": "05745",
+    "kind": "previous",
+    "url": "https://previous-runs-api.open-meteo.com/v1/forecast?latitude=52.9664&longitude=13.3268&elevation=51.0&hourly=temperature_2m_previous_day0%2Ctemperature_2m_previous_day1%2Ctemperature_2m_previous_day2%2Ctemperature_2m_previous_day3&models=best_match%2Cecmwf_ifs025%2Cgfs_seamless%2Cicon_seamless&start_date=2026-01-01&end_date=2026-06-30&timezone=GMT",
+    "path": "raw/previous-05745.json",
+    "sha256": "2fe531ca0a5081098e29b6f731339c7afee18957955a294ee17b6ee3b93dc7fa",
+    "bytes": 404562
+  },
+  {
+    "id": "05825",
+    "kind": "previous",
+    "url": "https://previous-runs-api.open-meteo.com/v1/forecast?latitude=52.6198&longitude=12.7867&elevation=40.5&hourly=temperature_2m_previous_day0%2Ctemperature_2m_previous_day1%2Ctemperature_2m_previous_day2%2Ctemperature_2m_previous_day3&models=best_match%2Cecmwf_ifs025%2Cgfs_seamless%2Cicon_seamless&start_date=2026-01-01&end_date=2026-06-30&timezone=GMT",
+    "path": "raw/previous-05825.json",
+    "sha256": "8a4c3a87c247eadab349a137531a716ec5a431829275f378c4256c72c20f8a4f",
+    "bytes": 404005
+  },
+  {
+    "id": "07389",
+    "kind": "previous",
+    "url": "https://previous-runs-api.open-meteo.com/v1/forecast?latitude=52.7461&longitude=13.8427&elevation=83.0&hourly=temperature_2m_previous_day0%2Ctemperature_2m_previous_day1%2Ctemperature_2m_previous_day2%2Ctemperature_2m_previous_day3&models=best_match%2Cecmwf_ifs025%2Cgfs_seamless%2Cicon_seamless&start_date=2026-01-01&end_date=2026-06-30&timezone=GMT",
+    "path": "raw/previous-07389.json",
+    "sha256": "72ac8901dc8b06338aa8cd6f5d16c2e593623f63c78efab7c1c2a895f1485b78",
+    "bytes": 405088
+  },
+  {
+    "id": "00591",
+    "kind": "previous",
+    "url": "https://previous-runs-api.open-meteo.com/v1/forecast?latitude=53.3911&longitude=10.6878&elevation=44.72&hourly=temperature_2m_previous_day0%2Ctemperature_2m_previous_day1%2Ctemperature_2m_previous_day2%2Ctemperature_2m_previous_day3&models=best_match%2Cecmwf_ifs025%2Cgfs_seamless%2Cicon_seamless&start_date=2026-01-01&end_date=2026-06-30&timezone=GMT",
+    "path": "raw/previous-00591.json",
+    "sha256": "7df1b1c5003df53823330357f4f42922aec3654fc75f690df7c164e8e281b16b",
+    "bytes": 403193
+  },
+  {
+    "id": "00760",
+    "kind": "previous",
+    "url": "https://previous-runs-api.open-meteo.com/v1/forecast?latitude=53.3629&longitude=9.9435&elevation=83.0&hourly=temperature_2m_previous_day0%2Ctemperature_2m_previous_day1%2Ctemperature_2m_previous_day2%2Ctemperature_2m_previous_day3&models=best_match%2Cecmwf_ifs025%2Cgfs_seamless%2Cicon_seamless&start_date=2026-01-01&end_date=2026-06-30&timezone=GMT",
+    "path": "raw/previous-00760.json",
+    "sha256": "822bc5fd5cfdcc501bdcc47f2f48191a09b66a43d0547d5321de64faa32749a5",
+    "bytes": 402733
+  },
+  {
+    "id": "01736",
+    "kind": "previous",
+    "url": "https://previous-runs-api.open-meteo.com/v1/forecast?latitude=53.5731&longitude=10.6797&elevation=25.5&hourly=temperature_2m_previous_day0%2Ctemperature_2m_previous_day1%2Ctemperature_2m_previous_day2%2Ctemperature_2m_previous_day3&models=best_match%2Cecmwf_ifs025%2Cgfs_seamless%2Cicon_seamless&start_date=2026-01-01&end_date=2026-06-30&timezone=GMT",
+    "path": "raw/previous-01736.json",
+    "sha256": "4addb922d0f3ba4838b99280576475b42afece2ecce40e387415da885934d4a8",
+    "bytes": 402718
+  },
+  {
+    "id": "01975",
+    "kind": "previous",
+    "url": "https://previous-runs-api.open-meteo.com/v1/forecast?latitude=53.6332&longitude=9.9881&elevation=10.65&hourly=temperature_2m_previous_day0%2Ctemperature_2m_previous_day1%2Ctemperature_2m_previous_day2%2Ctemperature_2m_previous_day3&models=best_match%2Cecmwf_ifs025%2Cgfs_seamless%2Cicon_seamless&start_date=2026-01-01&end_date=2026-06-30&timezone=GMT",
+    "path": "raw/previous-01975.json",
+    "sha256": "3ad00d31345e04c83cc98f2c7b57f90569900877e0507fe44b5a4affc5e6b75a",
+    "bytes": 402750
+  },
+  {
+    "id": "01981",
+    "kind": "previous",
+    "url": "https://previous-runs-api.open-meteo.com/v1/forecast?latitude=53.4776&longitude=9.8957&elevation=3.5&hourly=temperature_2m_previous_day0%2Ctemperature_2m_previous_day1%2Ctemperature_2m_previous_day2%2Ctemperature_2m_previous_day3&models=best_match%2Cecmwf_ifs025%2Cgfs_seamless%2Cicon_seamless&start_date=2026-01-01&end_date=2026-06-30&timezone=GMT",
+    "path": "raw/previous-01981.json",
+    "sha256": "782fc31e60ad8c8fc8ff2b4bf7a425521b5fdb18937a330a5f623f4a47741a59",
+    "bytes": 403029
+  },
+  {
+    "id": "04039",
+    "kind": "previous",
+    "url": "https://previous-runs-api.open-meteo.com/v1/forecast?latitude=53.7331&longitude=9.8776&elevation=10.99&hourly=temperature_2m_previous_day0%2Ctemperature_2m_previous_day1%2Ctemperature_2m_previous_day2%2Ctemperature_2m_previous_day3&models=best_match%2Cecmwf_ifs025%2Cgfs_seamless%2Cicon_seamless&start_date=2026-01-01&end_date=2026-06-30&timezone=GMT",
+    "path": "raw/previous-04039.json",
+    "sha256": "1c148192995ffb3c75e5eb3334f0a2a5b3397b1a1b97c98b5be90a282700747f",
+    "bytes": 402050
+  },
+  {
+    "id": "04857",
+    "kind": "previous",
+    "url": "https://previous-runs-api.open-meteo.com/v1/forecast?latitude=53.5534&longitude=9.6097&elevation=1.5&hourly=temperature_2m_previous_day0%2Ctemperature_2m_previous_day1%2Ctemperature_2m_previous_day2%2Ctemperature_2m_previous_day3&models=best_match%2Cecmwf_ifs025%2Cgfs_seamless%2Cicon_seamless&start_date=2026-01-01&end_date=2026-06-30&timezone=GMT",
+    "path": "raw/previous-04857.json",
+    "sha256": "a015ad2645cbc3f111d18eb63838f5c371c058ba4baa14ccc0b3848a83622b38",
+    "bytes": 401823
+  },
+  {
+    "id": "05280",
+    "kind": "previous",
+    "url": "https://previous-runs-api.open-meteo.com/v1/forecast?latitude=53.9224&longitude=10.2267&elevation=32.5&hourly=temperature_2m_previous_day0%2Ctemperature_2m_previous_day1%2Ctemperature_2m_previous_day2%2Ctemperature_2m_previous_day3&models=best_match%2Cecmwf_ifs025%2Cgfs_seamless%2Cicon_seamless&start_date=2026-01-01&end_date=2026-06-30&timezone=GMT",
+    "path": "raw/previous-05280.json",
+    "sha256": "aa7df5439816986acc60a98369645e53089ec01ecffdfca6f07261ccd99bf7a6",
+    "bytes": 401648
+  },
+  {
+    "id": "06093",
+    "kind": "previous",
+    "url": "https://previous-runs-api.open-meteo.com/v1/forecast?latitude=53.2139&longitude=10.4704&elevation=62.0&hourly=temperature_2m_previous_day0%2Ctemperature_2m_previous_day1%2Ctemperature_2m_previous_day2%2Ctemperature_2m_previous_day3&models=best_match%2Cecmwf_ifs025%2Cgfs_seamless%2Cicon_seamless&start_date=2026-01-01&end_date=2026-06-30&timezone=GMT",
+    "path": "raw/previous-06093.json",
+    "sha256": "c169020d45594ea9466afab6dec5f00a0dd81e35a13da05ad9e81774e97c3169",
+    "bytes": 403306
+  },
+  {
+    "id": "00142",
+    "kind": "previous",
+    "url": "https://previous-runs-api.open-meteo.com/v1/forecast?latitude=48.406&longitude=11.3117&elevation=510.5&hourly=temperature_2m_previous_day0%2Ctemperature_2m_previous_day1%2Ctemperature_2m_previous_day2%2Ctemperature_2m_previous_day3&models=best_match%2Cecmwf_ifs025%2Cgfs_seamless%2Cicon_seamless&start_date=2026-01-01&end_date=2026-06-30&timezone=GMT",
+    "path": "raw/previous-00142.json",
+    "sha256": "a61a64b2b4e447301ea36caa60c5204969fc9322b55d62a8c76fa582cee00eff",
+    "bytes": 400443
+  },
+  {
+    "id": "00217",
+    "kind": "previous",
+    "url": "https://previous-runs-api.open-meteo.com/v1/forecast?latitude=47.8774&longitude=11.3643&elevation=670.0&hourly=temperature_2m_previous_day0%2Ctemperature_2m_previous_day1%2Ctemperature_2m_previous_day2%2Ctemperature_2m_previous_day3&models=best_match%2Cecmwf_ifs025%2Cgfs_seamless%2Cicon_seamless&start_date=2026-01-01&end_date=2026-06-30&timezone=GMT",
+    "path": "raw/previous-00217.json",
+    "sha256": "5616e60ae6e37edc3384d9dadac5a179460312093180bdd33c62a851a568c95e",
+    "bytes": 400889
+  },
+  {
+    "id": "01103",
+    "kind": "previous",
+    "url": "https://previous-runs-api.open-meteo.com/v1/forecast?latitude=48.1003&longitude=11.9872&elevation=591.5&hourly=temperature_2m_previous_day0%2Ctemperature_2m_previous_day1%2Ctemperature_2m_previous_day2%2Ctemperature_2m_previous_day3&models=best_match%2Cecmwf_ifs025%2Cgfs_seamless%2Cicon_seamless&start_date=2026-01-01&end_date=2026-06-30&timezone=GMT",
+    "path": "raw/previous-01103.json",
+    "sha256": "ea4e2fef55a25885615a895b36142027863eb0eb31b7156ff91a7975456bfffb",
+    "bytes": 401143
+  },
+  {
+    "id": "01262",
+    "kind": "previous",
+    "url": "https://previous-runs-api.open-meteo.com/v1/forecast?latitude=48.3477&longitude=11.8134&elevation=445.5&hourly=temperature_2m_previous_day0%2Ctemperature_2m_previous_day1%2Ctemperature_2m_previous_day2%2Ctemperature_2m_previous_day3&models=best_match%2Cecmwf_ifs025%2Cgfs_seamless%2Cicon_seamless&start_date=2026-01-01&end_date=2026-06-30&timezone=GMT",
+    "path": "raw/previous-01262.json",
+    "sha256": "549191f3a6c7df8c1bf77e7373f1539049e11b062f1011b8a381ca5b72143bdb",
+    "bytes": 400592
+  },
+  {
+    "id": "02319",
+    "kind": "previous",
+    "url": "https://previous-runs-api.open-meteo.com/v1/forecast?latitude=47.8823&longitude=11.6961&elevation=685.0&hourly=temperature_2m_previous_day0%2Ctemperature_2m_previous_day1%2Ctemperature_2m_previous_day2%2Ctemperature_2m_previous_day3&models=best_match%2Cecmwf_ifs025%2Cgfs_seamless%2Cicon_seamless&start_date=2026-01-01&end_date=2026-06-30&timezone=GMT",
+    "path": "raw/previous-02319.json",
+    "sha256": "ab6a1806b0fe288301426d388f7c84c986e6078b5068af26cc99c024af594452",
+    "bytes": 400379
+  },
+  {
+    "id": "03379",
+    "kind": "previous",
+    "url": "https://previous-runs-api.open-meteo.com/v1/forecast?latitude=48.1632&longitude=11.5429&elevation=515.37&hourly=temperature_2m_previous_day0%2Ctemperature_2m_previous_day1%2Ctemperature_2m_previous_day2%2Ctemperature_2m_previous_day3&models=best_match%2Cecmwf_ifs025%2Cgfs_seamless%2Cicon_seamless&start_date=2026-01-01&end_date=2026-06-30&timezone=GMT",
+    "path": "raw/previous-03379.json",
+    "sha256": "efc12c9c48e3d27ae35207dc9f2a66e4cfe7b63819847defe21e48e301c2f3bb",
+    "bytes": 400750
+  },
+  {
+    "id": "05404",
+    "kind": "previous",
+    "url": "https://previous-runs-api.open-meteo.com/v1/forecast?latitude=48.4024&longitude=11.6946&elevation=477.1&hourly=temperature_2m_previous_day0%2Ctemperature_2m_previous_day1%2Ctemperature_2m_previous_day2%2Ctemperature_2m_previous_day3&models=best_match%2Cecmwf_ifs025%2Cgfs_seamless%2Cicon_seamless&start_date=2026-01-01&end_date=2026-06-30&timezone=GMT",
+    "path": "raw/previous-05404.json",
+    "sha256": "69fe850d2db545d2385f0df5f4e50f5ddc75257322b92256317ab1dde51602cb",
+    "bytes": 400771
+  },
+  {
+    "id": "05538",
+    "kind": "previous",
+    "url": "https://previous-runs-api.open-meteo.com/v1/forecast?latitude=47.8827&longitude=11.1576&elevation=551.0&hourly=temperature_2m_previous_day0%2Ctemperature_2m_previous_day1%2Ctemperature_2m_previous_day2%2Ctemperature_2m_previous_day3&models=best_match%2Cecmwf_ifs025%2Cgfs_seamless%2Cicon_seamless&start_date=2026-01-01&end_date=2026-06-30&timezone=GMT",
+    "path": "raw/previous-05538.json",
+    "sha256": "7f30b9bc1d1f8e51561b69683fbeccb55129000b12ec771637d02fbe45f91095",
+    "bytes": 400643
+  },
+  {
+    "id": "06346",
+    "kind": "previous",
+    "url": "https://previous-runs-api.open-meteo.com/v1/forecast?latitude=48.207&longitude=11.2035&elevation=531.0&hourly=temperature_2m_previous_day0%2Ctemperature_2m_previous_day1%2Ctemperature_2m_previous_day2%2Ctemperature_2m_previous_day3&models=best_match%2Cecmwf_ifs025%2Cgfs_seamless%2Cicon_seamless&start_date=2026-01-01&end_date=2026-06-30&timezone=GMT",
+    "path": "raw/previous-06346.json",
+    "sha256": "fbda0f3643f627c1d81dafb38ba9139ac27f3b581c0306bb2d788a3c01972fa5",
+    "bytes": 400194
+  },
+  {
+    "id": "07431",
+    "kind": "previous",
+    "url": "https://previous-runs-api.open-meteo.com/v1/forecast?latitude=48.013&longitude=11.5524&elevation=603.5&hourly=temperature_2m_previous_day0%2Ctemperature_2m_previous_day1%2Ctemperature_2m_previous_day2%2Ctemperature_2m_previous_day3&models=best_match%2Cecmwf_ifs025%2Cgfs_seamless%2Cicon_seamless&start_date=2026-01-01&end_date=2026-06-30&timezone=GMT",
+    "path": "raw/previous-07431.json",
+    "sha256": "049034f8ab4a090f7e1911567da4d91e743c68ef70bca3d2b31dd5d4a623a809",
+    "bytes": 399791
+  },
+  {
+    "id": "00400",
+    "kind": "historical",
+    "url": "https://historical-forecast-api.open-meteo.com/v1/forecast?latitude=52.631&longitude=13.5021&elevation=60.0&hourly=temperature_2m&models=best_match%2Cecmwf_ifs025%2Cgfs_seamless%2Cicon_seamless&start_date=2026-01-01&end_date=2026-06-30&timezone=GMT",
+    "path": "raw/historical-00400.json",
+    "sha256": "c3898749ea576b4f5d1348d7be216f4356ccb1b17077819eed2dd14d2735a51b",
+    "bytes": 163347
+  }
+]

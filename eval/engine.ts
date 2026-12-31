@@ -26,7 +26,7 @@ export type Dataset = {
   rows: Row[];
 };
 export type Pair = {
-  stationId: string; issuedAt: string; validAt: string; leadH: number; season: string;
+  stationId: string; issuedAt: string; validAt: string; observedAvailableAt: string; leadH: number; season: string;
   hour: number; observedC: number; extremeThresholdC: number | null;
   estimates: Partial<Record<FusionMethod, number>>;
   persistenceC: number | null; hourlyClimatologyC: number | null;
@@ -203,7 +203,7 @@ export function evaluate(data: Dataset, from: string, to: string, lookbackDays =
       if (Date.parse(r.issuedAt)-Date.parse(history[i].validAt)>24*HOUR) break;
       if (history[i].observedAvailableAt<=r.issuedAt) { persistent=history[i]; break; }
     }
-    out.push({ stationId:r.stationId, issuedAt:r.issuedAt, validAt:r.validAt, leadH, hour,
+    out.push({ stationId:r.stationId, issuedAt:r.issuedAt, validAt:r.validAt, observedAvailableAt:r.observedAvailableAt, leadH, hour,
       season:seasonOf(new Date(r.validAt), data.tz), observedC:r.observedC, estimates, fallback,
       extremeThresholdC:heldOut ? null : fitted.p95,
       persistenceC:persistent && Date.parse(r.issuedAt)-Date.parse(persistent.validAt)<=HOUR*24 ? persistent.observedC : null,

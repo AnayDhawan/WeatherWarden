@@ -20,7 +20,7 @@
     "scenes:build": "node ../scripts/scenes/build.ts",
     "scenes:bench": "node ../scripts/scenes/bench.ts",
     "eval": "node --import ../eval/register.mjs ../eval/cli.mjs",
-    "eval:typecheck": "tsc --noEmit --target es2022 --module esnext --moduleResolution bundler --allowImportingTsExtensions --skipLibCheck --strict ../eval/engine.ts",
+    "eval:typecheck": "tsc --noEmit --target es2022 --module esnext --moduleResolution bundler --allowImportingTsExtensions --skipLibCheck --strict ../eval/engine.ts ../eval/intervals.ts",
     "eval:test": "node --import ../eval/register.mjs --test ../eval/*.test.mjs"
   },
   "dependencies": {

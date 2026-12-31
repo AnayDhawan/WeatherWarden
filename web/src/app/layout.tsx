@@ -4,7 +4,7 @@ import "../styles/fonts.css";
 import "./globals.css";
 import AnalyticsLazy from "./_ww/AnalyticsLazy";
 import WwShell from "./_ww/WwShell";
-import { loadCities } from "@/lib/ww/config";
+import { cityAvailability } from "@/lib/ww/cityAvailability";
 import { SITE_DESCRIPTION, SITE_TITLE, shareCard } from "@/lib/metadata";
 import { SITE_NAME, SITE_URL } from "@/lib/ww/site";
 
@@ -45,7 +45,10 @@ export const viewport: Viewport = {
   themeColor: "#111827",
 };
 
-export default function RootLayout({
+// Refresh menu availability on the same cadence as the stored snapshots.
+export const revalidate = 3600;
+
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
@@ -64,7 +67,7 @@ export default function RootLayout({
         />
       </head>
       <body className="min-h-full flex flex-col">
-        <WwShell cities={loadCities().map((c) => ({ slug: c.slug, name: c.name }))}>{children}</WwShell>
+        <WwShell cities={await cityAvailability()}>{children}</WwShell>
         <AnalyticsLazy />
       </body>
     </html>

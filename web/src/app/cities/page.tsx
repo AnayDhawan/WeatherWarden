@@ -1,6 +1,6 @@
 import { loadCities, loadWards } from "@/lib/ww/config";
 import { tempKind } from "@/lib/ww/cityView";
-import { loadCityData } from "@/lib/ww/snapshots";
+import { cityDataForPage, hasDisplayData } from "@/lib/ww/cityAvailability";
 import Breadcrumb from "../_ww/kit/Breadcrumb";
 import PageHeader from "../_ww/kit/PageHeader";
 import CityDirectory, { type CityItem } from "../_ww/picker/CityDirectory";
@@ -17,7 +17,7 @@ export default async function CitiesPage() {
   const items: CityItem[] = [];
   let replayed = false;
   for (const c of cities) {
-    const d = await loadCityData(c.slug);
+    const d = await cityDataForPage(c.slug);
     if (d.replay) replayed = true;
     const wards = loadWards(c.slug).length;
     const unit = c.ward_unit;
@@ -30,8 +30,8 @@ export default async function CitiesPage() {
       lat: c.geo.lat,
       lon: c.geo.lon,
       units: c.default_units,
-      temp: d.status === "ok" ? { c: d.snapshot.now.tempC, date: d.snapshot.asOf, state: tempKind(d.snapshot), recorded: d.replay } : null,
-      reason: d.status === "ok" ? undefined : d.replay ? "not in the recorded set" : "no source has reported",
+      temp: d.status === "ok" && hasDisplayData(d) ? { c: d.snapshot.now.tempC, date: d.snapshot.asOf, state: tempKind(d.snapshot), recorded: d.replay } : null,
+      reason: hasDisplayData(d) ? undefined : d.status === "no-live-data" && d.recordingMissing ? "not in the recorded set" : "no source has reported",
     });
   }
   return (

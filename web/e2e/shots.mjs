@@ -382,7 +382,10 @@ async function checkChrome(browser) {
     for (const p of top.parts) if (p.onScreen || p.hitsHeader) fail(`${label}: nav part "${p.name}" is on screen or clickable at the top of the home page`);
     await page.screenshot({ path: path.join(SHOTS, `kit-lander-top-${w}.png`) });
     await page.mouse.wheel(0, 3);
-    await page.waitForTimeout(500);
+    await page.waitForFunction(() => {
+      const header = document.querySelector("[data-testid=ww-header]");
+      return scrollY > 0 && !header.classList.contains("ww-header--over") && getComputedStyle(header).opacity === "1";
+    });
     const scrolled = await page.evaluate(() => {
       const hd = document.querySelector("[data-testid=ww-header]");
       const cs = getComputedStyle(hd);
@@ -396,7 +399,7 @@ async function checkChrome(browser) {
     });
     for (const p of scrolled.parts) if (!p.visible || p.opacity !== "1" || p.vis === "hidden" || !p.reachable) fail(`${label}: after scrolling, nav part "${p.name}" is not fully visible (${JSON.stringify(p)})`);
     if (!scrolled.logo.loaded || scrolled.logo.h < 24) fail(`${label}: the nav wordmark is not showing after scrolling (${JSON.stringify(scrolled.logo)})`);
-    if (scrolled.y < 1 || scrolled.over || scrolled.top > 1 || scrolled.top < -(w <= 640 ? 60 : 1) || scrolled.op !== "1" || /rgba\(0, 0, 0, 0\)|transparent/.test(scrolled.bg)) fail(`${label}: the nav did not appear solid after scrolling (${JSON.stringify(scrolled)})`);
+    if (scrolled.y < 1 || scrolled.over || scrolled.top > 1 || scrolled.top < -(w <= 640 ? Math.min(scrolled.y, 60) + 1 : 1) || scrolled.op !== "1" || /rgba\(0, 0, 0, 0\)|transparent/.test(scrolled.bg)) fail(`${label}: the nav did not appear solid after scrolling (${JSON.stringify(scrolled)})`);
     await page.screenshot({ path: path.join(SHOTS, `kit-lander-scrolled-${w}.png`) });
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
     await page.waitForTimeout(300);
@@ -434,6 +437,18 @@ async function checkSite(browser) {
         } catch {}
       }, theme);
       const page = await context.newPage();
+      for (const route of ["/", "/about", "/mumbai"]) {
+        await page.goto(BASE + route, { waitUntil: "networkidle" });
+        await page.waitForFunction(() => document.querySelector("[data-testid=scroll-track]").dataset.hero === "1");
+        await page.waitForFunction(() => getComputedStyle(document.querySelector("[data-testid=scroll-track]")).visibility === "hidden");
+        await page.evaluate(() => window.scrollTo({ top: document.querySelector("[data-ww-hero]").getBoundingClientRect().bottom + scrollY + 120, behavior: "instant" }));
+        await page.waitForFunction(() => {
+          const track = document.querySelector("[data-testid=scroll-track]");
+          return !track.hidden && !track.dataset.hero && getComputedStyle(track).visibility === "visible";
+        });
+        const clear = await page.evaluate(() => document.querySelector("[data-testid=scroll-thumb]").getBoundingClientRect().top >= document.querySelector("[data-testid=ww-header]").getBoundingClientRect().bottom - 1);
+        if (!clear) fail(`${label} ${route}: visible thumb overlaps header`);
+      }
       await page.goto(BASE + "/", { waitUntil: "networkidle" });
       // the stack flies in once when it is scrolled to (about a second), so measure after that
       await page.evaluate(() => document.querySelector("#cities").scrollIntoView());
@@ -505,7 +520,7 @@ async function checkSite(browser) {
 }
 
 // Real scrollbars (headless Chrome hides them by default), so the layout is measured as a visitor sees it.
-const browser = await chromium.launch({ channel: "chrome", ignoreDefaultArgs: ["--hide-scrollbars"] });
+const browser = await chromium.launch({ ...(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : { channel: "chrome" }), ignoreDefaultArgs: ["--hide-scrollbars"] });
 try {
   for (const route of ROUTES) for (const theme of THEMES) for (const width of WIDTHS) await checkPage(browser, route, theme, width);
   await checkShellKeyboard(browser);

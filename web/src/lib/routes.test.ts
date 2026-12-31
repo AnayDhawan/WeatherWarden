@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { describe, it, expect } from "vitest";
 import { loadCities } from "./ww/config";
 import { DOCS } from "./ww/docs";
-import { FOOTER_GROUPS, ROUTES, navGroups } from "./routes";
+import { FOOTER_GROUPS, ROUTES, navGroups, pageArea } from "./routes";
 
 describe("route registry", () => {
   it("lists each path once, rooted at a slash", () => {
@@ -52,5 +52,14 @@ describe("route registry", () => {
     // every page in the nav registry is reachable from a menu
     const inMenus = new Set(navGroups(cities).flatMap((g) => g.items.map((i) => i.href)));
     for (const r of ROUTES.filter((r) => r.nav)) expect(inMenus.has(r.path), r.path).toBe(true);
+  });
+});
+
+describe("page measure", () => {
+  it.each(["sources", "methodology", "about", "settings", "design", "cities"])("%s has full width", (path) => {
+    expect(pageArea(`/${path}`, loadCities()).fullWidth).toBe(true);
+  });
+  it.each(["docs", "docs/api", "mumbai", "mumbai/A"])("%s keeps its reading measure", (path) => {
+    expect(pageArea(`/${path}`, loadCities()).fullWidth).toBe(false);
   });
 });

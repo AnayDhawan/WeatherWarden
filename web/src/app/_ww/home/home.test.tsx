@@ -408,9 +408,11 @@ describe("section grounds and layout", () => {
 });
 
 describe("hero peek", () => {
-  it("renders nothing: no chevron or other mark on the hero", () => {
-    const { container } = render(<HeroCue />);
-    expect(container).toBeEmptyDOMElement();
+  it("renders a decorative chevron without a tab stop", () => {
+    render(<HeroCue />);
+    const cue = screen.getByTestId("hero-cue");
+    expect(cue).toHaveAttribute("aria-hidden", "true");
+    expect(cue).not.toHaveAttribute("tabindex");
   });
 
   it("a mouse in the top 48 px at scroll position 0 peeks the header, and it goes again after the pointer leaves", () => {

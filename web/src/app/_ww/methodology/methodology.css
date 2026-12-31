@@ -1,9 +1,10 @@
 /* /methodology: a reading page. Table of contents left (3 of 11 parts) and the reading column right (8 of 11, the rest of the page column), from 1024 up. */
 .ww-method { display: grid; grid-template-columns: 1fr; gap: var(--ww-space-3); }
 @media (min-width: 64rem) {
-  .ww-method { grid-template-columns: 3fr 8fr; gap: var(--ww-space-6); }
+  .ww-method { grid-template-columns: minmax(12rem, 1fr) minmax(0, 44rem); gap: var(--ww-space-6); justify-content: center; }
 }
 .ww-method__body { min-width: 0; }
+.ww-method__body p, .ww-method__body li, .ww-method__body dd { max-width: 75ch; }
 /* the topics are told apart the way sections are elsewhere: a hairline above each one after the first, and the tick in the page's tone before the title */
 .ww-method__section { scroll-margin-top: 6rem; margin: 0 0 var(--ww-space-5); }
 .ww-method__section + .ww-method__section { padding-top: var(--ww-space-5); border-top: 1px solid var(--ww-hair); }

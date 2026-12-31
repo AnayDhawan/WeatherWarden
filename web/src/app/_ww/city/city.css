@@ -15,8 +15,8 @@
 }
 .ww-metric { min-width: 0; overflow: hidden; }
 .ww-metric .ww-stat__num { font-size: 2.5rem; }
-.ww-metric .ww-stat__date time { white-space: nowrap; }
-.ww-metric .ww-risk { max-width: 100%; }
+.ww-metric .ww-stat__date time { white-space: normal; overflow-wrap: normal; }
+.ww-metric .ww-risk { padding-inline: 0.375rem; }
 /* in a narrow card the state word and its extra wrap onto two lines, so the dot between them would start a line: drop it there */
 @media (max-width: 40rem) {
   .ww-metric .ww-state__extra::before { display: none; }
@@ -144,3 +144,5 @@
 .ww-units__input:checked + .ww-units__text { background: var(--ww-accent); color: var(--ww-charcoal); font-weight: 600; }
 .ww-units__input:hover:not(:checked) + .ww-units__text { color: var(--ww-fg); }
 .ww-shell .ww-units__input:focus-visible + .ww-units__text { outline: 3px solid var(--ww-focus); outline-offset: -3px; }
+
+.ww-available-cities { display: flex; flex-wrap: wrap; gap: var(--ww-space-1); list-style: none; padding: 0; }

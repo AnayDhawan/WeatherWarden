@@ -1,0 +1,7 @@
+# Proposed ward unit: Delhi NCR (#66, WP-04)
+
+Read 31 December 2026. Recommended unit for the Municipal Corporation of Delhi (MCD) jurisdiction is the 250 municipal wards established by the final delimitation on 17 October 2022. Authority: Government of NCT Delhi / State Election Commission and MCD. The city slug represents Delhi NCR, which extends beyond the MCD jurisdiction; do not extrapolate MCD ward numbers to NCR jurisdictions, NDMC or Cantonment.
+
+[Official delimitation order and annexures](https://sec.delhi.gov.in/sec/delimitation-order-2022) (ward summaries, localities, maps and a full map of 250 wards). [MCD confirmation of the 250 wards](https://mcdonline.nic.in/portal/downloadFile/office_order_27122022_2212301011251225.pdf). Naming recommendation: stable ward number plus official name from the final order, versioned by delimitation vintage; no guessed area or archetype.
+
+License gate: [SEC copyright terms](https://sec.delhi.gov.in/sec/terms-use) permit attributed non-commercial research, private study, review and reporting, not general public-product redistribution. No openly reusable official machine-readable geometry was established in this review. Do not import PDF map artwork or enable precise ward lookup. Obtain explicit reusable license or authoritative OGL/GODL geometry with matching 250 IDs and validate the crosswalk. Until then, city-only fallback across the whole NCR. No registry or polygons activated.

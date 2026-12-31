@@ -1,0 +1,98 @@
+[
+  {
+    "city": "berlin",
+    "station": "00400",
+    "chosen": "idw2",
+    "n": 744,
+    "radius80": 0.5997953518360895,
+    "covered": 645,
+    "selected_abs_error": 236.47397033739185,
+    "median_abs_error": 263.59999999999997,
+    "idw2_abs_error": 236.47397033739185,
+    "fixed_lapse_idw_abs_error": 233.4913917219524
+  },
+  {
+    "city": "berlin",
+    "station": "00403",
+    "chosen": "fixed_lapse_idw",
+    "n": 744,
+    "radius80": 0.659441064427293,
+    "covered": 676,
+    "selected_abs_error": 225.9579862682952,
+    "median_abs_error": 336.29999999999995,
+    "idw2_abs_error": 224.92028534608173,
+    "fixed_lapse_idw_abs_error": 225.9579862682952
+  },
+  {
+    "city": "berlin",
+    "station": "00420",
+    "chosen": "fixed_lapse_idw",
+    "n": 744,
+    "radius80": 0.6126804231962986,
+    "covered": 628,
+    "selected_abs_error": 283.81820097977806,
+    "median_abs_error": 339.9,
+    "idw2_abs_error": 268.5660752917581,
+    "fixed_lapse_idw_abs_error": 283.81820097977806
+  },
+  {
+    "city": "berlin",
+    "station": "00433",
+    "chosen": "median",
+    "n": 744,
+    "radius80": 0.6999999999999993,
+    "covered": 537,
+    "selected_abs_error": 368.79999999999995,
+    "median_abs_error": 368.79999999999995,
+    "idw2_abs_error": 260.3104345187676,
+    "fixed_lapse_idw_abs_error": 240.1470098962814
+  },
+  {
+    "city": "hamburg",
+    "station": "01975",
+    "chosen": "fixed_lapse_idw",
+    "n": 744,
+    "radius80": 0.7189514943980102,
+    "covered": 665,
+    "selected_abs_error": 246.22046075480142,
+    "median_abs_error": 339.1,
+    "idw2_abs_error": 240.92549462478846,
+    "fixed_lapse_idw_abs_error": 246.22046075480142
+  },
+  {
+    "city": "hamburg",
+    "station": "01981",
+    "chosen": "fixed_lapse_idw",
+    "n": 744,
+    "radius80": 0.5040767557512282,
+    "covered": 485,
+    "selected_abs_error": 353.79430368444747,
+    "median_abs_error": 538.65,
+    "idw2_abs_error": 485.27798630135067,
+    "fixed_lapse_idw_abs_error": 353.79430368444747
+  },
+  {
+    "city": "munich",
+    "station": "03379",
+    "chosen": "idw2",
+    "n": 744,
+    "radius80": 1.4842163766888978,
+    "covered": 520,
+    "selected_abs_error": 896.8623810430122,
+    "median_abs_error": 846.8,
+    "idw2_abs_error": 896.8623810430122,
+    "fixed_lapse_idw_abs_error": 682.3942332036863
+  },
+  {
+    "city": "munich",
+    "station": "07431",
+    "chosen": "fixed_lapse_idw",
+    "n": 744,
+    "radius80": 1.6365840272831038,
+    "covered": 648,
+    "selected_abs_error": 548.2441414871394,
+    "median_abs_error": 685.2,
+    "idw2_abs_error": 606.2167957456356,
+    "fixed_lapse_idw_abs_error": 548.2441414871394
+  }
+]

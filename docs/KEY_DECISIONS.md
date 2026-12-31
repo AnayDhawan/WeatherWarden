@@ -39,7 +39,7 @@ WeatherWarden is a more usable alternative to the classic weather app. It does t
 | Temperature method | Not final. Shipping default is the per-city mean of reliable local and global sources. The eval harness decides (`TEMP_METHOD`) | 2026-11-25 |
 | Open-Meteo | Free tier, attribution shown, site stays non-commercial. If that changes, buy the commercial licence first | 2026-11-25 |
 | Location | GPS to the nearest ward inside the 16 cities. Outside them: "not covered", offer the nearest city | 2026-11-25 |
-| Scenes | One 16:9 scene per city, 320 x 180 cells, drawn in code (no image, GIF or video backgrounds). Time of day follows the city's sun altitude. No weather in scenes. Every moving vehicle moves in the direction its sprite faces | 2026-12-30 |
+| Scenes | One 16:9 scene per city, 320 x 180 cells, drawn in code (no image, GIF or video backgrounds). Time of day follows the city's sun altitude. No weather in scenes. Every moving vehicle moves in the direction its sprite faces. London and Bengaluru vehicles keep to the left | 2026-12-30 |
 | Home page | Plain and sober. Hero, figures, cities, a short feature set, FAQ ("Frequently Asked Questions"), open source. One section offers choices and a way to explore more. No "now" card | 2026-12-29 |
 | Copy | Written as if Phase 3 shipped. Status lives in code comments. No invented numbers | 2026-12-29 |
 | Footer | Always night. The "Download for Mac" band and the big wordmark above the links show on the home page only. The band is the headline with the two buttons below it. No social icons | 2026-12-30 |
@@ -51,5 +51,4 @@ WeatherWarden is a more usable alternative to the classic weather app. It does t
 
 - Contact address for the About page (today: GitHub issues only).
 - When to publish the npm and PyPI packages.
-- London buses and Bengaluru cars drive on the right in the scenes; both cities drive on the left.
 - New questions go to `docs/BUILD_STATUS.md` under "Questions-with-defaults".

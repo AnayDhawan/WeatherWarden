@@ -66,7 +66,7 @@ More detail, including optional environment variables: [docs/DEV_SETUP.md](docs/
 | `eval/` | Accuracy harness (not deployed) |
 | `clients/` | TypeScript and Python clients for `/api/v1`, not published yet |
 | `pipeline/`, `data/` | Legacy code from the earlier Mumbai heat project (its old pages are parked under `web/`, outside the build) |
-| `apps/` | Empty for now: the macOS desktop app is planned for a later phase |
+| `apps/` | Empty parked folders. The macOS desktop app was dropped on 2026-12-31 |
 
 ## Contributing
 

@@ -19,7 +19,6 @@ import { FEATURED_SLUGS, cityCount, featuredCities, homeFacts } from "./homeData
 import { aqiNow, liveCity, nowTemp } from "./homeLive";
 import { STATE_MEANING, stateExamples } from "./stateExamples";
 import TileHeadlines from "./TileHeadlines";
-import TileMac from "./TileMac";
 import TileNavigate from "./TileNavigate";
 import TileResearcher from "./TileResearcher";
 import TileShare from "./TileShare";
@@ -146,11 +145,11 @@ describe("home sections", () => {
     expect(screen.getAllByRole("link")).toHaveLength(6);
   });
 
-  it("features: one head, six tiles in the owner's six, each with one mock and one caption of at most 14 words", async () => {
+  it("features: one head, five tiles (no Mac app tile, the app is dropped), each with one mock and one caption of at most 14 words", async () => {
     render(await HomeFeatures());
     expect(screen.getAllByRole("heading", { level: 2 })).toHaveLength(1);
     expect(screen.getByRole("heading", { level: 2 })).toHaveTextContent("Everything the weather needs. Each part sourced.");
-    const ids = ["feat-headlines", "feat-share", "feat-mac", "feat-sources", "feat-researcher", "feat-navigate"];
+    const ids = ["feat-headlines", "feat-share", "feat-researcher", "feat-navigate", "feat-sources"];
     const tiles = [...document.querySelectorAll("article.ww-hcard")];
     expect(tiles.map((t) => t.getAttribute("data-testid"))).toEqual(ids);
     for (const t of tiles) {
@@ -159,9 +158,9 @@ describe("home sections", () => {
       expect(cap.querySelector("strong")).not.toBeNull();
       expect((cap.textContent ?? "").split(/\s+/).filter(Boolean).length).toBeLessThanOrEqual(14);
     }
-    // the tiles are not six equal cards: four different widths on the 12 column grid
+    // the tiles are not equal cards: five different widths on the 12 column grid, rows of 8+4, 7+5 and one full row
     const spans = [...document.querySelectorAll(".ww-hfeat > .ww-reveal")].map((e) => /ww-hfeat__(\d+)/.exec(e.className)![1]);
-    expect(spans).toEqual(["8", "4", "4", "8", "7", "5"]);
+    expect(spans).toEqual(["8", "4", "7", "5", "12"]);
   });
 
   it("headlines tile: a plain line built from the recorded air quality and heat band, with its reasons, states and dates", async () => {
@@ -266,17 +265,6 @@ describe("home sections", () => {
     expect(tile.querySelector(".ww-hcard__cap")).toHaveTextContent("Researcher mode. A login opens API keys, MCP, developer tools and ward dashboards.");
   });
 
-  it("mac tile: a menu bar item and a popover with three recorded cities", async () => {
-    render(await TileMac());
-    const mac = screen.getByTestId("feat-mac");
-    expect(within(mac).getAllByRole("listitem").map((li) => li.textContent)).toEqual([
-      expect.stringContaining("Singapore29 °C"),
-      expect.stringContaining("Berlin0 °C"),
-      expect.stringContaining("Mumbai29 °C"),
-    ]);
-    expect(mac.querySelector(".ww-hmac__bar")).toHaveTextContent("WeatherWarden29 °C");
-  });
-
   it("navigate tile: the real search count, hit, units and theme drawn as stills, hidden from assistive tech and out of the Tab order", () => {
     render(<TileNavigate />);
     const tile = screen.getByTestId("feat-navigate");
@@ -291,7 +279,7 @@ describe("home sections", () => {
   });
 
   it("status of unbuilt things lives in code comments next to the claim, never on screen", async () => {
-    for (const f of ["TileHeadlines.tsx", "TileShare.tsx", "TileResearcher.tsx", "TileMac.tsx"]) {
+    for (const f of ["TileHeadlines.tsx", "TileShare.tsx", "TileResearcher.tsx"]) {
       expect(fs.readFileSync(path.join(HOME, f), "utf8")).toContain("TODO(phase-3): not built yet");
     }
     const { container } = await renderHome();

@@ -127,8 +127,9 @@
   .ww-hfeat__5 { grid-column: span 5; }
   .ww-hfeat__7 { grid-column: span 7; }
   .ww-hfeat__8 { grid-column: span 8; }
+  .ww-hfeat__12 { grid-column: span 12; }
   .ww-hfeat__4 .ww-hcard__desk, .ww-hfeat__8 .ww-hcard__desk { min-height: 23rem; }
-  .ww-hfeat__5 .ww-hcard__desk, .ww-hfeat__7 .ww-hcard__desk { min-height: 17rem; }
+  .ww-hfeat__5 .ww-hcard__desk, .ww-hfeat__7 .ww-hcard__desk, .ww-hfeat__12 .ww-hcard__desk { min-height: 17rem; }
 }
 
 /* a: headline and reasons */
@@ -202,15 +203,6 @@
 @media (max-width: 22rem) {
   .ww-hres { padding-inline: var(--ww-space-1); }
 }
-
-/* e: the Mac menu bar item and its popover */
-.ww-hmac { width: 100%; max-width: 19rem; }
-.ww-hmac__bar { display: flex; align-items: center; justify-content: space-between; gap: var(--ww-space-2); padding: 0.375rem var(--ww-space-2); background: var(--ww-bg); color: var(--ww-fg); border: 1px solid var(--ww-border); border-bottom: 0; border-radius: var(--ww-radius-sm) var(--ww-radius-sm) 0 0; font-size: var(--ww-fs-small); }
-.ww-hmac__item { padding: 0.1rem 0.5rem; border: 1px solid var(--ww-border-strong); border-radius: var(--ww-radius-sm); }
-.ww-hmac__list { list-style: none; margin: 0; padding: 0; }
-.ww-hmac__list li { display: grid; grid-template-columns: 1fr auto auto; gap: var(--ww-space-1); align-items: center; margin: 0; padding: 0.5rem 0; border-top: 1px solid var(--ww-border); font-size: var(--ww-fs-small); }
-.ww-hmac__list li:first-child { border-top: 0; padding-top: 0; }
-.ww-hmac__list li:last-child { padding-bottom: 0; }
 
 /* f: the navigation pieces as stills: search, units, theme */
 .ww-hnav { width: 100%; max-width: 22rem; display: flex; flex-direction: column; gap: var(--ww-space-1); padding: var(--ww-space-3); }

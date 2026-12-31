@@ -1,5 +1,5 @@
 // Tile d: researcher mode. One mode, opened with a login, that gives API keys, the MCP server, developer tools, exports and a ward dashboard
-// (the Mumbai ward dashboard first). The website and the Mac app need no login.
+// (the Mumbai ward dashboard first). The website needs no login.
 // The mock is a small ward dashboard strip for Mumbai: the city's recorded number once, with its state and date, then three real BMC wards
 // (code and first locality, from config/wards/mumbai.yaml), each marked city data only, then the endpoint and the export chips.
 // A ward has no value of its own in the recording (docs/WARD_SNAPSHOT.md: a ward shows its city's numbers), so no ward row carries a number.

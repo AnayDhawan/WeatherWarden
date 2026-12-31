@@ -1,7 +1,7 @@
 import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { FOOTER_GROUPS } from "@/lib/routes";
-import { ABOUT, AUTHOR, DOWNLOAD_URL, FOOTER_DISCLAIMER, REPO_URL, TAGLINE } from "@/lib/ww/site";
+import { ABOUT, AUTHOR, FOOTER_DISCLAIMER, REPO_URL, TAGLINE } from "@/lib/ww/site";
 import FooterCredits from "../FooterCredits";
 import SiteFooter from "./SiteFooter";
 
@@ -25,32 +25,36 @@ describe("SiteFooter", () => {
     expect(screen.getByTestId("footer-themebox")).toBeInTheDocument();
   });
 
-  it("on the home page opens with the two-tone headline and two pills: download for Mac (white, to the releases page) and the API docs", () => {
+  it("on the home page opens with the two-tone headline and two pills: the API docs (white) and the source on GitHub", () => {
     renderFooter("/");
     const cta = screen.getByTestId("footer-cta");
     const headline = within(cta).getByRole("heading", { level: 2 });
     expect(headline).toHaveTextContent("Weather you can check. Every number, with its source.");
     // the second clause is its own element, so it can be dimmed
     expect(headline.querySelector("span")).toHaveTextContent("Every number, with its source.");
-    const download = screen.getByTestId("footer-download");
-    expect(download).toHaveTextContent("Download for Mac");
-    expect(download).toHaveAttribute("href", DOWNLOAD_URL);
-    expect(download.className).toContain("ww-footer__pill--primary");
-    expect(download).toHaveAttribute("rel", "noopener noreferrer");
-    expect(screen.getByTestId("footer-api")).toHaveTextContent("Read the API docs");
-    expect(screen.getByTestId("footer-api")).toHaveAttribute("href", "/docs/api");
+    const api = screen.getByTestId("footer-api");
+    expect(api).toHaveTextContent("Read the API docs");
+    expect(api).toHaveAttribute("href", "/docs/api");
+    expect(api.className).toContain("ww-footer__pill--primary");
+    const source = screen.getByTestId("footer-source");
+    expect(source).toHaveTextContent("View the source");
+    expect(source).toHaveAttribute("href", REPO_URL);
+    expect(source).toHaveAttribute("rel", "noopener noreferrer");
+    // no Mac app exists, so no download button anywhere in the footer
+    expect(screen.queryByTestId("footer-download")).toBeNull();
+    expect(screen.getByTestId("ww-footer").textContent).not.toMatch(/Download|Mac app|for Mac/);
   });
 
   it("treats /index, the name Vercel gives the home page while it builds it, as the home page", () => {
     renderFooter("/index");
     expect(screen.getByTestId("footer-cta")).toBeInTheDocument();
-    expect(screen.getByTestId("footer-download")).toBeInTheDocument();
+    expect(screen.getByTestId("footer-source")).toBeInTheDocument();
   });
 
   it.each(["/about", "/sources", "/settings", "/cities", "/singapore", "/docs/api", "/does-not-exist"])("has no call to action and no big wordmark on %s, and the rest of the footer stays", (path) => {
     renderFooter(path);
     expect(screen.queryByTestId("footer-cta")).toBeNull();
-    expect(screen.queryByTestId("footer-download")).toBeNull();
+    expect(screen.queryByTestId("footer-source")).toBeNull();
     expect(screen.queryByTestId("footer-api")).toBeNull();
     expect(document.querySelector(".ww-footer__headline")).toBeNull();
     expect(screen.queryByTestId("footer-mark")).toBeNull();

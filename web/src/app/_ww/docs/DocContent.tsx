@@ -72,7 +72,7 @@ export const DOC_BODIES: Record<string, () => ReactNode> = {
           exports as csv, json or a citation, and a ward level dashboard that starts with Mumbai.
         </p>
         <p>
-          Ward pages do not provide ward level estimates. Ward pages show city level data. The website and the Mac app never need a login.
+          Ward pages do not provide ward level estimates. Ward pages show city level data. The website never needs a login.
         </p>
         <DocShot what="Researcher mode dashboard preview, with a ward chosen and its data scope and dates." caption="The ward level dashboard." />
       </Section>
@@ -221,7 +221,7 @@ export const DOC_BODIES: Record<string, () => ReactNode> = {
       <Section title="Do I need an account?">
         {/* TODO(phase-3): not built yet. Researcher mode (login, keys, exports, ward level dashboard) is not built yet. */}
         <p>
-          No. The website and the Mac app need no login. Researcher mode needs one: it gives you API keys with higher limits, the MCP server, developer tools, csv, json and
+          No. The website needs no login. Researcher mode needs one: it gives you API keys with higher limits, the MCP server, developer tools, csv, json and
           citation exports, and a ward level dashboard that starts with Mumbai. Ward pages do not provide ward level estimates.
         </p>
       </Section>

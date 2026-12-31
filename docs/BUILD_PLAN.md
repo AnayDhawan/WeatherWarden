@@ -111,7 +111,7 @@ The owner is busy with olympiad prep this month and has set aside a large token 
 ### Out (do not build, do not scaffold, remove stale mentions)
 Mobile apps (Android, iOS, Capacitor), Chrome extension, WhatsApp/voice agents, 3D tiles / God's-Eye-View-style globe, MapLibre or any tile map **before D20**, DuckDB-WASM console, Supabase or any database **before D20**, user tracking beyond Vercel Analytics.
 
-Later, not out: the macOS desktop app (Tauri) is Phase 3, after the site, reusing the same API and the on-device settings store (owner, 2026-12-19).
+The macOS desktop app (Tauri) was planned as Phase 3 (owner, 2026-12-19) and dropped on 2026-12-31 (owner). Ward level modelling and a solar physics layer take its place.
 
 ### Locked decisions (from the owner)
 | Topic | Decision |

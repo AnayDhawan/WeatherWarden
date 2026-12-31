@@ -6,7 +6,7 @@
  * /docs/[slug]) are not listed: the sitemap enumerates them from config and docs.ts.
  */
 import { DOCS } from "@/lib/ww/docs";
-import { DOWNLOAD_URL, REPO_URL } from "@/lib/ww/site";
+import { REPO_URL } from "@/lib/ww/site";
 
 export type Route = {
   path: string;
@@ -91,8 +91,6 @@ export const FOOTER_GROUPS: readonly FooterGroup[] = [
       { label: "Dashboard", href: "/dashboard" },
       { label: "Settings", href: "/settings" },
       { label: "About", href: "/about" },
-      // TODO(phase-3): the Mac app is not built yet; DOWNLOAD_URL is the Releases page until it is
-      { label: "Download", href: DOWNLOAD_URL, external: true },
     ],
   },
   {

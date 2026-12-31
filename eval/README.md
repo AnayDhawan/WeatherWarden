@@ -44,3 +44,9 @@ Sources (accessed 2026-12-30):
 - https://www.ncei.noaa.gov/products/land-based-station/integrated-surface-database
 - https://opendata.dwd.de/climate_environment/CDC/observations_germany/climate/hourly/air_temperature/
 - https://www.bom.gov.au/copyright
+
+## Historical source intake (#60/#61)
+
+`historical.ts` parses extracted DWD CDC hourly 2 m air-temperature tables and exact NEA API snapshots, then joins a separately captured, evidence-bearing forecast run by station and valid UTC hour. Unit and QC rules reject bad or missing temperatures. The caller must provide actual observation availability (conservative retrieval time if no release log exists); the join never invents historical availability. Forecast records require run ID, initialization, recorded availability, decision issuance, valid time, and source evidence. No stitched Historical Forecast or Previous Runs offset is treated as an exact issue time. This is an offline ingestion seam, not a network downloader or a claim that Open-Meteo exact historical runs have been acquired. Station location, elevation/grid matching, physical site deduplication and source rights must be confirmed before a city is marked qualified. Actual forecast archives remain outstanding.
+
+Frozen excerpts in `fixtures/historical/` are DWD station 00400 (DWD Climate Data Center, CC BY 4.0, October 1 2025, 10 rows) and Singapore NEA (data.gov.sg Open Data Licence, November 2 2024). Source URLs and original/excerpt SHA-256 hashes are in provenance.json. DWD source and NEA response are real; forecast join contract test uses synthetic examples only. Neither fixture qualifies a public accuracy metric. No source or paid network call is needed for tests.

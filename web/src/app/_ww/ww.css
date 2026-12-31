@@ -103,8 +103,6 @@
   transform: translateY(-100%);
   pointer-events: none;
 }
-/* on the home page the bar steps in and out when a mouse reaches the top edge (the reduced motion block below turns the transition off) */
-.ww-header[data-home="1"] { transition: opacity 160ms steps(4), transform 160ms steps(4); }
 /* keyboard users tabbing into the hidden nav get it back */
 .ww-header--over:focus-within { opacity: 1; transform: none; pointer-events: auto; }
 .ww-header__inner {

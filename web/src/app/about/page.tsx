@@ -41,7 +41,7 @@ export default function AboutPage() {
           </li>
           <li>
             <strong>Researcher mode.</strong> Needs a login. API keys with higher limits, the MCP server that lets AI tools read the same data, developer tools, csv, json and
-            citation exports, and a ward level dashboard. Ward-level estimates are planned, not available today.
+            citation exports, and a ward level dashboard. Ward pages do not provide ward level estimates.
           </li>
         </ul>
       </Section>

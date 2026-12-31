@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { ReactNode } from "react";
 import { WMO_DESCRIPTION } from "@/lib/data/wmo";
 import { getSource } from "@/lib/data/registry/sources";
@@ -28,13 +29,13 @@ const describe = (code: number) => WMO_DESCRIPTION[code] ?? `weather code ${code
  * dateLine: show the one-line provenance chip (recorded and replayed, or the data date) at the top. The city page sets it to false because it
  * puts the same line in its header.
  */
-export default function CityDataBlock({ city, data, plain = false, ward = false, dateLine = true }: { city: City; data: CityData; plain?: boolean; ward?: boolean; dateLine?: boolean }) {
+export default function CityDataBlock({ city, data, plain = false, ward = false, dateLine = true, alternatives = [] }: { city: City; data: CityData; plain?: boolean; ward?: boolean; dateLine?: boolean; alternatives?: readonly { slug: string; name: string }[] }) {
   const units = city.default_units;
   // plain: no landmarks, for pages that show several blocks (the /design drills)
   const as = plain ? "div" : "section";
   const replay = dateLine ? <DataDateLine data={data} /> : null;
 
-  if (data.status === "no-live-data") return <NoLiveData city={city} data={data} replay={replay} as={as} />;
+  if (data.status === "no-live-data") return <NoLiveData city={city} data={data} replay={replay} as={as} alternatives={alternatives} />;
 
   const s = data.snapshot;
   const fresh = freshness(s, data.clock);
@@ -45,6 +46,7 @@ export default function CityDataBlock({ city, data, plain = false, ward = false,
         data={{ status: "no-live-data", reason: "older than the stale limit", provenance: s.provenance, clock: data.clock, replay: data.replay }}
         replay={replay}
         as={as}
+        alternatives={alternatives}
       />
     );
 
@@ -217,18 +219,26 @@ export default function CityDataBlock({ city, data, plain = false, ward = false,
 }
 
 /** No snapshot, or one past the stale limit: no numbers at all, and the list of what was tried, folded away. */
-function NoLiveData({ city, data, replay, as }: { city: City; data: Extract<CityData, { status: "no-live-data" }>; replay: ReactNode; as: "div" | "section" }) {
+function NoLiveData({ city, data, replay, as, alternatives }: { city: City; data: Extract<CityData, { status: "no-live-data" }>; replay: ReactNode; as: "div" | "section"; alternatives: readonly { slug: string; name: string }[] }) {
   const allDown = data.provenance.length > 0 && data.provenance.every((p) => !p.ok);
   return (
     <div className="ww-citydata" data-testid="city-no-live-data">
       {replay}
       <PixelPanel as={as} title={`${city.name} now`} badge={<StateBadge state="no live data" />}>
         <p className="ww-verdict__line" data-testid="no-live-reason">
-          {allDown ? "all sources down" : `no live data: ${plainCode(data.reason)}`}
+          {data.recordingMissing ? "not in the recorded set" : allDown ? "all sources down" : `no live data: ${plainCode(data.reason)}`}
         </p>
         <p className="ww-cardnote" data-testid="no-live-note">
           A number is shown only when a source has reported it within the last 60 minutes. Until one does, this page shows none rather than an old or invented value.
         </p>
+        {alternatives.length ? (
+          <nav aria-label="Cities with data now" data-testid="cities-with-data">
+            <p className="ww-cardnote">Cities with data now</p>
+            <ul className="ww-available-cities">
+              {alternatives.map((c) => <li key={c.slug}><Link className="ww-btn" href={`/${c.slug}`}>{c.name}</Link></li>)}
+            </ul>
+          </nav>
+        ) : null}
       </PixelPanel>
       <details className="ww-status" data-testid="status-panel">
         <summary>what was tried</summary>

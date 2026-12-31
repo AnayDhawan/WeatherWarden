@@ -265,3 +265,31 @@
 /* a mouse at the very top of the window brings the hidden header in (data-peek is set by HeroCue) */
 .ww-shell .ww-header--over { transition: opacity 0.18s steps(4), transform 0.18s steps(4); }
 .ww-shell .ww-header--over[data-peek="1"] { opacity: 1; transform: none; pointer-events: auto; }
+
+/* The cue stays inside the first viewport even though the scene extends below it. */
+.ww-hero-cue {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  top: calc(100svh - 3.25rem);
+  width: 2.5rem;
+  height: 2.5rem;
+  transform: translateX(-50%);
+  display: grid;
+  place-items: center;
+  background: var(--ww-charcoal);
+  border: 1px solid var(--ww-offwhite);
+  border-radius: var(--ww-radius-sm);
+  pointer-events: none;
+}
+.ww-hero-cue::after {
+  content: "";
+  width: 21px;
+  height: 15px;
+  background: var(--ww-offwhite);
+  clip-path: polygon(0 0, 3px 0, 3px 3px, 6px 3px, 6px 6px, 9px 6px, 9px 9px, 12px 9px, 12px 6px, 15px 6px, 15px 3px, 18px 3px, 18px 0, 21px 0, 21px 6px, 18px 6px, 18px 9px, 15px 9px, 15px 12px, 12px 12px, 12px 15px, 9px 15px, 9px 12px, 6px 12px, 6px 9px, 3px 9px, 3px 6px, 0 6px);
+  animation: ww-cue-bob 1.4s steps(3, end) infinite alternate;
+}
+@keyframes ww-cue-bob { from { transform: translateY(-3px); } to { transform: translateY(3px); } }
+.ww-hero-cue[data-still="1"]::after { animation: none; }
+@media (prefers-reduced-motion: reduce) { .ww-hero-cue::after { animation: none; } }

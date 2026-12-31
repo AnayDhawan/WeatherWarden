@@ -36,7 +36,7 @@ export const ROUTES: readonly Route[] = [
 export const NAV_ROUTES = ROUTES.filter((r) => r.nav);
 export const FOOTER_ROUTES = ROUTES.filter((r) => r.footer);
 
-export type NavItem = { label: string; href: string };
+export type NavItem = { label: string; href: string; availability?: "live" | "recorded" | "none" };
 export type NavGroup = {
   label: string;
   /** The page the group opens on. It is also the first item in the menu. */
@@ -50,9 +50,9 @@ export type NavGroup = {
  * The header menus. Each group is a button that opens a list of links (a disclosure, not an ARIA menu), and the first item is the group's own page.
  * The Cities group lists the cities too; the shell passes them in from the config, so this file stays free of the config loader.
  */
-export function navGroups(cities: readonly { slug: string; name: string }[]): NavGroup[] {
+export function navGroups(cities: readonly { slug: string; name: string; availability?: NavItem["availability"] }[]): NavGroup[] {
   return [
-    { label: "Cities", href: "/cities", align: "start", items: [{ label: "All cities", href: "/cities" }, ...[...cities].sort((x, y) => x.name.localeCompare(y.name, "en")).map((c) => ({ label: c.name, href: `/${c.slug}` }))] },
+    { label: "Cities", href: "/cities", align: "start", items: [{ label: "All cities", href: "/cities" }, ...[...cities].sort((x, y) => x.name.localeCompare(y.name, "en")).map((c) => ({ label: c.name, href: `/${c.slug}`, ...(c.availability ? { availability: c.availability } : {}) }))] },
     {
       label: "Data",
       href: "/dashboard",

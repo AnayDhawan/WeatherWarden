@@ -16,7 +16,7 @@ export default defineConfig({
     // a dark device, so the default theme pick (system) paints night, which is what these tests start from
     colorScheme: "dark",
   },
-  projects: [{ name: "chromium", use: { browserName: "chromium" } }],
+  projects: [{ name: "chromium", use: { browserName: "chromium", launchOptions: process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : undefined } }],
   webServer: process.env.BASE_URL
     ? undefined
     : {

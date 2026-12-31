@@ -1,6 +1,7 @@
 // Tile e: the macOS desktop app. The menu bar item and its popover, drawn from the same components the site uses, with the recorded snapshots
 // of three cities (docs/BUILD_PLAN.md Mac app, D3-03).
 // TODO(phase-3): not built yet. The Mac app does not exist; this popover is drawn from the components the app will reuse.
+import { AQ_SCOPE } from "@/lib/aqi/scope";
 import PixelPanel from "../kit/PixelPanel";
 import RiskBadge from "../kit/RiskBadge";
 import Tile from "./Tile";
@@ -37,6 +38,7 @@ export default async function TileMac() {
               );
             })}
           </ul>
+          <p className="ww-cardnote">{AQ_SCOPE}</p>
         </PixelPanel>
       </div>
     </Tile>

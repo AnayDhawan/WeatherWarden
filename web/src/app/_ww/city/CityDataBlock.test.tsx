@@ -74,6 +74,7 @@ describe("city data block from the recorded replay", () => {
   it("AQ settings: local index and a single source", async () => {
     show("mumbai", await data("mumbai"));
     expect(screen.getByTestId("aq-us")).toBeInTheDocument();
+    expect(screen.getByTestId("aq-scope")).toHaveTextContent("does not resolve street hotspots or personal exposure");
     act(() => {
       browserSettings().set({ aqiStandard: "local" });
     });

@@ -115,7 +115,7 @@ export function buildCityAq(input: readonly Observation[], opts: BuildAqOptions)
 
   // 2. Tiers
   const stationObs: Observation[] = [];
-  const modelObs: Observation[] = [];
+  let modelObs: Observation[] = [];
   for (const o of qc.passed) {
     const tier = aqTierOf(o.source);
     if (!tier) {
@@ -126,6 +126,12 @@ export function buildCityAq(input: readonly Observation[], opts: BuildAqOptions)
       addFlag(`source-disabled:${o.source}`);
       continue;
     }
+    // Current aggregates use elapsed hours, never a future forecast or another city's grid.
+    if (Date.parse(o.validAt) > nowMs) { addFlag("future-aq-excluded"); continue; }
+    if (!Number.isFinite(o.lat) || !Number.isFinite(o.lon) || Math.abs(o.lat) > 90 || Math.abs(o.lon) > 180 ||
+        haversineKm(opts.city.lat, opts.city.lon, o.lat, o.lon) > opts.city.radiusKm) {
+      addFlag("aq-outside-radius"); continue;
+    }
     (tier.kind === "model" ? modelObs : stationObs).push(o);
   }
 
@@ -135,7 +141,8 @@ export function buildCityAq(input: readonly Observation[], opts: BuildAqOptions)
     const t = aqTierOf(opts.source);
     if (!t) addFlag(`source-unclassified:${opts.source}`);
     else if (!t.enabled) addFlag(`source-disabled:${opts.source}`);
-    else if (t.kind !== "model") pool = stationObs.filter((o) => o.source === opts.source);
+    else if (t.kind === "model") { pool = []; modelObs = modelObs.filter((o) => o.source === opts.source); }
+    else { pool = stationObs.filter((o) => o.source === opts.source); modelObs = []; }
   }
 
   // 3. Radius and freshness
@@ -148,7 +155,7 @@ export function buildCityAq(input: readonly Observation[], opts: BuildAqOptions)
     const k = `${o.source}|${o.stationId}`;
     const s = stations.get(k) ?? { source: o.source, id: o.stationId, km, fresh: false, lat: o.lat, lon: o.lon };
     const age = nowMs - Date.parse(o.validAt);
-    if (age <= FRESH_MS) s.fresh = true;
+    if (age < FRESH_MS) s.fresh = true;
     stations.set(k, s);
   }
   // The same monitor can arrive from two sources (a US consulate monitor from AirNow and again through OpenAQ). Within 0.3 km of one already kept, a
@@ -172,12 +179,13 @@ export function buildCityAq(input: readonly Observation[], opts: BuildAqOptions)
     kind = "observed";
     series = used;
     if (freshKeys.size === 1) addFlag("single-station");
-  } else if (modelObs.length > 0) {
+  } else if (modelObs.some((o) => nowMs - Date.parse(o.validAt) < FRESH_MS)) {
     kind = "modelled";
     series = modelObs;
     addFlag("modelled-fallback");
   } else {
     kind = "none";
+    if (modelObs.length) addFlag("model-aq-stale");
     series = [];
   }
 

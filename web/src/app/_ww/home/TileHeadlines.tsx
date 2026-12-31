@@ -2,6 +2,7 @@
 // its honest state and its data date. Every field is read from the recorded Singapore snapshot.
 // TODO(phase-3): not built yet. There is no verdict engine and no headline text anywhere in the repo (docs/specs/FEATURES.md section 1 only specifies it).
 // The headline below is composed from two real fields, the US AQI category and the NEA heat band, and uses no level word of its own.
+import { AQ_SCOPE } from "@/lib/aqi/scope";
 import RiskBadge, { AQI_WORDS } from "../kit/RiskBadge";
 import StateBadge from "../kit/StateBadge";
 import { formatDataDate } from "../kit/states";
@@ -50,6 +51,7 @@ export default async function TileHeadlines() {
             </li>
           ) : null}
         </ul>
+        {aqi ? <p className="ww-cardnote">{AQ_SCOPE}</p> : null}
       </div>
     </Tile>
   );

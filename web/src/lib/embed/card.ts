@@ -1,4 +1,5 @@
 // The two small views of one city: plain text for curl and a self-contained page for an iframe.
+import { AQ_SCOPE } from "@/lib/aqi/scope";
 import type { CitySnapshot } from "@/lib/data/types";
 import { attributionOf } from "@/lib/api/v1";
 import { SITE_NAME, SITE_URL } from "@/lib/ww/site";
@@ -31,6 +32,7 @@ export function textCard(s: CitySnapshot, name: string): string {
     "",
     ...rows(s).map(([label, value]) => `${label.padEnd(12)} ${value}`),
     "",
+    ...(s.aq.usAqi ? [AQ_SCOPE] : []),
     ...attributionOf(s.provenance),
     `${SITE_URL}/${s.city}`,
     "",
@@ -68,6 +70,7 @@ p { margin: 4px 0 0; font-size: 10px; }
 <h1>${escape(name)}</h1>
 <div>as of ${escape(localTime(s))}</div>
 <dl>${list.join("")}</dl>
+${s.aq.usAqi ? `<p>${escape(AQ_SCOPE)}</p>` : ""}
 <a href="${SITE_URL}/${s.city}" target="_blank" rel="noopener">${SITE_NAME}</a>
 <p>${attributionOf(s.provenance).map(escape).join("<br>")}</p>
 </body>

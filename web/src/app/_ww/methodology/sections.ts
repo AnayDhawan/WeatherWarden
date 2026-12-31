@@ -47,6 +47,7 @@ export const SECTIONS: Section[] = [
     body: [
       "Every city uses one headline scale, the US AQI, so cities can be compared. It is computed from raw concentrations. PM2.5 and PM10 use the NowCast average of recent hours, and the 2024 US PM2.5 breakpoints apply.",
       "Raw concentrations, their units and the averaging window sit next to every index. The city value is the median of the quality checked stations inside the city radius. Where there are none, a model value from the CAMS air quality model is shown and labelled modelled.",
+      "A city AQI is not a street or personal exposure estimate. Local traffic, industrial plumes, indoor air, and missing pollutants are not resolved. Modelled instantaneous PM is an approximate index, not a measured NowCast.",
       "Settings can switch the headline to a national index (India NAQI, European AQI or UK DAQI) or pick one source instead of the blend. A national index is computed by WeatherWarden from the same concentrations and is named as such.",
     ],
     methods: [

@@ -1,5 +1,6 @@
 "use client";
 
+import { AQ_SCOPE } from "@/lib/aqi/scope";
 import type { CitySnapshot } from "@/lib/data/types";
 import { useSettings } from "@/lib/settings/browser";
 import PixelPanel from "../kit/PixelPanel";
@@ -57,6 +58,7 @@ export function AqStat({ blocks, stale, badge, compact = false }: { blocks: Reco
     <div className="ww-aqstat" data-testid="aq-stat">
       <MetricRule color={risk ? `var(--ww-risk-${risk})` : "var(--ww-border-strong)"} />
       <Stat label={label} value={value} state={state} date={date} badge={stale ? { ageMin: stale.ageMin } : badge} compact={compact} extra={risk ? <RiskBadge kind="aqi" level={risk} /> : <p className="ww-cardnote">{band.toLowerCase()}</p>} />
+      <p className="ww-cardnote" data-testid="aq-scope">{AQ_SCOPE}</p>
     </div>
   );
 }
@@ -77,6 +79,7 @@ export default function AqCard({ blocks, names, stale, as = "section" }: { block
         source: {picked === "blend" ? "blend of all sources" : names[picked] ?? picked}
         {s.aqiSource !== picked ? ` (${names[s.aqiSource] ?? s.aqiSource} has no data for this city)` : ""}
       </p>
+      {!none ? <p className="ww-cardnote">{AQ_SCOPE}</p> : null}
       {none ? (
         <Stat label="air quality" value={null} state="no live data" date={null} />
       ) : (

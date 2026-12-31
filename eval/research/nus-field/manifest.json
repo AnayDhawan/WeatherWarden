@@ -1,0 +1,282 @@
+[
+  {
+    "id": "WS01",
+    "url": "https://raw.githubusercontent.com/City-Syntax/nus-campus-weather-paper/main/data/raw/NUS_CAMPUS_WS01_2025_Hourly.csv",
+    "file": "WS01.csv",
+    "bytes": 1344354,
+    "sha256": "f6fd8b4bbc7de62e1d7dc198ef3743846732ed4c59e6bc817c6bc92fb9d8fe4c"
+  },
+  {
+    "id": "WS02",
+    "url": "https://raw.githubusercontent.com/City-Syntax/nus-campus-weather-paper/main/data/raw/NUS_CAMPUS_WS02_2025_Hourly.csv",
+    "file": "WS02.csv",
+    "bytes": 1334672,
+    "sha256": "e23ac38b637c5792f48bc27241535870891810b2a6ff6c9e137b6e8495cabae4"
+  },
+  {
+    "id": "WS03",
+    "url": "https://raw.githubusercontent.com/City-Syntax/nus-campus-weather-paper/main/data/raw/NUS_CAMPUS_WS03_2025_Hourly.csv",
+    "file": "WS03.csv",
+    "bytes": 1317580,
+    "sha256": "b83eb28798b25f896a6693ebc2de25316a176833dd6f7ba1e225deb49080589c"
+  },
+  {
+    "id": "WS04",
+    "url": "https://raw.githubusercontent.com/City-Syntax/nus-campus-weather-paper/main/data/raw/NUS_CAMPUS_WS04_2025_Hourly.csv",
+    "file": "WS04.csv",
+    "bytes": 1344047,
+    "sha256": "df450b0cf952e6671ea412f3177e0aed08c4b1487536b1e3ca476f378c7216b5"
+  },
+  {
+    "id": "WS05",
+    "url": "https://raw.githubusercontent.com/City-Syntax/nus-campus-weather-paper/main/data/raw/NUS_CAMPUS_WS05_2025_Hourly.csv",
+    "file": "WS05.csv",
+    "bytes": 1302938,
+    "sha256": "6a9b717c0b118d774539597dbfd2d38ac346811f0458620523d3aceb093277c4"
+  },
+  {
+    "id": "WS06",
+    "url": "https://raw.githubusercontent.com/City-Syntax/nus-campus-weather-paper/main/data/raw/NUS_CAMPUS_WS06_2025_Hourly.csv",
+    "file": "WS06.csv",
+    "bytes": 1205972,
+    "sha256": "ed3c67d5353ba7415296e43738c20a23c8fb4f0855728ccc04f4723b637a311f"
+  },
+  {
+    "id": "WS07",
+    "url": "https://raw.githubusercontent.com/City-Syntax/nus-campus-weather-paper/main/data/raw/NUS_CAMPUS_WS07_2025_Hourly.csv",
+    "file": "WS07.csv",
+    "bytes": 1246269,
+    "sha256": "8c6e930aa885e6feb1890c6f3ece6a055762143583cc1bbc7cabd33d6cb3da6b"
+  },
+  {
+    "id": "WS08",
+    "url": "https://raw.githubusercontent.com/City-Syntax/nus-campus-weather-paper/main/data/raw/NUS_CAMPUS_WS08_2025_Hourly.csv",
+    "file": "WS08.csv",
+    "bytes": 1342389,
+    "sha256": "2d91c66780fd5ab78960b111beb80b35124d2abb13626cbb7f183f38ed66527e"
+  },
+  {
+    "id": "WS09",
+    "url": "https://raw.githubusercontent.com/City-Syntax/nus-campus-weather-paper/main/data/raw/NUS_CAMPUS_WS09_2025_Hourly.csv",
+    "file": "WS09.csv",
+    "bytes": 1264506,
+    "sha256": "e70299273dad1939206085aa7f80a6470e0d6585a7a856b6160430185bee7669"
+  },
+  {
+    "id": "WS10",
+    "url": "https://raw.githubusercontent.com/City-Syntax/nus-campus-weather-paper/main/data/raw/NUS_CAMPUS_WS10_2025_Hourly.csv",
+    "file": "WS10.csv",
+    "bytes": 1305924,
+    "sha256": "5a4acc34e33ac0d482ae96f371e506f80371475bb1919b89bb021b150eab28c5"
+  },
+  {
+    "id": "WS11",
+    "url": "https://raw.githubusercontent.com/City-Syntax/nus-campus-weather-paper/main/data/raw/NUS_CAMPUS_WS11_2025_Hourly.csv",
+    "file": "WS11.csv",
+    "bytes": 1159323,
+    "sha256": "562ddeea17b285979bd30e08148ceac3afe77083395863877cebfd5108296ef6"
+  },
+  {
+    "id": "WS12",
+    "url": "https://raw.githubusercontent.com/City-Syntax/nus-campus-weather-paper/main/data/raw/NUS_CAMPUS_WS12_2025_Hourly.csv",
+    "file": "WS12.csv",
+    "bytes": 1273837,
+    "sha256": "bd7a7ee67eb197a1d42757301f0beb865b247e4411b02c2ce80bd58dbf9d5a19"
+  },
+  {
+    "id": "WS13",
+    "url": "https://raw.githubusercontent.com/City-Syntax/nus-campus-weather-paper/main/data/raw/NUS_CAMPUS_WS13_2025_Hourly.csv",
+    "file": "WS13.csv",
+    "bytes": 1321363,
+    "sha256": "5b3fa925e2ac492e6f1278fcc3f51d63ef7362c0a1c6626aa631ef9df94e70c3"
+  },
+  {
+    "id": "WS14",
+    "url": "https://raw.githubusercontent.com/City-Syntax/nus-campus-weather-paper/main/data/raw/NUS_CAMPUS_WS14_2025_Hourly.csv",
+    "file": "WS14.csv",
+    "bytes": 1195387,
+    "sha256": "870b97744d530b2667b3ae27719e1c78fed029b26f698caeec5c406e72e8dabb"
+  },
+  {
+    "id": "WS15",
+    "url": "https://raw.githubusercontent.com/City-Syntax/nus-campus-weather-paper/main/data/raw/NUS_CAMPUS_WS15_2025_Hourly.csv",
+    "file": "WS15.csv",
+    "bytes": 1213712,
+    "sha256": "70881c7304bceb1b96119b352ad650861b44a7f135dea810d35fe39a43ce7c8c"
+  },
+  {
+    "id": "WS16",
+    "url": "https://raw.githubusercontent.com/City-Syntax/nus-campus-weather-paper/main/data/raw/NUS_CAMPUS_WS16_2025_Hourly.csv",
+    "file": "WS16.csv",
+    "bytes": 1369301,
+    "sha256": "065d7951e0c39a960aeeff07e7bdec993cc1f08e99fe80706e480359cdf6ad2d"
+  },
+  {
+    "id": "WS17",
+    "url": "https://raw.githubusercontent.com/City-Syntax/nus-campus-weather-paper/main/data/raw/NUS_CAMPUS_WS17_2025_Hourly.csv",
+    "file": "WS17.csv",
+    "bytes": 1187930,
+    "sha256": "d7a4b6bc81ef8f886027c8a3df1e40c2151830f88736603ed3200496b93bae35"
+  },
+  {
+    "id": "WS18",
+    "url": "https://raw.githubusercontent.com/City-Syntax/nus-campus-weather-paper/main/data/raw/NUS_CAMPUS_WS18_2025_Hourly.csv",
+    "file": "WS18.csv",
+    "bytes": 1300157,
+    "sha256": "a42918db40d5d82d39d2bb72fa7bc30f32ea0b5d081bb08d0f55bc6b459fafd1"
+  },
+  {
+    "id": "WS19",
+    "url": "https://raw.githubusercontent.com/City-Syntax/nus-campus-weather-paper/main/data/raw/NUS_CAMPUS_WS19_2025_Hourly.csv",
+    "file": "WS19.csv",
+    "bytes": 1250595,
+    "sha256": "95a65596bb55bd380d8dcc01e7bc90401b3725aedafd58839a89de2a5e5a578f"
+  },
+  {
+    "id": "WS20",
+    "url": "https://raw.githubusercontent.com/City-Syntax/nus-campus-weather-paper/main/data/raw/NUS_CAMPUS_WS20_2025_Hourly.csv",
+    "file": "WS20.csv",
+    "bytes": 1292981,
+    "sha256": "45b75e9092b53fb57aaad0bcf33b0acaeecc35686b5924b30501a4d1d27c8db6"
+  },
+  {
+    "id": "WS21",
+    "url": "https://raw.githubusercontent.com/City-Syntax/nus-campus-weather-paper/main/data/raw/NUS_CAMPUS_WS21_2025_Hourly.csv",
+    "file": "WS21.csv",
+    "bytes": 1300074,
+    "sha256": "8c73c33b22fafe4153fa9920ded5ff830403b0e18290f053bca531f9a7178437"
+  },
+  {
+    "id": "WS22",
+    "url": "https://raw.githubusercontent.com/City-Syntax/nus-campus-weather-paper/main/data/raw/NUS_CAMPUS_WS22_2025_Hourly.csv",
+    "file": "WS22.csv",
+    "bytes": 1297346,
+    "sha256": "827dcec8a6350b8ba5de1ea7c692914b4bcc631171c082d152ddc4c4c8a6960d"
+  },
+  {
+    "id": "WS23",
+    "url": "https://raw.githubusercontent.com/City-Syntax/nus-campus-weather-paper/main/data/raw/NUS_CAMPUS_WS23_2025_Hourly.csv",
+    "file": "WS23.csv",
+    "bytes": 1300296,
+    "sha256": "4b617a6a7afdfadb7ecc1a45f8de7988d4893da010ab4bbb82934effbbc99a62"
+  },
+  {
+    "id": "WS24",
+    "url": "https://raw.githubusercontent.com/City-Syntax/nus-campus-weather-paper/main/data/raw/NUS_CAMPUS_WS24_2025_Hourly.csv",
+    "file": "WS24.csv",
+    "bytes": 1281249,
+    "sha256": "71dde6f6caf22a94fb043ff2577d63ba96157933b67b18745d2682aeaa446f0c"
+  },
+  {
+    "id": "WS25",
+    "url": "https://raw.githubusercontent.com/City-Syntax/nus-campus-weather-paper/main/data/raw/NUS_CAMPUS_WS25_2025_Hourly.csv",
+    "file": "WS25.csv",
+    "bytes": 1276444,
+    "sha256": "ab8beb1a2ace507dc12df8b3793a55884223f66b9de2ddc381b60dba02651fb3"
+  },
+  {
+    "id": "WS26",
+    "url": "https://raw.githubusercontent.com/City-Syntax/nus-campus-weather-paper/main/data/raw/NUS_CAMPUS_WS26_2025_Hourly.csv",
+    "file": "WS26.csv",
+    "bytes": 1272367,
+    "sha256": "0b762e3a99ebc003a5a6dece3b311942fa529341890279896245db3178dd04bd"
+  },
+  {
+    "id": "WS27",
+    "url": "https://raw.githubusercontent.com/City-Syntax/nus-campus-weather-paper/main/data/raw/NUS_CAMPUS_WS27_2025_Hourly.csv",
+    "file": "WS27.csv",
+    "bytes": 1276822,
+    "sha256": "41b7b84683156379a43e1f99d7b22f29d41bd2dd5944c332d542ce1c149df014"
+  },
+  {
+    "id": "WS28",
+    "url": "https://raw.githubusercontent.com/City-Syntax/nus-campus-weather-paper/main/data/raw/NUS_CAMPUS_WS28_2025_Hourly.csv",
+    "file": "WS28.csv",
+    "bytes": 1297786,
+    "sha256": "adb3038145d9cf3f828152b6c640554c7af6fd9aebe52563a10f81227c39c48a"
+  },
+  {
+    "id": "WS29",
+    "url": "https://raw.githubusercontent.com/City-Syntax/nus-campus-weather-paper/main/data/raw/NUS_CAMPUS_WS29_2025_Hourly.csv",
+    "file": "WS29.csv",
+    "bytes": 1339458,
+    "sha256": "dbd1b5238df40641b34702185a052dd766d28e9936b5c0cbd3585ffac142f730"
+  },
+  {
+    "id": "WS30",
+    "url": "https://raw.githubusercontent.com/City-Syntax/nus-campus-weather-paper/main/data/raw/NUS_CAMPUS_WS30_2025_Hourly.csv",
+    "file": "WS30.csv",
+    "bytes": 1331685,
+    "sha256": "be1e34dc612edfb016f505fae69c899993adc9e8673f4e9c43a76aabc6d863b7"
+  },
+  {
+    "id": "WS31",
+    "url": "https://raw.githubusercontent.com/City-Syntax/nus-campus-weather-paper/main/data/raw/NUS_CAMPUS_WS31_2025_Hourly.csv",
+    "file": "WS31.csv",
+    "bytes": 1229162,
+    "sha256": "461d4d37de6e03f542014a04aa908f1efa1013f1a2745edcb589fcf9d1fcc017"
+  },
+  {
+    "id": "WS32",
+    "url": "https://raw.githubusercontent.com/City-Syntax/nus-campus-weather-paper/main/data/raw/NUS_CAMPUS_WS32_2025_Hourly.csv",
+    "file": "WS32.csv",
+    "bytes": 1132791,
+    "sha256": "7f3780aa2709673beb8eb12bbaa2c9f08ca26ecc5857bb844d3e63c57edc0f13"
+  },
+  {
+    "id": "WS33",
+    "url": "https://raw.githubusercontent.com/City-Syntax/nus-campus-weather-paper/main/data/raw/NUS_CAMPUS_WS33_2025_Hourly.csv",
+    "file": "WS33.csv",
+    "bytes": 1276452,
+    "sha256": "6337b54e82bdc795e73fa32a9ac241d94d30e5a65ac67d6c994e6f11f3dc33ac"
+  },
+  {
+    "id": "WS34",
+    "url": "https://raw.githubusercontent.com/City-Syntax/nus-campus-weather-paper/main/data/raw/NUS_CAMPUS_WS34_2025_Hourly.csv",
+    "file": "WS34.csv",
+    "bytes": 1155350,
+    "sha256": "8230b48f0fec6a651cc8e854cce8fb39c5c3d4ea932024d4a6d51d7a979802dd"
+  },
+  {
+    "id": "WS35",
+    "url": "https://raw.githubusercontent.com/City-Syntax/nus-campus-weather-paper/main/data/raw/NUS_CAMPUS_WS35_2025_Hourly.csv",
+    "file": "WS35.csv",
+    "bytes": 1309610,
+    "sha256": "0450792b8d2ec87d7c257008ad046eb5b691d13524c8e8500ce140f00246cd49"
+  },
+  {
+    "id": "WS36",
+    "url": "https://raw.githubusercontent.com/City-Syntax/nus-campus-weather-paper/main/data/raw/NUS_CAMPUS_WS36_2025_Hourly.csv",
+    "file": "WS36.csv",
+    "bytes": 1299500,
+    "sha256": "bc13fd9dbdabbb512d3f9533ffc4c4b373756ebe22cef78323b0cc6b31e8dafe"
+  },
+  {
+    "id": "WS37",
+    "url": "https://raw.githubusercontent.com/City-Syntax/nus-campus-weather-paper/main/data/raw/NUS_CAMPUS_WS37_2025_Hourly.csv",
+    "file": "WS37.csv",
+    "bytes": 1229745,
+    "sha256": "e430292189874f6fdb6ebc3e2131e2a47c25334002f213a7ae61b116e164613b"
+  },
+  {
+    "id": "WS38",
+    "url": "https://raw.githubusercontent.com/City-Syntax/nus-campus-weather-paper/main/data/raw/NUS_CAMPUS_WS38_2025_Hourly.csv",
+    "file": "WS38.csv",
+    "bytes": 1201926,
+    "sha256": "3eab5b7ca4d97e3b0e30f9c176f2c160b330dc2689394fa1f41bfaac68fd44d7"
+  },
+  {
+    "id": "WS39",
+    "url": "https://raw.githubusercontent.com/City-Syntax/nus-campus-weather-paper/main/data/raw/NUS_CAMPUS_WS39_2025_Hourly.csv",
+    "file": "WS39.csv",
+    "bytes": 1234906,
+    "sha256": "a1df4167de55141334ddb48cf9fcdbcbcab6143cf388b151c03a26ffe5cc3ccb"
+  },
+  {
+    "id": "WS40",
+    "url": "https://raw.githubusercontent.com/City-Syntax/nus-campus-weather-paper/main/data/raw/NUS_CAMPUS_WS40_2025_Hourly.csv",
+    "file": "WS40.csv",
+    "bytes": 1285314,
+    "sha256": "1ee7122679877eb6a7238140b2b0151fe6048aaec1212ff5331602bbcf6daaa3"
+  }
+]

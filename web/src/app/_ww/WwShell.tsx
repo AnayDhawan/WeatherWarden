@@ -32,7 +32,7 @@ const getScrolledServer = () => false;
  * On the home page the header stays hidden at the top (the hero carries the logo) and shows solid once the visitor starts scrolling;
  * tabbing into it brings it into view too.
  */
-export default function WwShell({ children, cities = [] }: { children: ReactNode; cities?: { slug: string; name: string }[] }) {
+export default function WwShell({ children, cities = [] }: { children: ReactNode; cities?: { slug: string; name: string; availability?: "live" | "recorded" | "none" }[] }) {
   const theme = useTheme();
   const scrolled = useSyncExternalStore(subscribeScroll, getScrolled, getScrolledServer);
   const pathname = usePagePath();

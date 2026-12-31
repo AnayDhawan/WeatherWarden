@@ -13,6 +13,9 @@ describe("previous and next links on the docs pages", () => {
     const order = DOCS.map((d) => d.slug);
     for (const slug of order.filter((s) => s !== "api")) {
       const { unmount } = await page(slug);
+      const sectionNav = screen.getByRole("navigation", { name: "Docs pages" });
+      expect(sectionNav.querySelectorAll('a[aria-current="page"]')).toHaveLength(1);
+      expect(sectionNav.querySelector('a[aria-current="page"]')).toHaveAttribute("href", `/docs/${slug}`);
       const nav = screen.getByTestId("docs-pager");
       const i = order.indexOf(slug);
       const prev = within(nav).queryByRole("link", { name: /^previous/ });

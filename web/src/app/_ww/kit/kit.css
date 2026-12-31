@@ -137,8 +137,11 @@
 /* RiskBadge: the risk fill is set inline, the ink here. Charcoal on 1 to 4, off-white on 5 and 6. */
 .ww-risk {
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 0.5rem;
+  box-sizing: border-box;
+  max-width: 100%;
+  gap: 0.25rem 0.5rem;
   padding: 0.25rem 0.75rem 0.25rem 0.5rem;
   border: 1px solid currentColor;
   border-radius: var(--ww-radius-sm);
@@ -150,6 +153,7 @@
 }
 .ww-risk[data-ink="dark"] { color: var(--ww-charcoal); }
 .ww-risk[data-ink="light"] { color: var(--ww-offwhite); }
+.ww-risk__word { min-width: min-content; overflow-wrap: normal; word-break: normal; }
 .ww-risk__value { padding-left: 0.5rem; border-left: 1px solid currentColor; }
 
 /* Stat */

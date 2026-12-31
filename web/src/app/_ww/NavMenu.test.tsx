@@ -31,6 +31,13 @@ describe("the header menus", () => {
     expect(screen.getByRole("link", { name: "Mumbai" })).toHaveAttribute("href", "/mumbai");
   });
 
+  it("marks an unavailable city in text", () => {
+    render(<NavMenu groups={navGroups([{ slug: "london", name: "London", availability: "none" }, { slug: "mumbai", name: "Mumbai", availability: "recorded" }])} />);
+    fireEvent.click(button("Cities"));
+    expect(screen.getByRole("link", { name: "London no live data" })).toHaveAttribute("href", "/london");
+    expect(screen.getByRole("link", { name: "Mumbai" })).toBeInTheDocument();
+  });
+
   it("a second click closes it, and opening another menu closes the first", () => {
     render(<NavMenu groups={groups()} />);
     fireEvent.click(button("Docs"));

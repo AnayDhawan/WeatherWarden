@@ -1,14 +1,10 @@
 import Link from "next/link";
-import { loadCities } from "@/lib/ww/config";
-import { loadCityData } from "@/lib/ww/snapshots";
+import { cityAvailability } from "@/lib/ww/cityAvailability";
 import PageHeader from "./_ww/kit/PageHeader";
 
 /** The 404 page: where to go next. The cities listed are the ones that carry data (live or recorded), read from the same loader the cities page uses. */
 export default async function NotFound() {
-  const withData: { slug: string; name: string; country: string }[] = [];
-  for (const c of loadCities()) {
-    if ((await loadCityData(c.slug)).status === "ok") withData.push({ slug: c.slug, name: c.name, country: c.country });
-  }
+  const withData = (await cityAvailability()).filter((c) => c.availability !== "none");
   return (
     <div data-measure="full" data-testid="not-found">
       <PageHeader

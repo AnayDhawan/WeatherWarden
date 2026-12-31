@@ -1,15 +1,17 @@
 "use client";
 // The hero's pointer peek (issue 102): a mouse pointer that reaches the top 48 px of the window at scroll position 0 brings the hidden header into
 // view; it slides out again a moment after the pointer leaves the header. The header itself is WwShell's; this only sets data-peek on it (styled in
-// home.css). Touch has no pointer to move up there, so nothing here depends on hover. Keyboard users still get the header with Tab. Renders nothing.
-import { useEffect } from "react";
+// home.css). Touch has no pointer to move up there, so nothing here depends on hover. Keyboard users still get the header with Tab. The chevron is decorative.
+import { useEffect, useRef } from "react";
 import "./home.css";
 
 const EDGE_PX = 48;
 const HIDE_AFTER_MS = 400;
 
 export default function HeroCue() {
+  const cue = useRef<HTMLSpanElement>(null);
   useEffect(() => {
+    if (new URLSearchParams(location.search).get("still") === "1" && cue.current) cue.current.dataset.still = "1";
     const header = document.querySelector<HTMLElement>("[data-testid=ww-header]");
     if (!header) return;
     let timer: ReturnType<typeof setTimeout> | undefined;
@@ -42,5 +44,5 @@ export default function HeroCue() {
     };
   }, []);
 
-  return null;
+  return <span ref={cue} className="ww-hero-cue" aria-hidden="true" data-testid="hero-cue" />;
 }

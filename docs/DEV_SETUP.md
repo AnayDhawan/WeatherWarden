@@ -56,3 +56,7 @@ Body `{ "lat": 19.076, "lon": 72.877 }` (the page rounds to 3 decimals, about 11
 ## Server-only runtime dependencies
 
 - `@supabase/supabase-js`, `@supabase/ssr`: accounts (sign-in, settings sync, API keys). Used in route handlers only; nothing is added to a page's JavaScript.
+
+### Explicit recorded weather demonstration (#68)
+
+From `web/`, build with `WW_DEMO_MODE=1 npm run build` and start with `WW_DEMO_MODE=1 npm run start`. City weather data use the bundled recorded fixtures and original recording clock even when live snapshot storage is configured; existing recording-date/replay labels remain visible. Missing recorded cities remain unavailable. Read-only live v1 API calls and cron snapshot writes return 503 in this mode rather than serve replay as a live response. Normal deployment must leave this switch unset. This isolates weather-data dependencies; unrelated account, map or analytics features are not guaranteed offline. Use the existing anchor cities for a stage demonstration.

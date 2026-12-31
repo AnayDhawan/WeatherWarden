@@ -44,3 +44,7 @@ Sources (accessed 2026-12-30):
 - https://www.ncei.noaa.gov/products/land-based-station/integrated-surface-database
 - https://opendata.dwd.de/climate_environment/CDC/observations_germany/climate/hourly/air_temperature/
 - https://www.bom.gov.au/copyright
+
+## Forward verification (#65)
+
+`forward.mjs` exposes an offline write-once forecast journal, later matching station observation attachment, and rolling per-city/method/decision-lead summaries. This is a local filesystem prototype, not a deployed scheduler or database. Capture must precede the forecast valid time, and replay is rejected; outcomes must be matching later QC-passed station observations, never city fusion or models. Conflicting retries cannot overwrite a record; exact retries are idempotent. Qualification is an explicit caller-supplied station registry, and at least 200 distinct valid hours are required for private research metrics. Caller must independently verify provider timestamps, identity, station location and QC. Local disk is not tamper-proof; a production append-only durable store and reference acquisition are still required. Tests use synthetic forecasts and observations and do not establish accuracy.

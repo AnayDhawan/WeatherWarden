@@ -47,6 +47,7 @@ WeatherWarden is a more usable alternative to the classic weather app. It does t
 | Docs | Code and copy-and-paste text sits in a code box with a copy button | 2026-12-30 |
 | Scope | Site, API, MCP and client libraries. Real ward level modelling (values labelled modelled) and a solar physics layer (solar constant, insolation, energy balance) take the place of the desktop app. Out: the macOS desktop app (dropped 2026-12-31), mobile apps, browser extension, WhatsApp and voice, 3D globe, tile maps | 2026-12-31 |
 | Audience | A niche, not the general public: students and teachers learning climate physics, plus researchers and developers who work with weather data | 2026-12-31 |
+| Hackathon scope | No classroom mode. Real ward level values for Mumbai come in Phase 2 (#135). The solar physics layer, the Sun Lab (solar constant, insolation, surface energy balance), is Phase 3 (#136, milestone phase-3-sun-lab; the old desktop milestone was renamed because the Mac app is dropped) | 2026-12-31 |
 | Hackathon | CosmoHacks 2026, Middle and High School division. Build window Dec 19 2026 to Jan 18 2027 4 PM CST (Jan 19 3:30 AM IST). Team of four: Anay, Yash, Satvik, Ayan. Prior work (the earlier project and everything up to the initial public release) is disclosed in the README and the submission | 2026-12-31 |
 
 ## Open

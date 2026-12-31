@@ -23,7 +23,7 @@ export function homeFacts(): Fact[] {
   return [
     { value: cities.length, label: "cities", note: "Each with a pixel scene drawn in code." },
     { value: new Set(cities.map((c) => c.timezone)).size, label: "time zones", note: "Every scene shows its own local time." },
-    { value: cities.reduce((sum, c) => sum + loadWards(c.slug).length, 0), label: "wards and districts", note: "Neighbourhood values, modelled." },
+    { value: cities.reduce((sum, c) => sum + loadWards(c.slug).length, 0), label: "wards and districts", note: "City-level data only." },
     { value: SOURCES.filter((s) => (s.status ?? "active") === "active").length, label: "data sources", note: "Each one credited, with its licence." },
   ];
 }

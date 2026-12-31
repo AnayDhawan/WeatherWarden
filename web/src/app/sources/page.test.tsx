@@ -1,8 +1,8 @@
 import { cleanup, render } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import FooterCredits from "../_ww/FooterCredits";
 import SourcesPage from "./page";
 import { SOURCES } from "@/lib/data/registry/sources";
+import { FOOTER_DISCLAIMER } from "@/lib/ww/site";
 
 const flat = (el: Element) => (el.textContent ?? "").replace(/\s+/g, " ");
 
@@ -67,17 +67,32 @@ describe("/sources is the registry", () => {
   });
 });
 
-describe("the footer credits the sources that provide data", () => {
-  it("has the attribution of every active source and none of the planned or blocked ones", () => {
-    const { container } = render(<FooterCredits />);
-    const text = flat(container);
+// The credits moved out of the footer onto this page. Every source that provides data keeps its credit line here, and a source that is not in use says so in its chip,
+// so a credit never reads as if the source fed the numbers.
+describe("the credits live on /sources, not in the footer", () => {
+  it("has the credit of every source in use, and marks the others as not in use", () => {
+    const { container } = render(<SourcesPage />);
     for (const s of SOURCES) {
+      const card = container.querySelector(`li#${s.id}`)!;
       const credit = s.attribution.replace(/\s+\(https?:\/\/[^)\s]+\)$/, "");
-      if ((s.status ?? "active") === "active") expect(text, s.id).toContain(credit);
-      else expect(container.querySelector(`[data-source="${s.id}"]`), s.id).toBeNull();
+      expect(flat(card), s.id).toContain(credit);
+      const active = (s.status ?? "active") === "active";
+      expect(flat(card.querySelector(".ww-sources__chips")!), s.id).toMatch(active ? /in use/ : /not in use/);
     }
+    const text = flat(container);
     expect(text).toContain("CAMS ENSEMBLE");
     expect(text).toContain("Quelle: Deutscher Wetterdienst");
     expect(container.querySelector('a[href="https://open-meteo.com/"]')).not.toBeNull();
+    cleanup();
+  });
+
+  it("carries the notes about the data (modelled values, forecasts from other organisations, not for emergencies) under their own heading", () => {
+    const { getByTestId } = render(<SourcesPage />);
+    const notes = getByTestId("sources-notes");
+    expect(notes.querySelector("h2")).toHaveTextContent("About the data");
+    expect(notes.textContent).toBe(`About the data${FOOTER_DISCLAIMER}`);
+    expect(notes.textContent).toMatch(/modelled/);
+    expect(notes.textContent).toMatch(/emergenc/);
+    cleanup();
   });
 });

@@ -252,15 +252,17 @@ jobs:
         if: steps.diff.outputs.material == 'true' || (github.event_name == 'workflow_dispatch' && inputs.force_pr)
         id: diff_summary
         run: |
-          echo "body<<PR_BODY_EOF" >> "$GITHUB_OUTPUT"
-          echo "Automated monthly pipeline refresh (schedule: \`17 3 1 * *\`, UTC)." >> "$GITHUB_OUTPUT"
-          echo "" >> "$GITHUB_OUTPUT"
-          python pipeline/format_diff_summary.py data/pipeline_diff.json >> "$GITHUB_OUTPUT"
-          echo "" >> "$GITHUB_OUTPUT"
-          echo "## Scope" >> "$GITHUB_OUTPUT"
-          echo "- This PR contains only regenerated pipeline output (data/, frontend/public/)." >> "$GITHUB_OUTPUT"
-          echo "- Per-user \"saved ward\" alert filtering and email delivery are out of scope pending issue #59." >> "$GITHUB_OUTPUT"
-          echo "PR_BODY_EOF" >> "$GITHUB_OUTPUT"
+          {
+            echo "body<<PR_BODY_EOF"
+            echo "Automated monthly pipeline refresh (schedule: \`17 3 1 * *\`, UTC)."
+            echo ""
+            python pipeline/format_diff_summary.py data/pipeline_diff.json
+            echo ""
+            echo "## Scope"
+            echo "- This PR contains only regenerated pipeline output (data/, frontend/public/)."
+            echo "- Per-user \"saved ward\" alert filtering and email delivery are out of scope pending issue #59."
+            echo "PR_BODY_EOF"
+          } >> "$GITHUB_OUTPUT"
 
       - name: Open a PR with the refreshed data
         if: steps.diff.outputs.material == 'true' || (github.event_name == 'workflow_dispatch' && inputs.force_pr)

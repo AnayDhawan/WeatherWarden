@@ -14,16 +14,15 @@ export const TAGLINE = "E2E Worldwide Weather Data.";
 export const ABOUT =
   "Weather, air quality and heat stress for cities around the world, each with a pixel scene drawn in code. Every number shows where it came from and when it was measured.";
 
-/** The page where the Mac app is downloaded. */
-// TODO(phase-3): the Mac app is not built yet. Releases is where the build will be published; point this at its own page when there is one.
-export const DOWNLOAD_URL = `${REPO_URL}/releases`;
-
-/** The short data disclaimer in the footer. Final copy (2026-12-29). Plain words: no hyphenated compounds, which the visible text check flags. */
+/** The notes about the data, shown on /sources under "About the data". Final copy (2026-12-29). Plain words: no hyphenated compounds, which the visible text check flags. */
 export const FOOTER_DISCLAIMER =
   "Neighbourhood values are modelled, not measured on your street. Forecasts come from open weather models run by other organisations and can be wrong. Do not use WeatherWarden for emergencies: follow alerts from your local authorities.";
 
-/** The one line under the footer's download buttons. */
-export const FOOTER_NOTE = "Free and open source, forever. No login for the app.";
+/** The one safety line that stays in the footer on every page (the full notes above live on /sources). */
+export const FOOTER_SAFETY = "Not for emergencies: follow alerts from your local authorities.";
+
+/** The one line under the footer's two buttons. */
+export const FOOTER_NOTE = "Free and open source, forever. No login for the website.";
 
 /** Who made the site. Shown in the footer's base bar. The handle is the owner of the public repository. */
 export const AUTHOR = { name: "Anay Dhawan", href: "https://github.com/AnayDhawan" } as const;

@@ -28,11 +28,11 @@ const getScrolledServer = () => false;
 
 /**
  * The frame every route shares: skip link, a sticky header with the wordmark and the nav menus, main, and the footer (SiteFooter: a call to action,
- * the lit wordmark, the logo and theme control, three columns of links, the data credits). The theme is system (the device decides), day or dark; the footer is always charcoal.
+ * the lit wordmark, the logo and theme control, three columns of links, a base bar). The theme is system (the device decides), day or dark; the footer is always charcoal.
  * On the home page the header stays hidden at the top (the hero carries the logo) and shows solid once the visitor starts scrolling;
  * tabbing into it brings it into view too.
  */
-export default function WwShell({ children, credits, cities = [] }: { children: ReactNode; credits?: ReactNode; cities?: { slug: string; name: string }[] }) {
+export default function WwShell({ children, cities = [] }: { children: ReactNode; cities?: { slug: string; name: string }[] }) {
   const theme = useTheme();
   const scrolled = useSyncExternalStore(subscribeScroll, getScrolled, getScrolledServer);
   const pathname = usePagePath();
@@ -121,7 +121,7 @@ export default function WwShell({ children, credits, cities = [] }: { children: 
           {children}
         </main>
       </div>
-      <SiteFooter credits={credits} />
+      <SiteFooter />
       <ScrollThumb />
     </div>
   );

@@ -45,7 +45,7 @@ describe("researcher mode and the client packages", () => {
     expect(screen.getByRole("heading", { level: 2, name: "Researcher mode" })).toBeInTheDocument();
   });
 
-  it("the docs pages name one mode with a login and the website and Mac app with none", async () => {
+  it("the docs pages name one mode with a login and the website with none", async () => {
     for (const slug of ["getting-started", "faq", "mcp"]) {
       const { container, unmount } = await page(slug);
       expect(container.textContent, slug).toMatch(/Researcher mode|researcher mode/);
@@ -53,6 +53,7 @@ describe("researcher mode and the client packages", () => {
       unmount();
     }
     const faq = await page("faq");
-    expect(faq.container.textContent).toContain("The website and the Mac app need no login");
+    expect(faq.container.textContent).toContain("The website needs no login");
+    expect(faq.container.textContent).not.toMatch(/Mac app/);
   });
 });

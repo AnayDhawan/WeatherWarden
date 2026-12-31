@@ -41,11 +41,11 @@ When something is ambiguous, stop and report instead of guessing.
 
 ## Folder map
 
-`brand/` kit, `design/` page designs and scenes, `config/` cities, wards and schemas (the earlier project's own JSON is kept private), `data/` and `clients/` (copied from the earlier project as is), `pipeline/` data, `web/` Next.js app (the earlier project's parked pages are kept private, outside the build), `apps/` empty parked folders (mobile and extension work is out of scope; the macOS desktop app is Phase 3, after the site), `eval/` accuracy harness (not deployed), `mcp/` server, evals and skills, `content/` copy and launch assets, `docs/` plan and notes, `scripts/` string checks. Details in `README.md`.
+`brand/` kit, `design/` page designs and scenes, `config/` cities, wards and schemas (the earlier project's own JSON is kept private), `data/` and `clients/` (copied from the earlier project as is), `pipeline/` data, `web/` Next.js app (the earlier project's parked pages are kept private, outside the build), `apps/` empty parked folders (mobile and extension work is out of scope; the macOS desktop app was dropped on 2026-12-31), `eval/` accuracy harness (not deployed), `mcp/` server, evals and skills, `content/` copy and launch assets, `docs/` plan and notes, `scripts/` string checks. Details in `README.md`.
 
 ## Phases
 
-`docs/BUILD_PLAN.md` is the single source of truth for phases (P0 to P10). The scene engine is P5 to P7 (Track B), data accuracy is P1 to P4 (Track A). New code goes under `web/src/lib/<area>/` and `web/src/scenes/<area>/` (BUILD_STATUS Q1). Out of scope until the owner says otherwise: mobile apps, browser extension, WhatsApp/voice, 3D globe, tile maps, accounts and databases. The macOS desktop app is Phase 3.
+`docs/BUILD_PLAN.md` is the single source of truth for phases (P0 to P10). The scene engine is P5 to P7 (Track B), data accuracy is P1 to P4 (Track A). New code goes under `web/src/lib/<area>/` and `web/src/scenes/<area>/` (BUILD_STATUS Q1). Out of scope until the owner says otherwise: mobile apps, browser extension, WhatsApp/voice, 3D globe, tile maps, accounts and databases. The macOS desktop app is dropped (2026-12-31); ward level modelling and a solar physics layer take its place.
 
 ## Checks
 

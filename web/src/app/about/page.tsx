@@ -26,29 +26,27 @@ export default function AboutPage() {
 
       <Section title="What it is">
         <p>
-          A free weather site, API and Mac app. A city page opens on a pixel scene of the city, drawn in code and lit by the city&apos;s real time of day. Under it are
+          A free weather site and API. A city page opens on a pixel scene of the city, drawn in code and lit by the city&apos;s real time of day. Under it are
           the temperature, air quality, humidity and wind, the next 24 hours and the next days, and a heat stress reading.
         </p>
-        {/* TODO(phase-3): not built yet. The Mac app (menu bar item, Cmd+K switcher, alerts) ships with the desktop release. */}
-        <p>The Mac app puts the temperature and air quality in the menu bar and keeps the last data readable without a connection.</p>
       </Section>
 
       <Section title="Two ways in">
         {/* TODO(phase-3): not built yet. Researcher mode (login, API keys, the MCP server, developer tools, exports and the ward level dashboard) is not built yet. */}
         <ul data-testid="about-ways">
           <li>
-            <strong>The app.</strong> The website and the Mac app need no login.
+            <strong>The website.</strong> It needs no login.
           </li>
           <li>
             <strong>Researcher mode.</strong> Needs a login. API keys with higher limits, the MCP server that lets AI tools read the same data, developer tools, csv, json and
-            citation exports, and a ward level dashboard. Ward values are modelled from satellite and forecast data, not measured on your street.
+            citation exports, and a ward level dashboard. Ward pages do not provide ward level estimates.
           </li>
         </ul>
       </Section>
 
       <Section title="What it does not claim">
         <ul data-testid="about-limits">
-          <li>Neighbourhood values are modelled from satellite and forecast data, not measured on your street.</li>
+          <li>Ward pages show city level data, not measurements or estimates for individual wards.</li>
           <li>Forecasts come from open third party weather models. WeatherWarden adds local context and does not run a forecast model of its own.</li>
           <li>A number without a data date is never shown, and a missing number is shown as missing.</li>
         </ul>

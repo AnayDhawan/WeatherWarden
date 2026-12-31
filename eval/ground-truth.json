@@ -18,7 +18,14 @@
         "00433",
         "EDDB"
       ],
-      "reason": "Existing live station registry; historical availability, site independence and licence review pending."
+      "reason": "Existing live station registry; historical availability, site independence and licence review pending.",
+      "referenceEvidence": {
+        "source": "DWD CDC hourly 2m air temperature",
+        "access": "https://opendata.dwd.de/climate_environment/CDC/observations_germany/climate/hourly/air_temperature/",
+        "license": "CC BY 4.0",
+        "status": "research-observations-available",
+        "limitations": "Exact forecast run release metadata and station-grid matching not established; EDDB and 00427 may be colocated."
+      }
     },
     "delhi": {
       "tz": "Asia/Kolkata",
@@ -58,7 +65,7 @@
         "VAJJ",
         "VANM"
       ],
-      "reason": "Existing live station registry; historical availability, site independence and licence review pending."
+      "reason": "Historical independent station archive and redistribution rights not established; no validated Mumbai temperature accuracy."
     },
     "nairobi": {
       "tz": "Africa/Nairobi",
@@ -117,7 +124,14 @@
         "S50",
         "S80"
       ],
-      "reason": "Existing live station registry; historical availability, site independence and licence review pending."
+      "reason": "Existing live station registry; historical availability, site independence and licence review pending.",
+      "referenceEvidence": {
+        "source": "NEA historical air temperature",
+        "access": "https://api-open.data.gov.sg/v2/real-time/api/air-temperature",
+        "license": "Singapore Open Data Licence",
+        "status": "exploratory-reference",
+        "limitations": "Only 20 distinct test hours sampled; no full climate QC or exact forecast archives."
+      }
     },
     "stockholm": {
       "tz": "Europe/Stockholm",

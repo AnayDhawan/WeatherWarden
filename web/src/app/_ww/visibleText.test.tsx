@@ -6,7 +6,6 @@ import WardPage from "@/app/[city]/[ward]/page";
 import MethodologyPage from "@/app/methodology/page";
 import DashboardPage from "@/app/dashboard/page";
 import SourcesPage from "@/app/sources/page";
-import FooterCredits from "./FooterCredits";
 import SiteFooter from "./footer/SiteFooter";
 import { loadCities } from "@/lib/ww/config";
 import { LABELLED_CODES, plainCode } from "@/lib/ww/labels";
@@ -64,10 +63,9 @@ describe("no TODO and no raw codes on public pages", () => {
     for (let n = 1; n <= 11; n++) check(`san-francisco/district-${n}`, render(await WardPage({ params: Promise.resolve({ city: "san-francisco", ward: `district-${n}` }) })).container);
   });
 
-  it("the footer credits and /sources, rendered from the registry, carry no code and no setting name", () => {
-    check("footer credits", render(<FooterCredits />).container);
-    // the whole footer, with its credits where the layout puts them: the call to action, the link columns, the disclaimer and the base bar
-    check("site footer", render(<SiteFooter credits={<FooterCredits />} />).container);
+  it("the footer and /sources (the credits and the notes about the data, rendered from the registry) carry no code and no setting name", () => {
+    // the whole footer: the call to action, the link columns and the base bar with its safety line
+    check("site footer", render(<SiteFooter />).container);
     check("sources", render(<SourcesPage />).container);
   });
 

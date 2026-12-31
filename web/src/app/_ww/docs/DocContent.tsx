@@ -72,9 +72,9 @@ export const DOC_BODIES: Record<string, () => ReactNode> = {
           exports as csv, json or a citation, and a ward level dashboard that starts with Mumbai.
         </p>
         <p>
-          Ward values in the dashboard are modelled from satellite and forecast data, never measured on your street. The website and the Mac app never need a login.
+          Ward pages do not provide ward level estimates. Ward pages show city level data. The website never needs a login.
         </p>
-        <DocShot what="The ward level dashboard in researcher mode, with a ward chosen and its modelled values and dates." caption="The ward level dashboard." />
+        <DocShot what="Researcher mode dashboard preview, with a ward chosen and its data scope and dates." caption="The ward level dashboard." />
       </Section>
 
       <Section title="Embed a city or print it in a shell">
@@ -111,8 +111,7 @@ export const DOC_BODIES: Record<string, () => ReactNode> = {
       <Section title="Observed and modelled">
         <p>
           An observed value is a station reading. A modelled value is an estimate from a weather or air quality model. WeatherWarden never averages the two into one number
-          labelled observed. Neighbourhood values are modelled from satellite and forecast data, not measured on your street. The ward level dashboard in researcher mode
-          uses the same modelled values.
+          labelled observed. Ward pages currently show city level data; no ward level estimate is available.
         </p>
       </Section>
 
@@ -210,21 +209,20 @@ export const DOC_BODIES: Record<string, () => ReactNode> = {
       </Section>
 
       <Section title="What does modelled mean?">
-        <p>An estimate from a model, not a reading from an instrument. Forecasts, neighbourhood values and the heat stress estimate are modelled.</p>
+        <p>An estimate from a model, not a reading from an instrument. Forecasts and the heat stress estimate are modelled.</p>
       </Section>
 
       <Section title="Why does a ward page show city numbers?">
         <p>
-          No weather station stands in most wards. A ward page shows the city&apos;s values, labelled with the distance to the nearest station. A neighbourhood value is modelled
-          from satellite and forecast data, never measured on your street.
+          A ward page shows the city&apos;s values, labelled with the distance from the city reference point to the nearest station when known. No ward level estimate is available today.
         </p>
       </Section>
 
       <Section title="Do I need an account?">
         {/* TODO(phase-3): not built yet. Researcher mode (login, keys, exports, ward level dashboard) is not built yet. */}
         <p>
-          No. The website and the Mac app need no login. Researcher mode needs one: it gives you API keys with higher limits, the MCP server, developer tools, csv, json and
-          citation exports, and a ward level dashboard that starts with Mumbai. Ward values there are modelled from satellite and forecast data, never measured on your street.
+          No. The website needs no login. Researcher mode needs one: it gives you API keys with higher limits, the MCP server, developer tools, csv, json and
+          citation exports, and a ward level dashboard that starts with Mumbai. Ward pages do not provide ward level estimates.
         </p>
       </Section>
 

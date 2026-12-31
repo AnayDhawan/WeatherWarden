@@ -213,6 +213,25 @@ describe("buildCityAq: modelled fallback", () => {
     expect(r.aq.pm25).toBeCloseTo(20, 0);
   });
 
+  it("does not present stale, future or out-of-area model fields as current pollution", () => {
+    const stale = model([null, null, null, 55, 56, 57]);
+    const far = make([{ station: "far", source: "open-meteo-aq", dLat: 1, values: wobble(55) }]);
+    const future = model([55]).map(o => ({ ...o, validAt: new Date(NOW.getTime() + 60_000).toISOString() }));
+    for (const observations of [stale, far, future]) {
+      const r = buildCityAq(observations, { now: NOW, city: CITY });
+      expect(r.aq.kind).toBe("none");
+      expect(r.aq.usAqi).toBeUndefined();
+    }
+  });
+
+  it("a specific model or station selection cannot silently substitute another source", () => {
+    const station = make([{ station: "A", values: wobble(20) }]);
+    const grid = model(wobble(55));
+    expect(buildCityAq([...station, ...grid], { now: NOW, city: CITY, source: "open-meteo-aq" }).aq).toMatchObject({ kind: "modelled", pm25: 55 });
+    expect(buildCityAq(grid, { now: NOW, city: CITY, source: "openaq" }).aq.kind).toBe("none");
+    expect(buildCityAq(station, { now: NOW, city: CITY, source: "open-meteo-aq" }).aq.kind).toBe("none");
+  });
+
   it("with no stations and no model: kind none, no values, no index", () => {
     const r = buildCityAq([], { now: NOW, city: CITY });
     expect(r.aq.kind).toBe("none");

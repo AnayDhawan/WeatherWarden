@@ -165,8 +165,8 @@ async function checkInnerChrome(browser) {
         const bs = box ? getComputedStyle(box) : null;
         const lb = logo ? logo.getBoundingClientRect() : null;
         const ab = about ? about.getBoundingClientRect() : null;
-        const pill = document.querySelector("[data-testid=footer-download]");
-        const api = document.querySelector("[data-testid=footer-api]");
+        const pill = document.querySelector("[data-testid=footer-api]");
+        const api = document.querySelector("[data-testid=footer-source]");
         const mark = document.querySelector("[data-testid=footer-mark]");
         const ft = document.querySelector("[data-testid=ww-footer]");
         return {
@@ -178,10 +178,13 @@ async function checkInnerChrome(browser) {
           pills: [pill, api].map((a) => (a ? { href: a.getAttribute("href"), radius: getComputedStyle(a).borderTopLeftRadius, h: Math.round(a.getBoundingClientRect().height) } : null)),
           heads: [...document.querySelectorAll(".ww-footer__links .ww-footer__head")].map((h) => h.textContent),
           mark: mark ? Math.round(mark.getBoundingClientRect().height) : 0,
+          // the credits and the notes about the data are on /sources, not in the footer: no list, no notes block, one link, one safety line
           credits: document.querySelectorAll("[data-testid=footer-credits] li").length,
-          disclaimer: document.querySelector("[data-testid=footer-disclaimer]")?.textContent.length ?? 0,
+          notes: document.querySelectorAll(".ww-footer__data, [data-testid=footer-disclaimer]").length,
+          sourcesLink: document.querySelector(".ww-footer__links a[href='/sources']")?.textContent ?? "",
+          safety: document.querySelector("[data-testid=footer-safety]")?.textContent.length ?? 0,
           placeholders: ft.querySelectorAll("[data-testid=placeholder]").length,
-          base: document.querySelectorAll(".ww-footer__base p").length,
+          base: document.querySelectorAll(".ww-footer__base > p, .ww-footer__legal > p").length,
           wide: ft.getBoundingClientRect().width,
           vw: document.documentElement.clientWidth,
         };
@@ -193,10 +196,11 @@ async function checkInnerChrome(browser) {
       if (foot.heads.join(",") !== "Product,Resources,Legal") fail(`${label}: footer columns are ${foot.heads.join(",")}`);
       // the big wordmark, like the call to action, belongs to the home page only
       if (foot.mark !== 0) fail(`${label}: the footer wordmark shows on an inner page (${foot.mark}px)`);
-      if (foot.credits < 3) fail(`${label}: footer credits show ${foot.credits} sources`);
-      if (foot.disclaimer < 60 || foot.placeholders !== 0) fail(`${label}: footer disclaimer ${foot.disclaimer} chars, ${foot.placeholders} placeholder lines`);
-      if (foot.base !== 2 || Math.abs(foot.wide - foot.vw) > 2) fail(`${label}: footer base bar has ${foot.base} lines, footer ${foot.wide}px wide of ${foot.vw}px`);
-      console.log(`ok   ${label}: strip ${top.stripH}px, header clear then solid, footer description ${foot.about} chars, theme box with ${foot.controls} options, no call to action or wordmark, ${foot.heads.length} link columns, ${foot.credits} credits`);
+      if (foot.credits !== 0 || foot.notes !== 0) fail(`${label}: the footer still shows the credits (${foot.credits} lines) or the notes block (${foot.notes}); they belong on /sources`);
+      if (foot.sourcesLink !== "Sources and credits") fail(`${label}: the footer link to /sources reads "${foot.sourcesLink}"`);
+      if (foot.safety < 30 || foot.placeholders !== 0) fail(`${label}: footer safety line ${foot.safety} chars, ${foot.placeholders} placeholder lines`);
+      if (foot.base !== 3 || Math.abs(foot.wide - foot.vw) > 2) fail(`${label}: footer base bar has ${foot.base} lines, footer ${foot.wide}px wide of ${foot.vw}px`);
+      console.log(`ok   ${label}: strip ${top.stripH}px, header clear then solid, footer description ${foot.about} chars, theme box with ${foot.controls} options, no call to action or wordmark, ${foot.heads.length} link columns, credits on /sources`);
       await context.close();
     }
   }
@@ -400,10 +404,10 @@ async function checkChrome(browser) {
       const f = document.querySelector("[data-testid=ww-footer]");
       const r = f.getBoundingClientRect();
       const head = document.querySelector(".ww-footer__headline")?.textContent.replace(/\s+/g, " ").trim() ?? "";
-      const pills = ["footer-download", "footer-api"].map((id) => document.querySelector(`[data-testid=${id}]`)?.getAttribute("href") ?? null);
-      return { cols: f.querySelectorAll(".ww-footer__brand, .ww-footer__links, .ww-footer__credits").length, w: r.width, vw: document.documentElement.clientWidth, head, pills };
+      const pills = ["footer-api", "footer-source"].map((id) => document.querySelector(`[data-testid=${id}]`)?.getAttribute("href") ?? null);
+      return { cols: f.querySelectorAll(".ww-footer__brand, .ww-footer__links").length, w: r.width, vw: document.documentElement.clientWidth, head, pills };
     });
-    if (!/^Weather you can check\. Every number, with its source\.$/.test(foot.head) || !/\/releases$/.test(foot.pills[0] ?? "") || foot.pills[1] !== "/docs/api") fail(`${label}: the home footer call to action is "${foot.head}", pills ${JSON.stringify(foot.pills)}`);
+    if (!/^Weather you can check\. Every number, with its source\.$/.test(foot.head) || foot.pills[0] !== "/docs/api" || !/\/WeatherWarden$/.test(foot.pills[1] ?? "")) fail(`${label}: the home footer call to action is "${foot.head}", pills ${JSON.stringify(foot.pills)}`);
     if (foot.cols < 3 || Math.abs(foot.w - foot.vw) > 2) fail(`${label}: footer has ${foot.cols} blocks and is ${foot.w}px wide`);
     await page.screenshot({ path: path.join(SHOTS, `kit-lander-footer-${w}.png`) });
     console.log(`ok   ${label}: picture fills the screen, logo centred, nav hidden then solid and sticky, footer ${foot.cols} blocks`);
@@ -473,8 +477,8 @@ async function checkSite(browser) {
       if (width >= 900 && !r.stairs) fail(`${label}: the city stack is not a staircase`);
       if (width < 600 && r.cols !== 2) fail(`${label}: the phone stack has ${r.cols} columns, want 2`);
       if (r.more !== "/cities") fail(`${label}: view more points to ${r.more}`);
-      // six feature tiles in the owner's order, on different widths (on a phone they share one), the explorer the only control among them
-      const wantTiles = "feat-headlines,feat-share,feat-mac,feat-sources,feat-researcher,feat-navigate";
+      // five feature tiles (the Mac app tile is gone, there is no Mac app), on different widths (on a phone they share one), the explorer the only control among them
+      const wantTiles = "feat-headlines,feat-share,feat-researcher,feat-navigate,feat-sources";
       if (r.facts !== 4 || r.tiles !== wantTiles || (width >= 900 && r.spans < 4) || r.states !== 7 || r.featControls !== 7 || r.openRows !== 4 || r.faq !== 6) fail(`${label}: facts ${r.facts}, feature tiles ${r.tiles}, tile widths ${r.spans}, state options ${r.states}, controls in the features ${r.featControls}, open rows ${r.openRows}, faq rows ${r.faq}`);
       if (r.leftovers !== 0) fail(`${label}: ${r.leftovers} leftovers from the old home page (status chips, sample tags, desks, now card, wheel or the retired sections)`);
       // the page scrollbar floats over the page: no native gutter, a thumb drawn instead (not on a touch device)
@@ -482,7 +486,7 @@ async function checkSite(browser) {
       if (r.thumbTop === null || r.thumbTop < r.headerBottom - 1) fail(`${label}: the scroll thumb starts at ${r.thumbTop}px, over the header (its bottom edge is ${r.headerBottom}px)`);
       if (r.overflow) fail(`${label}: horizontal overflow`);
       await page.screenshot({ path: path.join(SHOTS, `site-${theme}-${width}.png`) });
-      console.log(`ok   ${label}: no nav boundary, gutter ${r.gutter}px, thumb ${r.thumb}px from ${r.thumbTop}px (header ends at ${r.headerBottom}px), stack of ${r.cards} (${r.cols} columns), ${r.facts} facts, six feature tiles on ${r.spans} widths, ${r.states} state options, ${r.faq} faq rows`);
+      console.log(`ok   ${label}: no nav boundary, gutter ${r.gutter}px, thumb ${r.thumb}px from ${r.thumbTop}px (header ends at ${r.headerBottom}px), stack of ${r.cards} (${r.cols} columns), ${r.facts} facts, five feature tiles on ${r.spans} widths, ${r.states} state options, ${r.faq} faq rows`);
       await context.close();
     }
   }

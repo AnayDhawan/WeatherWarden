@@ -3,7 +3,7 @@
  * and no placeholder at all: every written page is final copy. (The /design specimen keeps its demo slots and is not scanned.)
  */
 import { cleanup, render } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import AboutPage from "@/app/about/page";
 import CitiesPage from "@/app/cities/page";
 import DashboardPage from "@/app/dashboard/page";
@@ -22,6 +22,9 @@ import WardPage from "@/app/[city]/[ward]/page";
 import { DOCS } from "@/lib/ww/docs";
 import { SITE_DESCRIPTION, SHARE_IMAGE } from "@/lib/metadata";
 import { leaks, textOutsideCode } from "@/lib/ww/visibleText";
+
+// The cities page holds a button that navigates; the router is not mounted when a page is rendered on its own.
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: () => {} }), usePathname: () => "/" }));
 
 const DASHES = /[\u2013\u2014]/;
 const CURLY = /[\u2018\u2019\u201C\u201D\u2026]/;

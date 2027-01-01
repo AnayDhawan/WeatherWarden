@@ -31,6 +31,9 @@ export const ROUTES: readonly Route[] = [
   { path: "/about", label: "About", nav: true, footer: false, lighthouse: false, priority: 0.5 },
   { path: "/methodology", label: "Methodology", nav: false, footer: false, lighthouse: false, priority: 0.5 },
   { path: "/sources", label: "Sources", nav: false, footer: true, lighthouse: false, priority: 0.4 },
+  { path: "/privacy", label: "Privacy", nav: false, footer: true, lighthouse: false, priority: 0.3 },
+  { path: "/terms", label: "Terms", nav: false, footer: true, lighthouse: false, priority: 0.3 },
+  { path: "/attribution", label: "Attribution", nav: false, footer: true, lighthouse: false, priority: 0.3 },
 ];
 
 export const NAV_ROUTES = ROUTES.filter((r) => r.nav);
@@ -108,6 +111,9 @@ export const FOOTER_GROUPS: readonly FooterGroup[] = [
   {
     label: "Legal",
     links: [
+      { label: "Privacy", href: "/privacy" },
+      { label: "Terms", href: "/terms" },
+      { label: "Attribution", href: "/attribution" },
       { label: "Apache License 2.0", href: `${REPO_URL}/blob/main/LICENSE`, external: true },
       { label: "Brand and art licence", href: `${REPO_URL}/blob/main/brand/LICENSE`, external: true },
       { label: "Security policy", href: `${REPO_URL}/blob/main/SECURITY.md`, external: true },

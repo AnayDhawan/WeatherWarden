@@ -39,7 +39,7 @@ describe("normal cron operation", () => {
     });
     vi.stubGlobal("fetch", network);
 
-    const res = await GET(new Request("http://x/api/cron/snapshot", {
+    const res = await GET(new Request("http://x/api/cron/snapshot?wait=1", {
       headers: { authorization: "Bearer test-secret" },
     }));
 

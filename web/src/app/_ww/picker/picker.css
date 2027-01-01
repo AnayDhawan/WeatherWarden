@@ -1,6 +1,10 @@
 /* City and ward pickers: search toolbar, city cards with a small sky strip, empty state. */
 .ww-toolbar { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--ww-space-2); margin: 0 0 var(--ww-space-1); }
 .ww-toolbar .ww-field__input { min-height: 44px; box-sizing: border-box; }
+/* "Find my ward": the button and one line of status beside it, above the search toolbar */
+.ww-find { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ww-space-1) var(--ww-space-2); margin: 0 0 var(--ww-space-2); }
+.ww-find .ww-btn { min-height: 44px; }
+.ww-find .ww-cardnote { margin: 0; flex: 1 1 16rem; }
 /* a city card: the picture across the top, then the name, country, local time, area count and the data line */
 .ww-citycard { display: flex !important; flex-direction: column; padding: 0 !important; overflow: hidden; }
 .ww-citycard .ww-cityart { border-bottom: 1px solid var(--ww-border); }

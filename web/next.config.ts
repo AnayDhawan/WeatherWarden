@@ -1,12 +1,12 @@
 import fs from "node:fs";
 import type { NextConfig } from "next";
 
-// Headers every route gets. Geolocation, camera and microphone are all off.
+// Headers every route gets. Camera and microphone are off. Geolocation is on for this site only (the "Find my ward" button asks on a tap);
+// no embedded frame or other origin gets it.
 const baseHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-  // TODO: re-enable geolocation when find-my-ward is built
-  { key: "Permissions-Policy", value: "geolocation=(), camera=(), microphone=()" },
+  { key: "Permissions-Policy", value: "geolocation=(self), camera=(), microphone=()" },
 ];
 
 // The policy lists only what the live routes load: the site itself and Vercel Analytics

@@ -4,6 +4,7 @@ import { cityDataForPage, hasDisplayData } from "@/lib/ww/cityAvailability";
 import Breadcrumb from "../_ww/kit/Breadcrumb";
 import PageHeader from "../_ww/kit/PageHeader";
 import CityDirectory, { type CityItem } from "../_ww/picker/CityDirectory";
+import FindMyWard from "../_ww/picker/FindMyWard";
 
 export const metadata = {
   title: "Cities | WeatherWarden",
@@ -47,6 +48,7 @@ export default async function CitiesPage() {
           </p>
         }
       />
+      <FindMyWard cities={items.map(({ slug, name }) => ({ slug, name }))} />
       <CityDirectory cities={items} />
     </>
   );

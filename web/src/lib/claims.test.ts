@@ -43,6 +43,8 @@ const ALLOWED: [RegExp, string][] = [
   [/\b(2014|2024) (US PM2\.5 )?(breakpoints|bands)\b/g, "the year an index standard was published"],
   [/\b80 percent interval holds 80 percent\b/g, "what the interval means, not a result"],
   [/\bat least 200 paired hours\b/g, "the minimum sample rule, BUILD_PLAN P4-05"],
+  [/\babout 110 metres\b/g, "3 decimals of a degree, the size roundCoord() in lib/locate/locate.ts names"],
+  [/\b\d{1,2} (January|February|March|April|May|June|July|August|September|October|November|December) \d{4}\b/g, "the date a trust page was last edited (TRUST_UPDATED)"],
 ];
 
 function files(dir: string): string[] {

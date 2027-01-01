@@ -50,6 +50,10 @@
   vertical-align: -0.05em;
   background: var(--ww-area, var(--ww-accent-2));
 }
+/* Written pages (privacy, terms, attribution): a list gets room around it and a 4 px square before each item, so a run of items reads as a list. */
+.ww-shell .ww-prose ul { list-style: none; margin: 0 0 1rem; padding: 0; max-width: 65ch; display: grid; gap: var(--ww-space-1); }
+.ww-shell .ww-prose li { position: relative; padding-left: 1.25rem; }
+.ww-shell .ww-prose li::before { content: ""; position: absolute; left: 0; top: 0.55em; width: 0.4rem; height: 0.4rem; background: var(--ww-accent-2); }
 .ww-shell .ww-main > .ww-section { position: relative; isolation: isolate; margin: 0; padding: var(--ww-space-5) 0; }
 .ww-shell .ww-main > .ww-pagehead + .ww-section { padding-top: 0; }
 .ww-shell .ww-main > .ww-section > h2:first-child { margin-top: 0; }

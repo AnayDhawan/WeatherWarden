@@ -24,6 +24,8 @@ export function GET() {
     `- [Recipes](${SITE_URL}/docs/recipes): README badge, chat bot, Home Assistant`,
     `- [MCP server](${SITE_URL}/docs/mcp): get_city_now, get_air_quality, get_accuracy`,
     `- [Sources and licences](${SITE_URL}/sources)`,
+    `- [Attribution](${SITE_URL}/attribution): how to credit the data, the art and the code`,
+    `- [Terms](${SITE_URL}/terms): limits and fair use`,
     "",
     "## Cities",
     "",

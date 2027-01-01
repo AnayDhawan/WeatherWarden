@@ -20,7 +20,7 @@
  * so the missing piece would be a delivery channel, not the detection.
  */
 
-const STORAGE_KEY = "weatherwarden-tracked-wards";
+export const STORAGE_KEY = "weatherwarden-tracked-wards";
 
 /** Cap on how many wards a link may carry. There are only 24. */
 const MAX_TRACKED = 24;

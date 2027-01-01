@@ -10,7 +10,7 @@ Include what you found, how to reproduce it, and what an attacker could do with 
 
 - The website and its API routes under `web/src/app/api/`.
 - Anything that could expose a server-side key or a private environment variable.
-- Anything that lets one visitor read or change another visitor's data. The site has no accounts: settings stay in the visitor's own browser, and no personal data is stored on the server.
+- Anything that lets one visitor read or change another visitor's data. Accounts are optional. Without one, settings stay in the visitor's own browser and no personal data is stored on the server. With one, the server holds an email address, synced settings and a hash of each API key (see the privacy page).
 - The data pipeline and the MCP server in this repository.
 
 ## Out of scope

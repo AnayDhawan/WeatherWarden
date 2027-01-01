@@ -33,7 +33,7 @@ A skipped source is listed as skipped in every snapshot's provenance; it is neve
 
 ## Hourly snapshot job
 
-`.github/workflows/snapshot.yml` calls `/api/cron/snapshot` once an hour (why: `docs/decisions/SCHEDULER.md`). It needs `CRON_SECRET` with the same value in Vercel (Production) and in the repository (Settings, Secrets and variables, Actions), plus the Upstash pair in Vercel. Run it once by hand (Actions, snapshot, Run workflow) and check that the log lists all 16 cities in `built`.
+`.github/workflows/snapshot.yml` calls `/api/cron/snapshot` once an hour (why: `docs/decisions/SCHEDULER.md`). It needs `CRON_SECRET` with the same value in Vercel (Production) and in the repository (Settings, Secrets and variables, Actions), plus the Upstash pair in Vercel. cron-job.org calls the same route every 30 minutes; a plain call answers 202 and builds after the response, and `?wait=1` (what the workflow uses) returns the result. Run it once by hand (Actions, snapshot, Run workflow) and check that the log lists all 16 cities in `built`.
 
 ## Preview deploys on pull requests
 

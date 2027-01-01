@@ -21,6 +21,7 @@ import CityPage from "@/app/[city]/page";
 import WardPage from "@/app/[city]/[ward]/page";
 import { DOCS } from "@/lib/ww/docs";
 import { SITE_DESCRIPTION, SHARE_IMAGE } from "@/lib/metadata";
+import { CARD_ALT } from "@/app/_ww/og/render";
 import { leaks, textOutsideCode } from "@/lib/ww/visibleText";
 
 // The cities page holds a button that navigates; the router is not mounted when a page is rendered on its own.
@@ -93,7 +94,7 @@ describe("copy rules on the written pages", () => {
   });
 
   it("the site description and the share image text follow the rules too", () => {
-    for (const t of [SITE_DESCRIPTION, SHARE_IMAGE.alt]) {
+    for (const t of [SITE_DESCRIPTION, SHARE_IMAGE.alt, CARD_ALT]) {
       expect(DASHES.test(t)).toBe(false);
       expect(t.match(BANNED)).toBeNull();
     }

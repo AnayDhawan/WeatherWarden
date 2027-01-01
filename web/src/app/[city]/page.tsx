@@ -44,7 +44,15 @@ export default async function CityPage({ params }: { params: Promise<{ city: str
           <p className="ww-cityhead__meta">
             {city.country}, <LocalClock tz={city.timezone} />
           </p>
-          {available ? <div className="ww-cityhead__row"><UnitsControl cityUnits={city.default_units} /></div> : null}
+          {available ? (
+            <div className="ww-cityhead__row">
+              <UnitsControl cityUnits={city.default_units} />
+              {/* a plain link to the picture, so it costs no script; the same image is this page's share card */}
+              <a className="ww-btn ww-btn--ghost" href={`/${city.slug}/opengraph-image`} download={`weatherwarden-${city.slug}.png`} data-testid="share-card-link">
+                Save share card
+              </a>
+            </div>
+          ) : null}
         </header>
         <div className="ww-cityhero__scene">
           <SceneHero slug={city.slug} whole />

@@ -17,7 +17,7 @@ Checked 2026-12-31 against `AnayDhawan/WeatherWarden` (public), after the owner'
 | Secret scanning and push protection | Enabled (checked 2026-12-25, not re-read) |
 | Merge methods | Not re-read (needs admin). Last checked 2026-12-25: merge commit, squash and rebase all allowed |
 | Dependabot alerts and security updates | Not checked (needs admin). `dependabot.yml.disabled` stays disabled |
-| `CODEOWNERS` | Enabled: `.github/CODEOWNERS` has `* @AnayDhawan`; the earlier `.disabled` copy is still beside it |
+| `CODEOWNERS` | Enabled and split per area (2027-01-01): `.github/CODEOWNERS` keeps `@AnayDhawan` on every line and adds Yash, Satvik or Ayan by folder. The three handles are not collaborators yet, so GitHub asks only the owner for review until they get write access. The earlier `.disabled` copy is still beside it |
 
 ## 2. Optional owner steps left
 
@@ -41,4 +41,4 @@ gh api -X PUT repos/AnayDhawan/WeatherWarden/automated-security-fixes
 
 ## 3. Outside this seat's folders
 
-- CODEOWNERS: lines can be split per owner when the other handles are given.
+- CODEOWNERS: split per owner on 2027-01-01. To make the other owners count, the repo owner adds Yash, Satvik and Ayan as collaborators with write access (repo Settings, Collaborators).

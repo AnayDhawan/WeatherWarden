@@ -1,1 +1,49 @@
+# Who reviews what. The last matching line wins, so narrow paths come after broad ones.
+# Every line keeps @AnayDhawan so the owner is always asked to review.
+# Owners need write access to this repository for GitHub to request them (GitHub lists the others under
+# "Unknown owner" in this file's error check). Until they are added, only @AnayDhawan is requested.
+# Handles: @evanjain-dot is Yash, @stoicsatvik is Satvik, @anonymoussouss-max is Ayan.
+
+# Everything else
 * @AnayDhawan
+
+# Yash: accounts, API keys, the scheduler, environment, data adapters, MCP server and client libraries
+/supabase/ @AnayDhawan @evanjain-dot
+/web/src/lib/auth/ @AnayDhawan @evanjain-dot
+/web/src/app/auth/ @AnayDhawan @evanjain-dot
+/web/src/app/api/ @AnayDhawan @evanjain-dot
+/web/src/lib/api/ @AnayDhawan @evanjain-dot
+/web/src/lib/rateLimit.ts @AnayDhawan @evanjain-dot
+/mcp/ @AnayDhawan @evanjain-dot
+/clients/ @AnayDhawan @evanjain-dot
+/.github/workflows/ @AnayDhawan @evanjain-dot
+/docs/DEPLOY.md @AnayDhawan @evanjain-dot
+
+# Satvik: the science (evaluation, hindcast, ground truth, uncertainty, ward registries, pollution and heat layers)
+/eval/ @AnayDhawan @stoicsatvik
+/pipeline/ @AnayDhawan @stoicsatvik
+/config/ @AnayDhawan @stoicsatvik
+/web/src/lib/data/ @AnayDhawan @stoicsatvik
+/web/src/lib/aqi/ @AnayDhawan @stoicsatvik
+/web/src/lib/heat/ @AnayDhawan @stoicsatvik
+/web/src/research/ @AnayDhawan @stoicsatvik
+/web/src/app/research/ @AnayDhawan @stoicsatvik
+/docs/methods/ @AnayDhawan @stoicsatvik
+/docs/methodology.md @AnayDhawan @stoicsatvik
+
+# Yash again: the source adapters sit inside Satvik's data folder
+/web/src/lib/data/sources/ @AnayDhawan @evanjain-dot
+
+# Ayan: QA, accessibility and end-to-end tests
+/web/e2e/ @AnayDhawan @anonymoussouss-max
+/docs/qa/ @AnayDhawan @anonymoussouss-max
+/docs/accessibility-audit.md @AnayDhawan @anonymoussouss-max
+
+# Owner only: shared contracts and the plan (changes need the owner's approval)
+/web/src/lib/data/types.ts @AnayDhawan
+/web/package.json @AnayDhawan
+/web/tsconfig.json @AnayDhawan
+/docs/BUILD_PLAN.md @AnayDhawan
+/docs/TEAM_PLAN.md @AnayDhawan
+/.github/CODEOWNERS @AnayDhawan
+/LICENSE @AnayDhawan

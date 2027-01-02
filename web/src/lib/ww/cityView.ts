@@ -97,15 +97,7 @@ export function tempStep(c: number): TempStep {
   return 6;
 }
 
-/** "90 min", "5 h" or "34 days" for an age in milliseconds. */
-export function ageWords(ms: number): string {
-  const min = Math.max(0, ms) / 60_000;
-  if (min < 120) return `${Math.round(min)} min`;
-  const h = min / 60;
-  if (h < 48) return `${Math.round(h)} h`;
-  const d = Math.round(h / 24);
-  return `${d} days`;
-}
+export { ageWords } from "./ageWords";
 
 /** The eight compass points for a wind direction in degrees (the direction the wind comes from). */
 export function compass(deg: number): string {

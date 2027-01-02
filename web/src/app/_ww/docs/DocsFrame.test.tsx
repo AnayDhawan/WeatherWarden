@@ -44,6 +44,8 @@ describe("researcher mode and the client packages", () => {
     for (const install of ["npm install weatherwarden", "pip install weatherwarden", "npx weatherwarden-mcp"]) expect(packages).toHaveTextContent(install);
     expect(packages).toHaveTextContent(`import { WeatherWarden } from "weatherwarden";`);
     expect(packages).toHaveTextContent("from weatherwarden import WeatherWarden");
+    expect(screen.getByText(/not on npm or PyPI yet/)).toBeInTheDocument();
+    expect(screen.getByLabelText("Build the clients from a clone")).toHaveTextContent("cd clients/python && pip install .");
     expect(document.querySelector("[data-copy-slot]")).toBeNull();
     expect(screen.getByRole("heading", { level: 2, name: "Researcher mode" })).toBeInTheDocument();
   });

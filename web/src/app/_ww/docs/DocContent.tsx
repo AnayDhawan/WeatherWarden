@@ -60,8 +60,20 @@ export const DOC_BODIES: Record<string, () => ReactNode> = {
       </Section>
 
       <Section title="Use a client library">
-        {/* TODO(publish): packages are not on npm or PyPI yet. The names are decided (docs/decisions/PACKAGES.md); the install lines work once they are published. */}
+        {/* TODO(publish): packages are not on npm or PyPI yet. The note and the clone steps go when they are published. */}
         <p>The TypeScript and Python clients wrap the same endpoints, send your key if you have one and pass the attribution list through.</p>
+        <p>The packages are not on npm or PyPI yet. Build them from a clone (run each line from the repository root):</p>
+        <CodeBlock
+          code={`cd clients/typescript && npm ci && npm run build
+cd clients/python && pip install .
+cd mcp/server && npm ci && npm run build`}
+          label="Build the clients from a clone"
+          language="bash"
+        />
+        <p>
+          In your app, install the TypeScript client with <code>npm install /path/to/clients/typescript</code>. The Python client is in the environment where you ran pip. The MCP
+          setup is on the <Link href="/docs/mcp">MCP page</Link>.
+        </p>
         <ClientPackages />
       </Section>
 

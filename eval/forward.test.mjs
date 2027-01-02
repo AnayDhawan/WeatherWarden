@@ -20,6 +20,7 @@ test("observation must be later, exact station/time and immutable",()=>use(dir=>
  assert.throws(()=>attachObservation(dir,a.id,o,date(3)),/later/);
  assert.throws(()=>attachObservation(dir,a.id,{...o,stationId:"wrong"},date(4)),/matching/);
  assert.throws(()=>attachObservation(dir,a.id,{...o,qcPassed:false},date(4)),/QC/);
+ assert.throws(()=>attachObservation(dir,a.id,{...o,qcPassed:"false"},date(4)),/QC/);
  assert.deepEqual(attachObservation(dir,a.id,o,date(4)),attachObservation(dir,a.id,o,date(5)));
  assert.throws(()=>attachObservation(dir,a.id,{...o,valueC:9},date(5)),/conflicting/);
  const [s]=rollingSummary(dir,date(0).toISOString(),date(10).toISOString(),{berlin:["00400"]});

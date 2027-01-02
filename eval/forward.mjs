@@ -40,7 +40,7 @@ export function attachObservation(root,id,o,now=new Date()){
  const f=JSON.parse(readFileSync(join(root,"issued",id+".json"),"utf8"));
  const verifiedAt=now.toISOString();
  if(o.city!==f.city||o.stationId!==f.stationId||o.validAt!==f.validAt||
-    o.kind!=="station-observation"||!o.qcPassed||!identifier(o.source)||!temp(o.valueC)||
+    o.kind!=="station-observation"||o.qcPassed!==true||!identifier(o.source)||!temp(o.valueC)||
     !canonical(o.availableAt)||o.availableAt<o.validAt||o.availableAt>verifiedAt||
     f.capturedAt>=o.validAt||verifiedAt<o.validAt) throw new Error("observation is not a later matching QC-passed reading");
  return immutable(join(root,"verified"),id,{id,city:o.city,stationId:o.stationId,validAt:o.validAt,source:o.source,observedC:o.valueC,availableAt:o.availableAt,verifiedAt},

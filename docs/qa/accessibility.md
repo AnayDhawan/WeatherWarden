@@ -128,7 +128,7 @@ Screen reader output, zoom to 200% and 400%, text spacing, forced colours, point
 
 ### Findings
 
-- **Check 9: the theme control is a three-radio group, not a switch.** The footer control is `role="radiogroup"`, name "Theme", with three radios: "system theme (follows your device)", "day theme", "dark theme"; the current choice is the checked radio. A three-state control cannot be an on/off switch, so the recommended fix is to update this check to expect the radio group, not to change the control. If the owner wants a switch, the control would need to be reduced to two states first.
+- **Check 9: the theme control is a three-radio group, not a switch.** The footer control is `role="radiogroup"`, name "Theme", with three radios: "system theme (follows your device)", "day theme", "dark theme"; the current choice is the checked radio. A three-state control cannot be an on/off switch, so the recommended fix is to update this check to expect the radio group, not to change the control. If the owner wants a switch, the control would need to be reduced to two states first. Issue #161.
 - **Check 1: multiple labelled navigation landmarks.** Header (Main), breadcrumb, and the three footer columns (Product, Resources, Legal) are all `<nav>` landmarks with names. This is valid and each is labelled; the check's "navigation once" should read "at least one navigation landmark, all labelled" or the footer columns should stay inside contentinfo without separate `navigation` roles.
 - **Date format.** City cards use the short date ("26 Nov 14:00 UTC") and ward cards the long date ("2026-11-26 14:00 UTC"). Both are read with the label "data date"; this is only a consistency note.
 

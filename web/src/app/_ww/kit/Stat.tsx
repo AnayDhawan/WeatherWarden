@@ -30,7 +30,10 @@ export default function Stat({ label, value, unit, state, date, badge, extra, co
             {unit ? <span className="ww-stat__unit">{unit}</span> : null}
           </>
         ) : (
-          <span className="ww-stat__none">no live data</span>
+          // The badge below says "no live data" once. The value line keeps its height, so cards with and without a number line up.
+          <span className="ww-stat__none" aria-hidden="true">
+            -
+          </span>
         )}
       </p>
       {live ? extra : null}

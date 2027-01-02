@@ -197,6 +197,14 @@ describe("Stat", () => {
     render(<Stat label="aqi" value={null} state="observed" date="2026-11-28T06:50:00Z" />);
     expect(screen.getByTestId("stat")).toHaveTextContent("no live data");
   });
+
+  it("says no live data once, in the badge, not again in the value line (#142)", () => {
+    render(<Stat label="aqi" value={null} state="observed" date={null} />);
+    const stat = screen.getByTestId("stat");
+    expect(stat.textContent?.match(/no live data/g)).toHaveLength(1);
+    expect(within(stat).getByTestId("state-badge")).toHaveTextContent("no live data");
+    expect(stat).toHaveTextContent("data date unknown");
+  });
 });
 
 describe("Sparkline", () => {

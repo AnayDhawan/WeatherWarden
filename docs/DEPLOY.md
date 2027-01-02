@@ -20,7 +20,7 @@ Names only; the list is `web/.env.example` and `src/lib/data/envExample.test.ts`
 | `WW_CONTACT` | User-Agent for the NWS API (New York, San Francisco) | NWS is skipped |
 | `OPENAQ_API_KEY` | OpenAQ air quality | OpenAQ is skipped |
 | `AIRNOW_API_KEY` | AirNow air quality (US) | AirNow is skipped |
-| `DATA_GOV_IN_API_KEY` | CPCB air quality (India) | CPCB is skipped |
+| `DATA_GOV_IN_API_KEY` | CPCB air quality (India). Not needed yet: the source is switched off in `fusion/aq-tiers.ts` | No change |
 | `DATA_GOV_SG_API_KEY` | Higher limits for Singapore NEA | NEA runs at the keyless limit |
 | `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | API rate limit (both, or neither) | no rate limit |
 | `CRON_SECRET` | the hourly snapshot job (also a GitHub Actions secret) | the job answers 401 |

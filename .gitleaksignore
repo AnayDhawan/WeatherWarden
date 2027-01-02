@@ -1,0 +1,3 @@
+# Fake key prefixes in test fixtures of commit 481eeb6 (later rewritten in a follow-up commit to avoid the pattern).
+481eeb6ca1ab0bf3c79451314ff0c89bea213ba5:web/src/lib/auth/client.test.ts:generic-api-key:35
+481eeb6ca1ab0bf3c79451314ff0c89bea213ba5:web/src/app/_ww/settings/AccountPanel.test.tsx:generic-api-key:10

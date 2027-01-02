@@ -33,3 +33,18 @@
 .ww-setactions { display: flex; flex-wrap: wrap; gap: var(--ww-space-1); padding: var(--ww-space-2) 0; }
 .ww-setsaved { font-size: var(--ww-fs-small); color: var(--ww-dim); }
 .ww-setlink { font-size: var(--ww-fs-small); }
+
+/* Account panel: the login, then (signed in) the account actions and, in researcher mode, the API keys. The same spacing as the rest of the settings page. */
+.ww-account p { margin: 0 0 var(--ww-space-1); }
+.ww-account__form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--ww-space-1); margin-bottom: var(--ww-space-1); }
+.ww-account__confirm { padding: var(--ww-space-2); border: 1px solid var(--ww-border-strong); border-radius: var(--ww-radius); }
+.ww-keys { margin-top: var(--ww-space-2); padding-top: var(--ww-space-2); border-top: 1px solid var(--ww-border); }
+.ww-keys h3 { margin: 0 0 var(--ww-space-1); font-size: 1.125rem; }
+.ww-keys__fresh { padding: var(--ww-space-2); border: 1px solid var(--ww-accent); border-radius: var(--ww-radius); margin-bottom: var(--ww-space-2); }
+.ww-keys__fresh code { overflow-wrap: anywhere; }
+.ww-keys__list { list-style: none; margin: 0 0 var(--ww-space-2); padding: 0; display: grid; gap: var(--ww-space-1); }
+.ww-keys__list li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ww-space-1) var(--ww-space-2); padding: var(--ww-space-1) 0; border-bottom: 1px solid var(--ww-border); }
+.ww-keys__list li[data-revoked="1"] { color: var(--ww-dim); }
+.ww-keys__name { font-weight: 500; }
+.ww-keys__meta { font-size: var(--ww-fs-small); color: var(--ww-dim); }
+.ww-keys__form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--ww-space-1); }

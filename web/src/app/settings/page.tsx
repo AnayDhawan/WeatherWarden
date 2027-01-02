@@ -2,6 +2,7 @@ import { aqTierOf } from "@/lib/data/fusion/aq-tiers";
 import { SOURCES } from "@/lib/data/registry/sources";
 import Breadcrumb from "../_ww/kit/Breadcrumb";
 import PageHeader from "../_ww/kit/PageHeader";
+import AccountPanel from "../_ww/settings/AccountPanel";
 import InstallApp from "../_ww/settings/InstallApp";
 import SettingsForm, { type SourceOption } from "../_ww/settings/SettingsForm";
 
@@ -30,6 +31,7 @@ export default function SettingsPage() {
       />
       <SettingsForm sources={aqSources()} />
       <InstallApp />
+      <AccountPanel />
     </>
   );
 }

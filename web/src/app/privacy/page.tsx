@@ -45,6 +45,10 @@ export default function PrivacyPage() {
           </li>
         </ul>
         <p>There are no advertising or tracking cookies. The only cookies are the sign in cookies described below, and they exist only if you sign in.</p>
+        <p>
+          Pages and pictures you open are also kept in your browser&apos;s cache, so they open again when you are offline. Clearing this site&apos;s data in your browser removes them.
+          Nothing from your account or from the API is kept there.
+        </p>
       </Section>
 
       <Section title="Your position" className="ww-prose">

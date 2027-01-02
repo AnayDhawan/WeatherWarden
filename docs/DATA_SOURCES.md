@@ -34,7 +34,7 @@ Source of truth: `web/src/lib/data/registry/sources.ts` (typed, with a test that
 | aviationweather-metar | METAR airports worldwide | none | instant | 30-60 min | US stations: NWS public domain. Other countries: no licence text, see Decisions | unclear | unclear |
 | airnow | US EPA AirNow hourly concentrations | key | hour-beginning (to verify with a key) | hourly, 10-30 min late | AirNow Data Use Guidelines | unclear | yes |
 | openaq | OpenAQ v3 aggregator | key | instant | hourly | per provider (flags per location) | unclear | unclear |
-| cpcb-data-gov-in | India CPCB real-time | key | 1 h average (to verify) | hourly | GODL-India | yes | yes |
+| cpcb-data-gov-in | India CPCB real-time (switched off) | key | 24 h mean, 8 h for O3 and CO | hourly | GODL-India | yes | yes |
 | defra-uk-air | UK-AIR hourly | none | hour-ending (inferred) | hourly | OGL v3.0 | yes | yes |
 | met-office-datahub | Met Office Weather DataHub site-specific spot data (planned) | key | instant | hourly | DataHub licence for use in your application, not OGL | yes | unclear |
 | bom-au | Australian BoM | n/a | n/a | n/a | BoM copyright | no | no |
@@ -194,7 +194,7 @@ Each `[VERIFY]` from BUILD_PLAN is resolved here against the official source, wi
 |---|---|---|
 | Sweden | SMHI open data, station observations | **Used.** CC BY 4.0, "Source: SMHI" and a note that the data is modified. Terms (Swedish): https://www.smhi.se/data/om-smhis-data/villkor-for-anvandning |
 | Australia | Bureau of Meteorology | **Not used.** The terms pages refuse automated reading (HTTP 403, 2026-12-29). The reading of 2026-11-25 stands: default terms limit supplying material to others, and real-time products are a paid service. Sydney and Melbourne keep Open-Meteo and METAR. A person still has to read https://www.bom.gov.au/copyright in a browser to confirm, or ask BoM. |
-| India | CPCB via data.gov.in (air quality) | **Used**, needs `DATA_GOV_IN_API_KEY`. GODL-India. |
+| India | CPCB via data.gov.in (air quality) | **Not used in readings.** Switched off in `fusion/aq-tiers.ts`: the values are 24 h and 8 h means, not current readings (see the section above). The adapter and a recorded test stay. GODL-India. |
 | India | IMD (temperature) | **No usable IMD source.** https://api.imd.gov.in is an account-based gateway whose documentation and registration links answered 404, and no reuse terms were found (2026-12-29). Indian cities use METAR and Open-Meteo. |
 
 

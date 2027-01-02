@@ -5,6 +5,9 @@ import { after } from "next/server";
 import { accountsConfigured, adminClient } from "./server";
 
 export const KEY_START = "ww_live_";
+// Researcher mode opens API keys (KEY_DECISIONS). "developer" is the older name of the same mode.
+const KEY_ROLES: unknown[] = ["researcher", "developer"];
+export const canUseKeys = (role: unknown) => KEY_ROLES.includes(role);
 // last_used_at is for people to read, so it is not written on every request.
 const TOUCH_MS = 5 * 60_000;
 // A good key is remembered this long by each server instance, so most requests skip the database.
@@ -39,10 +42,10 @@ export async function findKey(key: string): Promise<{ id: string } | "unknown" |
   const { data, error } = await db.from("api_keys").select("id, user_id, last_used_at").eq("key_hash", hash).is("revoked_at", null).maybeSingle();
   if (error) return "error";
   if (!data) return "unknown";
-  // A key stops working when its owner is no longer a developer.
+  // A key stops working when its owner loses the role.
   const owner = await db.from("entitlements").select("role").eq("user_id", data.user_id).maybeSingle();
   if (owner.error) return "error";
-  if (owner.data?.role !== "developer") return "unknown";
+  if (!canUseKeys(owner.data?.role)) return "unknown";
   if (!data.last_used_at || Date.now() - Date.parse(data.last_used_at) > TOUCH_MS) {
     after(async () => {
       await db.from("api_keys").update({ last_used_at: new Date().toISOString() }).eq("id", data.id);

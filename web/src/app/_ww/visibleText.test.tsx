@@ -5,6 +5,7 @@ import CityPage from "@/app/[city]/page";
 import WardPage from "@/app/[city]/[ward]/page";
 import MethodologyPage from "@/app/methodology/page";
 import DashboardPage from "@/app/dashboard/page";
+import AccuracyPage from "@/app/accuracy/page";
 import SourcesPage from "@/app/sources/page";
 import SiteFooter from "./footer/SiteFooter";
 import { loadCities } from "@/lib/ww/config";
@@ -67,6 +68,7 @@ describe("no TODO and no raw codes on public pages", () => {
     // the whole footer: the call to action, the link columns and the base bar with its safety line
     check("site footer", render(<SiteFooter />).container);
     check("sources", render(<SourcesPage />).container);
+    check("accuracy", render(<AccuracyPage />).container);
   });
 
   it("methodology and dashboard", async () => {

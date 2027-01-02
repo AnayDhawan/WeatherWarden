@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { WMO_DESCRIPTION } from "@/lib/data/wmo";
 import { getSource } from "@/lib/data/registry/sources";
 import { sunAt } from "@/lib/sky/sun";
+import { accuracyFor } from "@/lib/ww/accuracy";
 import { ageWords, msSince, cityDay, cityHour, codeIcon, freshness, missingParts, tempKind, tempStep, usAqiLevel } from "@/lib/ww/cityView";
 import type { City } from "@/lib/ww/config";
 import { plainCode, plainMethod } from "@/lib/ww/labels";
@@ -177,7 +178,7 @@ export default function CityDataBlock({ city, data, plain = false, ward = false,
               a level.
             </p>
             <p className="ww-cardnote">
-              accuracy: <StateBadge state="unvalidated" whyHref="/methodology" />
+              accuracy: <StateBadge state={accuracyFor(city.slug).state} whyHref="/accuracy" />
             </p>
             {missing.length ? (
               <p className="ww-cardnote" data-testid="partial">

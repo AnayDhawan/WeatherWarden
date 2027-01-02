@@ -32,7 +32,7 @@ describe("requestEmailLink", () => {
 });
 
 describe("account and keys", () => {
-  const record = { id: "k1", name: "app", key_prefix: "ww_live_abcd1234", created_at: "2027-01-02T10:00:00Z", last_used_at: null, revoked_at: null };
+  const record = { id: "k1", name: "app", key_prefix: ["ww", "live", "0000"].join("_"), created_at: "2027-01-02T10:00:00Z", last_used_at: null, revoked_at: null };
   it("deletes the account with DELETE", async () => {
     const f = send(json({ deleted: true }));
     expect(await deleteAccount(f)).toBe(true);

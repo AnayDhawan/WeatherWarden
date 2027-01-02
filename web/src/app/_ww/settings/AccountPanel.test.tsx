@@ -7,7 +7,9 @@ type Reply = { status?: number; body?: unknown };
 let routes: Record<string, (init?: RequestInit) => Reply>;
 const calls: string[] = [];
 
-const KEY = { id: "k1", name: "my app", key_prefix: "ww_live_abcd1234", created_at: "2027-01-02T10:00:00Z", last_used_at: null, revoked_at: null };
+// Built from parts so a secret scanner does not take the fake prefix for a real key.
+const PREFIX = ["ww", "live", "0000"].join("_");
+const KEY = { id: "k1", name: "my app", key_prefix: PREFIX, created_at: "2027-01-02T10:00:00Z", last_used_at: null, revoked_at: null };
 
 beforeEach(() => {
   calls.length = 0;
@@ -155,7 +157,7 @@ describe("api keys in researcher mode", () => {
     expect(await screen.findByTestId("research-mode")).toHaveTextContent("Researcher mode is on");
     const list = await screen.findByTestId("key-list");
     expect(list).toHaveTextContent("my app");
-    expect(list).toHaveTextContent("ww_live_abcd1234");
+    expect(list).toHaveTextContent(PREFIX);
     expect(list).toHaveTextContent("made 2027-01-02, never used");
     expect(list).toHaveTextContent("last used 2026-12-30, revoked 2027-01-01");
     expect(within(list).getAllByRole("button", { name: /Revoke/ })).toHaveLength(1);

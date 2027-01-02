@@ -1,6 +1,6 @@
 import { readFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { parseArgs } from "node:util";
-import { resolve, dirname } from "node:path";
+import { resolve, dirname, relative, sep, isAbsolute } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createHash } from "node:crypto";
 import { evaluate, holdoutStation, METHODS, summarize } from "./engine.ts";
@@ -49,7 +49,9 @@ try {
   };
   const out = resolve(values.out ?? resolve(root,"eval/output"));
   // No unvalidated output in the deploy tree.
-  if (!allowed && (out===resolve(root,"web") || out.startsWith(resolve(root,"web")+"/"))) throw new Error("unvalidated output cannot be written into web");
+  const fromWeb = relative(resolve(root, "web"), out);
+  const insideWeb = fromWeb === "" || (!isAbsolute(fromWeb) && fromWeb !== ".." && !fromWeb.startsWith(".." + sep));
+  if (!allowed && insideWeb) throw new Error("unvalidated output cannot be written into web");
   mkdirSync(out,{recursive:true});
   writeFileSync(resolve(out,city+".json"),JSON.stringify(output,null,2)+"\n");
   const csv = ["leadH,method,status,nRows,nAvailable,nFallback,nPairs,nHours,maeC,rmseC,biasC,p90AbsC,hotExtremeBiasC,skillVsPersistence,skillVsHourlyClimatology"];

@@ -20,7 +20,7 @@ curl -H "Authorization: Bearer $WW_API_KEY" https://weather-warden.vercel.app/ap
 ```
 
 - A key looks like `ww_live_` and 43 characters. It is shown once, when it is made; the database holds only its SHA-256 hash.
-- An unknown or revoked key, or one whose owner is no longer a developer, answers 401 `{"error":"bad-api-key"}`.
+- An unknown or revoked key, or one whose owner is no longer in researcher mode, answers 401 `{"error":"bad-api-key"}`.
 - A working key is remembered for 60 seconds by each server instance. A revoke reaches other instances within that time.
 - Sign-in mails (`POST /auth/email`): 3 a minute per IP address, 5 an hour per mailbox, 30 an hour in total. A 429 has `Retry-After`.
 - Keyed answers are `Cache-Control: private, no-store`.
@@ -28,12 +28,12 @@ curl -H "Authorization: Bearer $WW_API_KEY" https://weather-warden.vercel.app/ap
 
 ## Getting and managing keys
 
-Signed in with the developer role: `GET /api/account/keys`, `POST /api/account/keys` with `{"name":"..."}` (at most 5 active keys), `DELETE /api/account/keys/<id>`.
+Signed in, in researcher mode: `GET /api/account/keys`, `POST /api/account/keys` with `{"name":"..."}` (at most 5 active keys), `DELETE /api/account/keys/<id>`.
 
 The role is set by the owner of the Supabase project, in the SQL editor:
 
 ```sql
 insert into public.entitlements (user_id, role)
-select id, 'developer' from auth.users where email = 'person@example.com'
-on conflict (user_id) do update set role = 'developer';
+select id, 'researcher' from auth.users where email = 'person@example.com'
+on conflict (user_id) do update set role = 'researcher';
 ```

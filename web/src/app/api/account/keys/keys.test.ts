@@ -70,7 +70,16 @@ beforeAll(() => {
 });
 
 describe("API keys", () => {
-  it("are for developers only", async () => {
+  it.each(["researcher", "developer"])("work for the %s role", async (role) => {
+    tables.entitlements[0].role = role;
+    const made = await POST(account("POST", { name: role }));
+    expect(made.status).toBe(201);
+    expect((await call(((await made.json()) as { key: string }).key, "203.0.113.9")).status).toBe(200);
+    tables.api_keys = [];
+    tables.entitlements[0].role = "developer";
+  });
+
+  it("are closed to everyone else", async () => {
     user = { id: "u2" };
     expect((await POST(account("POST", { name: "mine" }))).status).toBe(403);
     user = { id: "u1" };

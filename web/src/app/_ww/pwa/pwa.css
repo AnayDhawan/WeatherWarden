@@ -1,0 +1,17 @@
+/* The offline banner: a calm bar at the foot of the window, under the header (40) and the scroll bar (39). */
+.ww-offline {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 38;
+  padding: var(--ww-space-1) var(--ww-space-3);
+  padding-bottom: calc(var(--ww-space-1) + env(safe-area-inset-bottom, 0px));
+  background: var(--ww-surface);
+  color: var(--ww-fg);
+  border-top: 1px solid var(--ww-border-strong);
+  font-family: var(--ww-font-body);
+  font-size: var(--ww-fs-small);
+  line-height: 1.5;
+}
+.ww-offline p { margin: 0; max-width: 72rem; margin-inline: auto; }

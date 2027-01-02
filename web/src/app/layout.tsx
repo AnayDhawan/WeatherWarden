@@ -56,6 +56,8 @@ export default async function RootLayout({
   return (
     <html lang="en" data-scroll-behavior="smooth" suppressHydrationWarning className="h-full antialiased font-sans">
       <head>
+        {/* Keeps the browser's install offer for the Install button on /settings. It can fire before the page is idle, so it is caught here. */}
+        <script dangerouslySetInnerHTML={{ __html: "addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__wwInstall=e})" }} />
         {/* Preloads from brand/guidelines/head-snippet.html: the two files every page paints with. */}
         <link rel="preload" href="/fonts/jersey-10/Jersey10-Regular.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
         <link

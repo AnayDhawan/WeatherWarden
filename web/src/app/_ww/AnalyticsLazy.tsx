@@ -2,9 +2,13 @@
 
 import { useEffect, useState, type ComponentType } from "react";
 
-/** Vercel Analytics, loaded once the page is idle so it stays out of first-load JS. Falls back to a timer without requestIdleCallback. */
+/**
+ * Vercel Analytics and the offline banner with its service worker, loaded once the page is idle so they stay out of first-load JS.
+ * Falls back to a timer without requestIdleCallback. Each loads on its own: a blocked analytics chunk does not stop the banner.
+ */
 export default function AnalyticsLazy() {
   const [Analytics, setAnalytics] = useState<ComponentType | null>(null);
+  const [Pwa, setPwa] = useState<ComponentType | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -15,6 +19,13 @@ export default function AnalyticsLazy() {
         })
         .catch(() => {
           // Analytics is optional. A blocked or failed chunk must not affect the page.
+        });
+      import("./pwa/Pwa")
+        .then((m) => {
+          if (!cancelled) setPwa(() => m.default);
+        })
+        .catch(() => {
+          // The banner is optional too.
         });
     };
     if (typeof window.requestIdleCallback === "function") {
@@ -31,5 +42,10 @@ export default function AnalyticsLazy() {
     };
   }, []);
 
-  return Analytics ? <Analytics /> : null;
+  return (
+    <>
+      {Analytics ? <Analytics /> : null}
+      {Pwa ? <Pwa /> : null}
+    </>
+  );
 }

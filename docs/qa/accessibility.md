@@ -103,3 +103,33 @@ Any finding that matches no entry fails its combination with a list of what is n
 ## Not covered
 
 Screen reader output, zoom to 200% and 400%, text spacing, forced colours, pointer-only features (hover), colour contrast of the focus ring itself, and the axe rules that are off by default (AAA, experimental). The two themes are tested as the visitor chooses them (`ww-theme`); the system colour scheme is not emulated.
+
+## Screen-reader pass (W2-31, #78), 2027-01-02
+
+**Setup:** Windows 11, Node v26.14.0, Microsoft Edge (Chromium) with Playwright 1.65, the Chromium accessibility tree (`Accessibility.getFullAXTree`). 1280 x 900, night theme; `/mumbai` also in day theme. **NVDA and VoiceOver were not run**: no screen reader is installed on this machine, so this is an accessibility-tree pass, not a listening pass. The text below is the accessible name, role and state from the tree; a real screen reader adds punctuation, verbosity and state wording.
+
+**Pages:** `/mumbai`, `/mumbai/A`, `/settings`, `/methodology`, `/docs` (night); `/mumbai` (day); `/cities` for the city search.
+
+### Results
+
+| Check | Result | Evidence |
+|---|---|---|
+| 1. Landmarks | Pass, with a note | banner, main and contentinfo once each; five labelled navigation landmarks: Main, Breadcrumb, Product, Resources, Legal. The check's "navigation once" is not literal. |
+| 2. Headings | Pass | One h1 on every page and no skipped levels. `/mumbai`: H1 Mumbai, H2 forecast, H3 sources and H3 method (in the closed "sources and status" details), H2 Wards, then the footer H2s. |
+| 3. Skip link | Pass | First Tab is "Skip to content" (`href="#main"`); Enter moves focus to `main`; the next Tab is "home", inside main. |
+| 4. Header menus | Pass | Buttons "Cities", "Data", "Docs", "About" have `aria-expanded=false`; Enter opens (`true`), Escape closes (`false`) and focus returns to the button. |
+| 5. Numbers | Pass | "temperature, 29 °C, observed, 37 days old, data date, 26 Nov 14:00 UTC". Also "US AQI, 154, AQI unhealthy, modelled, 37 days old, data date, 26 Nov 14:00 UTC"; humidity and wind read "partial". On `/mumbai/A` the date is the long form, "2026-11-26 14:00 UTC". |
+| 6. Forecast | Pass | Hourly list named "Next 24 hours"; cells read "19:00, 29°C, clear sky"; "show as table" opens a table with caption "Next 24 hours" and headers time, temperature, sky; daily rows read "Thu 26 low 24°C high 33°C". |
+| 7. Scene | Pass | Canvas is `aria-hidden="true"`; the caption reads "Scene shows local time in Mumbai: dusk". |
+| 8. Forms | Pass | City search label "search cities"; ward search label "search wards or areas". Live counts: "16 of 16 cities, 4 with data" becomes "1 of 16 cities, 4 with data"; "24 of 24 wards" becomes "0 of 24 wards". Focus stays in the input. |
+| 9. Theme control | **Fail (different control)** | Footer: role "radiogroup", name "Theme", three radios: "system theme (follows your device)", "day theme", "dark theme" (the checked one is the current choice). It is not a switch and has no on/off state. `/settings` has a second radio group named "theme" with system, day, dark. |
+| 10. Focus | Pass | Menus return focus to their button; search keeps focus in the input. |
+| 11. Links | Pass | No generic names. Examples: "WeatherWarden home", "save share card", "Mumbai", "A Colaba, Fort, Churchgate", "All cities". |
+
+### Findings
+
+- **Check 9: the theme control is a three-radio group, not a switch.** The footer control is `role="radiogroup"`, name "Theme", with three radios: "system theme (follows your device)", "day theme", "dark theme"; the current choice is the checked radio. A three-state control cannot be an on/off switch, so the recommended fix is to update this check to expect the radio group, not to change the control. If the owner wants a switch, the control would need to be reduced to two states first.
+- **Check 1: multiple labelled navigation landmarks.** Header (Main), breadcrumb, and the three footer columns (Product, Resources, Legal) are all `<nav>` landmarks with names. This is valid and each is labelled; the check's "navigation once" should read "at least one navigation landmark, all labelled" or the footer columns should stay inside contentinfo without separate `navigation` roles.
+- **Date format.** City cards use the short date ("26 Nov 14:00 UTC") and ward cards the long date ("2026-11-26 14:00 UTC"). Both are read with the label "data date"; this is only a consistency note.
+
+**Not covered:** NVDA and VoiceOver listening, mobile screen readers, zoom, text spacing and forced colours. The NVDA/VoiceOver part of #78 is still a human task.

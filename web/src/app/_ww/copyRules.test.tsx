@@ -15,6 +15,7 @@ import AttributionPage from "@/app/attribution/page";
 import NotFound from "@/app/not-found";
 import PrivacyPage from "@/app/privacy/page";
 import SettingsPage from "@/app/settings/page";
+import AccuracyPage from "@/app/accuracy/page";
 import SourcesPage from "@/app/sources/page";
 import TermsPage from "@/app/terms/page";
 import CityPage from "@/app/[city]/page";
@@ -71,6 +72,7 @@ describe("copy rules on the written pages", () => {
     rules("settings", render(<SettingsPage />).container);
     rules("methodology", render(<MethodologyPage />).container);
     rules("sources", render(<SourcesPage />).container);
+    rules("accuracy", render(<AccuracyPage />).container);
     rules("privacy", render(<PrivacyPage />).container);
     rules("terms", render(<TermsPage />).container);
     rules("attribution", render(<AttributionPage />).container);

@@ -30,6 +30,7 @@ export const ROUTES: readonly Route[] = [
   { path: "/docs", label: "Docs", nav: true, footer: false, lighthouse: false, priority: 0.7 },
   { path: "/about", label: "About", nav: true, footer: false, lighthouse: false, priority: 0.5 },
   { path: "/methodology", label: "Methodology", nav: false, footer: false, lighthouse: false, priority: 0.5 },
+  { path: "/accuracy", label: "Accuracy", nav: false, footer: false, lighthouse: false, priority: 0.4 },
   { path: "/sources", label: "Sources", nav: false, footer: true, lighthouse: false, priority: 0.4 },
   { path: "/privacy", label: "Privacy", nav: false, footer: true, lighthouse: false, priority: 0.3 },
   { path: "/terms", label: "Terms", nav: false, footer: true, lighthouse: false, priority: 0.3 },
@@ -102,6 +103,7 @@ export const FOOTER_GROUPS: readonly FooterGroup[] = [
       { label: "Docs", href: "/docs" },
       { label: "API", href: "/docs/api" },
       { label: "Methodology", href: "/methodology" },
+      { label: "Accuracy", href: "/accuracy" },
       { label: "Sources and credits", href: "/sources" },
       { label: "Source code", href: REPO_URL, external: true },
       { label: "Report an issue", href: `${REPO_URL}/issues/new/choose`, external: true },
@@ -130,9 +132,9 @@ export function isActiveRoute(pathname: string, path: string): boolean {
 /** The part of the site a page belongs to. It gives each part a quiet tone of its own: a teal one for docs, an emerald one for the data pages, a blend for the rest. */
 export type AreaName = "docs" | "data" | "site";
 
-const DATA_PAGES = new Set(["cities", "dashboard", "sources", "methodology", "embed", "card"]);
+const DATA_PAGES = new Set(["cities", "dashboard", "sources", "accuracy", "methodology", "embed", "card"]);
 /** Pages whose text runs the whole width of the page column instead of stopping at 65 characters. Docs and the data pages with a scene keep the shorter line. */
-const FULL_WIDTH_PAGES = new Set(["sources", "methodology", "about", "settings", "design", "cities"]);
+const FULL_WIDTH_PAGES = new Set(["sources", "accuracy", "methodology", "about", "settings", "design", "cities"]);
 
 /** Which part of the site `pathname` is in, and whether its text uses the full column. A city or a ward page is a data page. */
 export function pageArea(pathname: string, cities: readonly { slug: string }[] = []): { name: AreaName; fullWidth: boolean } {

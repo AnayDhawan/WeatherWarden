@@ -400,6 +400,14 @@ html:not([data-ww-scroll="custom"]) .ww-scrolltrack { display: none; }
 .ww-sources__chips li { margin: 0; }
 .ww-sources__item p { margin: 0 0 var(--ww-space-1); font-size: var(--ww-fs-small); }
 .ww-sources__item p:last-child { margin-bottom: 0; }
+/* Accuracy: one card per city with its name, the state badge and the reason. The same card as a source. */
+.ww-accuracy { display: grid; grid-template-columns: 1fr; gap: var(--ww-space-2); list-style: none; margin: var(--ww-space-2) 0 0; padding: 0; }
+.ww-accuracy__item { margin: 0; padding: var(--ww-space-2); background: var(--ww-surface); border: 1px solid var(--ww-border); border-radius: var(--ww-radius); scroll-margin-top: 5rem; }
+.ww-accuracy__item:target { border-color: var(--ww-accent); }
+.ww-accuracy__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--ww-space-1) var(--ww-space-2); margin-bottom: var(--ww-space-1); }
+.ww-shell .ww-accuracy__item h2 { margin: 0; font-size: 1.125rem; }
+.ww-accuracy__item p { margin: 0; font-size: var(--ww-fs-small); }
+@media (min-width: 52rem) { .ww-accuracy { grid-template-columns: repeat(2, 1fr); } }
 @media (min-width: 52rem) {
   .ww-sources__item { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: var(--ww-space-4); align-items: start; }
   .ww-sources__head { grid-column: 1 / -1; }
